@@ -132,8 +132,8 @@ pre .p{color:#6f8196}pre .k{color:var(--teal)}pre .c{color:#93a4b7}
     </div>
   </div>
   <div class="hello">
-    <p lang="pl">Od stycznia 2026 pracuję nieprzerwanie na pierwszej linii wsparcia IT. Dziś w We'Support pomagam pracownikom urzędów, szkół, instytucji kultury i firm z całej Polski, a zawodowo chcę iść w stronę administracji systemami.</p>
-    <p lang="en">Since January 2026 I have been working continuously in first-line IT support. Today, at We'Support, I help staff of municipal offices, schools, cultural institutions and companies across Poland, and I want to grow towards system administration.</p>
+    <p lang="pl">Od stycznia 2026 nieprzerwanie pracuję w pierwszej linii wsparcia IT. Obecnie, jako Młodszy Specjalista ds. Informatyki w We'Support, zapewniam wsparcie techniczne pracownikom urzędów, szkół, instytucji kultury i firm z całej Polski. Rozwijam się w kierunku administracji systemami.</p>
+    <p lang="en">I have worked continuously in first-line IT support since January 2026. As a Junior IT Specialist at We'Support, I currently provide technical support to staff of municipal offices, schools, cultural institutions and companies across Poland. I am developing towards system administration.</p>
   </div>
   <ul class="links">
     <li><a class="cvbtn" href="assets/Kazimierz_Kostowski_CV.pdf" target="_blank" rel="noopener"><span lang="pl">Pobierz CV (PDF)</span><span lang="en">Download CV (PDF, Polish)</span></a></li>
@@ -143,12 +143,12 @@ pre .p{color:#6f8196}pre .k{color:var(--teal)}pre .c{color:#93a4b7}
   <div class="brief">
     <p class="lbl"><span lang="pl">// w skrócie</span><span lang="en">// at a glance</span></p>
     <dl>
-      <div><dt><span lang="pl">teraz</span><span lang="en">now</span></dt><dd><span lang="pl">Młodszy Specjalista ds. Informatyki w We'Support (od 09.2026)</span><span lang="en">Junior IT Specialist at We'Support (since 09.2026)</span></dd></div>
+      <div><dt><span lang="pl">stanowisko</span><span lang="en">current role</span></dt><dd><span lang="pl">Młodszy Specjalista ds. Informatyki, We'Support (od 09.2026)</span><span lang="en">Junior IT Specialist, We'Support (since 09.2026)</span></dd></div>
       <div><dt><span lang="pl">od 01.2027</span><span lang="en">from 01.2027</span></dt><dd><span lang="pl">wsparcie IT na miejscu w Zachęcie – Narodowej Galerii Sztuki (w ramach We'Support)</span><span lang="en">on-site IT support at Zachęta – National Gallery of Art (with We'Support)</span></dd></div>
       <div><dt><span lang="pl">doświadczenie</span><span lang="en">experience</span></dt><dd><span lang="pl">we wsparciu IT od 06.2025, na 1. linii od 01.2026</span><span lang="en">in IT support since 06.2025, 1st line since 01.2026</span></dd></div>
-      <div><dt><span lang="pl">skala</span><span lang="en">volume</span></dt><dd><span lang="pl">6–10 zgłoszeń dziennie, firma obsługuje ponad 40 klientów</span><span lang="en">6–10 tickets a day; the company supports more than 40 clients</span></dd></div>
-      <div><dt><span lang="pl">baza wiedzy</span><span lang="en">knowledge base</span></dt><dd><span lang="pl">ponad 30 problemów opisanych przeze mnie</span><span lang="en">more than 30 issues I have documented</span></dd></div>
-      <div><dt><span lang="pl">studia</span><span lang="en">studies</span></dt><dd><span lang="pl">Informatyka na WWSI, ostatni rok (bezpieczeństwo systemów)</span><span lang="en">Computer Science at WWSI, final year (systems security)</span></dd></div>
+      <div><dt><span lang="pl">zgłoszenia</span><span lang="en">tickets</span></dt><dd><span lang="pl">6–10 dziennie; firma obsługuje ponad 40 klientów</span><span lang="en">6–10 a day; the company supports more than 40 clients</span></dd></div>
+      <div><dt><span lang="pl">dokumentacja</span><span lang="en">documentation</span></dt><dd><span lang="pl">ponad 30 opisów problemów w mojej bazie wiedzy</span><span lang="en">more than 30 issues written up in my knowledge base</span></dd></div>
+      <div><dt><span lang="pl">wykształcenie</span><span lang="en">education</span></dt><dd><span lang="pl">studia inżynierskie (Informatyka, WWSI), ostatni rok; bezpieczeństwo systemów</span><span lang="en">engineering degree in Computer Science (WWSI), final year; systems security</span></dd></div>
       <div><dt><span lang="pl">języki</span><span lang="en">languages</span></dt><dd><span lang="pl">polski, angielski (średnio zaawansowany), hiszpański (podstawy)</span><span lang="en">Polish, English (intermediate), Spanish (basic)</span></dd></div>
     </dl>
   </div>
@@ -403,7 +403,10 @@ pre .p{color:#6f8196}pre .k{color:var(--teal)}pre .c{color:#93a4b7}
 .eggbox svg,.eggchat svg{display:block;width:100%;height:auto}
 .eggbox[open] svg{animation:pop .35s cubic-bezier(.2,1.400,.4,1)}
 @keyframes pop{from{transform:scale(.5) rotate(-20deg);opacity:0}}
-.eggchat{width:170px}
+.eggchat{width:200px}
+.bubble{position:relative;margin:0 0 18px;padding:11px 14px;background:#fff;color:var(--navy);border:3px solid var(--navy);border-radius:16px;font:700 17px/1.35 Inter,system-ui,sans-serif;text-align:center}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-10px;width:14px;height:14px;background:#fff;border:solid var(--navy);border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}
+.eggchat .bubble{font-size:14px;margin-bottom:14px}
 footer{border-top:1px solid var(--line);margin-top:60px}
 footer .page{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;padding-top:18px;padding-bottom:96px;font-size:14px;color:var(--muted)}
 footer .mono{font-size:13px}
@@ -430,6 +433,8 @@ footer a{white-space:nowrap}
   </div>
 </footer>
 <dialog class="eggbox" id="eggBox" aria-label="Kebab Michał – wrócę jak będę">
+<div class="eggcard">
+<p class="bubble">Ej dziewczyny, idziecie na kebsa?</p>
 <svg viewBox="0 0 240 240" role="img" aria-label="Kebab Michał – wrócę jak będę">
 <circle cx="120" cy="120" r="118" fill="#1f2d3d"/>
 <circle cx="120" cy="120" r="112" fill="none" stroke="#e4715a" stroke-width="3"/>
@@ -464,6 +469,7 @@ footer a{white-space:nowrap}
 </g>
 <text x="120" y="174" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="23" font-weight="900" letter-spacing="5" text-anchor="middle">KEBAB</text>
 </svg>
+</div>
 </dialog>
 
 <style>
@@ -705,7 +711,7 @@ const ans={
  help:()=>T('Dostępne tematy: doświadczenie, cel zawodowy, projekty, narzędzia, przykład zgłoszenia, studia i języki, kontakt, CV. Możesz też po prostu zadać pytanie.','Available topics: experience, career goal, projects, tools, example ticket, studies and languages, contact, CV. You can also just ask a question.'),
  thanks:()=>T('Proszę bardzo. W innych sprawach Kazimierz odpowie osobiście:','You\'re welcome. For anything else, Kazimierz will reply personally:')+contactHTML(),
 // each copy needs its own id for the curved caption
- egg:()=>`<div class="eggchat">${document.querySelector('#eggBox svg').outerHTML.replaceAll('eggArc','eggArc'+Date.now())}</div>`,
+ egg:()=>`<div class="eggchat">${document.querySelector('#eggBox .eggcard').outerHTML.replaceAll('eggArc','eggArc'+Date.now())}</div>`,
  none:()=>T('Na to pytanie nie mam przygotowanej odpowiedzi. Najlepiej zapytaj Kazimierza bezpośrednio:','I don\'t have a prepared answer to that. It\'s best to ask Kazimierz directly:')+contactHTML()
 };
 const rules=[
