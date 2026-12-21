@@ -383,8 +383,8 @@ footer .mono{font-size:13px}
   <p lang="pl">Chętnie porozmawiam o pracy w helpdesku lub service desku. Najprościej zadzwonić albo napisać.</p>
   <p lang="en">Happy to talk about Helpdesk or Service Desk roles. The easiest way is to call or write.</p>
   <ul class="contact">
-    <li><span class="l"><span lang="pl">telefon</span><span lang="en">phone</span></span><a href="tel:+48530248145">+48 530 248 145</a></li>
     <li><span class="l">e-mail</span><span><a href="mailto:kostowskikazimierz@gmail.com">kostowskikazimierz@gmail.com</a><button type="button" class="copy" id="copyMail"><span lang="pl">kopiuj</span><span lang="en">copy</span></button> <span id="copied" role="status" aria-live="polite" class="muted" style="font-size:14px"></span></span></li>
+    <li><span class="l"><span lang="pl">telefon</span><span lang="en">phone</span></span><a href="tel:+48530248145">+48 530 248 145</a></li>
     <li><span class="l">linkedin</span><a href="https://www.linkedin.com/in/kazimerz-kostowski-4764b8213" target="_blank" rel="noopener">linkedin.com/in/kazimerz-kostowski-4764b8213</a></li>
     <li><span class="l">cv</span><a href="assets/Kazimierz_Kostowski_CV.pdf" target="_blank" rel="noopener"><span lang="pl">Kazimierz_Kostowski_CV.pdf</span><span lang="en">Kazimierz_Kostowski_CV.pdf (Polish)</span></a></li>
     <li><span class="l"><span lang="pl">miasto</span><span lang="en">city</span></span><span><span lang="pl">Warszawa</span><span lang="en">Warsaw, Poland</span></span></li>
@@ -621,7 +621,7 @@ const soft=[['Komunikacja bez żargonu','Communication without jargon','prosto i
 fill('soft',soft.map(s=>`<li><b>${T(s[0],s[1])}</b> – ${T(s[2],s[3])}</li>`).join(''));
 
 const C={mail:'kostowskikazimierz@gmail.com',tel:'+48 530 248 145',li:'https://www.linkedin.com/in/kazimerz-kostowski-4764b8213',gh:'https://github.com/Kazimierz02'};
-const contactHTML=()=>`<br><a href="tel:+48530248145">${C.tel}</a><br><a href="mailto:${C.mail}">${C.mail}</a><br><a href="${C.li}" target="_blank" rel="noopener">LinkedIn</a>`;
+const contactHTML=()=>`<br><a href="mailto:${C.mail}">${C.mail}</a><br><a href="tel:+48530248145">${C.tel}</a><br><a href="${C.li}" target="_blank" rel="noopener">LinkedIn</a>`;
 const go=(id,pl,en)=>`<br><a class="go" href="#${id}">${T(pl+' →',en+' →')}</a>`;
 let ci=0;
 const ans={
