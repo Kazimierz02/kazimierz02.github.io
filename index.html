@@ -23,7 +23,7 @@
 <link rel="alternate" hreflang="en" href="https://kazimierz02.github.io/?lang=en">
 <link rel="alternate" hreflang="x-default" href="https://kazimierz02.github.io/">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"ProfilePage","url":"https://kazimierz02.github.io/","inLanguage":"pl","dateModified":"2026-12-21",
+{"@context":"https://schema.org","@type":"ProfilePage","url":"https://kazimierz02.github.io/","inLanguage":"pl","dateModified":"2026-12-22",
 "mainEntity":{"@type":"Person","name":"Kazimierz Kostowski","jobTitle":"Młodszy Specjalista ds. Informatyki","description":"Helpdesk IT, Service Desk, wsparcie użytkowników – 1. linia wsparcia IT.",
 "url":"https://kazimierz02.github.io/","image":"https://kazimierz02.github.io/assets/photo.jpg","email":"mailto:kostowskikazimierz@gmail.com","telephone":"+48 530 248 145",
 "address":{"@type":"PostalAddress","addressLocality":"Warszawa","addressCountry":"PL"},
@@ -66,7 +66,7 @@ pre .p{color:#6f8196}pre .k{color:var(--teal)}pre .c{color:#93a4b7}
 ::selection{background:#fbd9d1;color:var(--navy)}
 .skip{position:absolute;left:-999px;top:8px;background:var(--navy);color:#fff;padding:8px 12px}
 .skip:focus{left:8px}
-@media print{.top nav,.lang,.fab,.chat,.casebar,.skip,footer a{display:none!important}body{background:#fff;font-size:12pt}h2{break-after:avoid}.job,.case,.code{break-inside:avoid}a{color:inherit;text-decoration:none}}
+@media print{.top nav,.lang,.egg,.fab,.chat,.casebar,.skip,footer a{display:none!important}body{background:#fff;font-size:12pt}h2{break-after:avoid}.job,.case,.code{break-inside:avoid}a{color:inherit;text-decoration:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -394,9 +394,20 @@ pre .p{color:#6f8196}pre .k{color:var(--teal)}pre .c{color:#93a4b7}
 @media(max-width:520px){.contact li{grid-template-columns:1fr;gap:0}.links{font-size:15px}}
 .copy{all:unset;cursor:pointer;font-size:14px;color:var(--muted);text-decoration:underline;margin-left:10px}
 .copy:focus-visible{outline:3px solid var(--coral)}
+.egg{all:unset;cursor:pointer;opacity:.6;line-height:0;padding:6px;vertical-align:-10px;border-radius:5px}
+.egg:hover{opacity:1}
+.egg:focus-visible{outline:3px solid var(--coral)}
+.eggbox{border:0;padding:0;background:none;width:min(80vw,300px);overflow:visible;cursor:pointer}
+.eggbox:focus,.eggbox:focus-visible{outline:none}
+.eggbox::backdrop{background:rgba(15,23,32,.65)}
+.eggbox svg,.eggchat svg{display:block;width:100%;height:auto}
+.eggbox[open] svg{animation:pop .35s cubic-bezier(.2,1.400,.4,1)}
+@keyframes pop{from{transform:scale(.5) rotate(-20deg);opacity:0}}
+.eggchat{width:170px}
 footer{border-top:1px solid var(--line);margin-top:60px}
 footer .page{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;padding-top:18px;padding-bottom:96px;font-size:14px;color:var(--muted)}
 footer .mono{font-size:13px}
+footer a{white-space:nowrap}
 </style>
 <section id="kontakt" aria-labelledby="h-contact">
   <h2 id="h-contact"><span lang="pl">Kontakt</span><span lang="en">Contact</span></h2>
@@ -414,10 +425,30 @@ footer .mono{font-size:13px}
 
 <footer>
   <div class="page">
-    <span>© 2026 Kazimierz Kostowski</span>
-    <span class="mono"><span lang="pl">ostatnia aktualizacja: 21.12.2026</span><span lang="en">last updated: 21.12.2026</span> · <a href="#start"><span lang="pl">do góry ↑</span><span lang="en">back to top ↑</span></a></span>
+    <span>© 2026 Kazimierz Kostowski <button type="button" class="egg" id="egg" aria-label="Kebab"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g stroke="#1f2d3d" stroke-width="1.4" stroke-linejoin="round"><path d="M5 10c-1-3 2-4.500 3.500-3 .2-3.500 4-4 5-1.500 1.500-2 4.800-1 4.300 1.500 2-.300 2.500 2 1.200 3z" fill="#76b041"/><circle cx="14.500" cy="8" r="2" fill="#d9452f"/><path d="M5 10h14l-5.300 11.500c-.7 1.200-2.700 1.200-3.400 0z" fill="#eec57c"/></g></svg></button></span>
+    <span class="mono"><span lang="pl">ostatnia aktualizacja: 22.12.2026</span><span lang="en">last updated: 22.12.2026</span> · <a href="#start"><span lang="pl">do góry ↑</span><span lang="en">back to top ↑</span></a></span>
   </div>
 </footer>
+<dialog class="eggbox" id="eggBox" aria-label="Kebab – wrócę jak będę">
+<svg viewBox="0 0 240 240" role="img" aria-label="Kebab – wrócę jak będę">
+<circle cx="120" cy="120" r="118" fill="#1f2d3d"/>
+<circle cx="120" cy="120" r="111" fill="none" stroke="#e4715a" stroke-width="3"/>
+<circle cx="120" cy="120" r="78" fill="#fbf1dd" stroke="#e4715a" stroke-width="3"/>
+<path id="eggArc" d="M28 120a92 92 0 0 1 184 0" fill="none"/>
+<text fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="19" font-weight="800" letter-spacing="2"><textPath href="#eggArc" startOffset="50%" text-anchor="middle">WRÓCĘ JAK BĘDĘ</textPath></text>
+<g fill="#e4715a" font-size="20" text-anchor="middle" font-family="sans-serif"><text x="84" y="217" transform="rotate(20 84 210)">★</text><text x="120" y="226">★</text><text x="156" y="217" transform="rotate(-20 156 210)">★</text></g>
+<g stroke="#1f2d3d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M84 110c-6-14 6-24 17-18-1-17 20-24 27-10 8-13 30-7 27 9 11-3 19 8 11 19z" fill="#76b041"/>
+<path d="M95 104l8-27c2-6 12-4 11 3l-3 25zM121 103l3-35c1-7 12-6 12 1l-3 34zM139 106l9-25c3-6 12-2 10 4l-8 23z" fill="#8c4a26"/>
+<circle cx="99" cy="101" r="11" fill="#d9452f"/><circle cx="143" cy="102" r="10" fill="#d9452f"/>
+<path d="M108 100c4-13 22-13 26 0" fill="none" stroke="#9b5fb5" stroke-width="5"/>
+<path d="M80 108h80l-30 75c-4 8-16 8-20 0z" fill="#eec57c"/>
+<path d="M92 138l56 0-18 45c-4 8-16 8-20 0z" fill="#fff"/>
+<path d="M99 155h42M106 171h28" fill="none" stroke="#e4715a" stroke-width="6"/>
+<path d="M89 118c8 8 14-6 23 2s15-7 24 1 12-3 16-3" fill="none" stroke="#fff" stroke-width="4"/>
+</g>
+</svg>
+</dialog>
 
 <style>
 .fab{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:9px;min-height:48px;padding:0 16px;border:0;border-radius:10px;background:var(--code);color:#fff;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px -10px rgba(15,23,32,.6)}
@@ -657,9 +688,12 @@ const ans={
  goal:()=>T('Celem Kazimierza jest praca administratora systemów. Już teraz pracuje z Active Directory, GPO, Microsoft 365, BitLockerem i serwerami Windows, a rozwija się w Windows Server, sieciach, automatyzacji (Bash, PowerShell, Python) i bezpieczeństwie systemów.','Kazimierz\'s goal is to work as a system administrator. He already works with Active Directory, GPO, Microsoft 365, BitLocker and Windows servers, and is developing his skills in Windows Server, networking, automation (Bash, PowerShell, Python) and systems security.')+go('cel','Więcej o celu','More about the goal'),
  help:()=>T('Dostępne tematy: doświadczenie, cel zawodowy, projekty, narzędzia, przykład zgłoszenia, studia i języki, kontakt, CV. Możesz też po prostu zadać pytanie.','Available topics: experience, career goal, projects, tools, example ticket, studies and languages, contact, CV. You can also just ask a question.'),
  thanks:()=>T('Proszę bardzo. W innych sprawach Kazimierz odpowie osobiście:','You\'re welcome. For anything else, Kazimierz will reply personally:')+contactHTML(),
+// each copy needs its own id for the curved caption
+ egg:()=>`<div class="eggchat">${document.querySelector('#eggBox svg').outerHTML.replaceAll('eggArc','eggArc'+Date.now())}</div>`,
  none:()=>T('Na to pytanie nie mam przygotowanej odpowiedzi. Najlepiej zapytaj Kazimierza bezpośrednio:','I don\'t have a prepared answer to that. It\'s best to ask Kazimierz directly:')+contactHTML()
 };
 const rules=[
+ ['egg',/kebab|kebs|doner|wroce jak bede/],
  ['help',/^\s*(help|pomoc|\?|\/\?)\s*$/],
  ['terms',/wynagrodz|pensj|stawk|zarob|finans|oczekiwan|brutto|netto|kwot|salary|\bpay\b|money|od kiedy mo|kiedy mo|dostepn|wypowiedz|notice|zdaln|hybryd|remote|hybrid|availab|etat|umow|contract|start date/],
  ['contact',/kontakt|telefon|numer|mail|linkedin|zadzwon|contact|phone|call|reach/],
@@ -718,6 +752,10 @@ tg.addEventListener('click',()=>{
  all.forEach(d=>d.open=open);
  tg.innerHTML=open?T('Zwiń wszystkie','Collapse all'):T('Rozwiń wszystkie','Expand all');
 });
+
+const eggBox=document.getElementById('eggBox');
+document.getElementById('egg').addEventListener('click',()=>eggBox.showModal());
+eggBox.addEventListener('click',()=>eggBox.close());
 
 const out=document.getElementById('copied');
 document.getElementById('copyMail').addEventListener('click',async()=>{
