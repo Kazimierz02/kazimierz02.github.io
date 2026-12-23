@@ -545,7 +545,7 @@ footer a{white-space:nowrap}
   <ul class="contact">
     <li><span class="l">e-mail</span><span><a href="mailto:kostowskikazimierz@gmail.com">kostowskikazimierz@gmail.com</a><button type="button" class="copy" id="copyMail"><span lang="pl">kopiuj</span><span lang="en">copy</span></button> <span id="copied" role="status" aria-live="polite" class="muted" style="font-size:14px"></span></span></li>
     <li><span class="l">linkedin</span><a href="https://www.linkedin.com/in/kazimerz-kostowski-4764b8213" target="_blank" rel="noopener"><span lang="pl">Kazimierz Kostowski na LinkedIn</span><span lang="en">Kazimierz Kostowski on LinkedIn</span></a></li>
-    <li><span class="l"><span lang="pl">miasto</span><span lang="en">city</span></span><span><span lang="pl">Warszawa</span><span lang="en">Warsaw, Poland</span></span></li>
+    <li><span class="l"><span lang="pl">miasto</span><span lang="en">city</span></span><span><span lang="pl">Warszawa</span><span lang="en">Warsaw, Poland</span> <button type="button" class="egg hid" id="trip" aria-label="Pocztówka"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="#ff8a1f" d="M21 3 2.500 10.500l6.500 2.500 2.500 7 3.3-4.700 5.200 3.700z"/></svg></button></span></li>
   </ul>
 </section>
 </main>
@@ -575,6 +575,75 @@ footer a{white-space:nowrap}
 </svg>
 </div>
 <div class="notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♬</i></div>
+</dialog>
+<style>
+#tripBox .bubble{font-size:15.5px}
+#tripBox .badge{margin:0 auto}
+#tripBox .orbit{transform-origin:120px 120px;animation:orbit 6s linear infinite}
+#tripBox .cards3{display:flex;gap:8px;margin:10px 0 0;padding:4px 0}
+#tripBox .cards3 svg{flex:1;min-width:0;max-width:none;margin:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));animation:sway 3.200s ease-in-out infinite}
+#tripBox .cards3 svg:nth-child(2){animation-delay:-1.100s}
+#tripBox .cards3 svg:nth-child(3){animation-delay:-2.200s}
+#tripBox::backdrop{background:rgba(8,8,10,.86)}
+#tripBox .badge{max-width:min(190px,21vh)}
+#tripBox .tvbox{margin-top:16px}
+#tripBox .tvbox::before,#tripBox .tvbox::after{display:none}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes sway{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){#tripBox .orbit,#tripBox .cards3 svg{animation:none!important}}
+</style>
+<dialog class="eggbox" id="tripBox" tabindex="-1" aria-label="Pocztówka z życzeniami">
+<p class="bubble">Natalia, wesołych świąt! W nowym roku życzę Ci lotów bez opóźnień, pięknych widoków i walizki pełnej wspomnień ✈️</p>
+<svg class="badge" viewBox="0 0 240 240" role="img" aria-label="Dobrej podróży">
+<circle cx="120" cy="120" r="118" fill="#19191d"/>
+<circle cx="120" cy="120" r="112" fill="none" stroke="#ff8a1f" stroke-width="3"/>
+<circle cx="120" cy="120" r="80" fill="#fbf1dd" stroke="#ff8a1f" stroke-width="3"/>
+<path id="tripArc" d="M28 120a92 92 0 0 1 184 0" fill="none"/>
+<path id="tripArcB" d="M18 120a102 102 0 0 0 204 0" fill="none"/>
+<g fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="800">
+<text font-size="17" letter-spacing="1.500"><textPath href="#tripArc" startOffset="50%" text-anchor="middle">DOBREJ PODRÓŻY</textPath></text>
+<text font-size="18" letter-spacing="4"><textPath href="#tripArcB" startOffset="50%" text-anchor="middle">★ ★ ★</textPath></text>
+</g>
+<circle cx="120" cy="120" r="40" fill="#3f86bd" stroke="#19191d" stroke-width="3"/>
+<g fill="#76b041"><path d="M98 98q12-10 24-6 4 8-6 12t-6 12q-10 4-14-4t2-14zM128 124q14-6 22 4-4 16-16 22-2-10-8-14t2-12zM138 96q10 4 14 14-8 2-12-4t-2-10z"/></g>
+<g fill="none" stroke="#fff" stroke-width="1.200" opacity=".55"><ellipse cx="120" cy="120" rx="17" ry="40"/><path d="M80 120h80M87 100h66M87 140h66"/></g>
+<circle cx="120" cy="120" r="60" fill="none" stroke="#ff8a1f" stroke-width="2.500" stroke-dasharray="3 8" stroke-linecap="round"/>
+<g class="orbit"><g transform="translate(120 60)"><path d="M15 0c0-2-3-3-6-3H2L-6-15h-4l4 12h-6l-3-4h-2l1 7-1 7h2l3-4h6l-4 12h4L2 3h7c3 0 6-1 6-3z" fill="#ff8a1f" stroke="#19191d" stroke-width="1.800" stroke-linejoin="round"/></g></g>
+</svg>
+<div class="cards3">
+<svg viewBox="0 0 90 104" role="img" aria-label="SINGAPUR">
+<defs><linearGradient id="skySg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#6b2d6e"/></linearGradient></defs>
+<rect x="1" y="1" width="88" height="102" rx="6" fill="#fbf1dd"/>
+<rect x="6" y="6" width="78" height="76" rx="3" fill="url(#skySg)"/>
+<circle cx="68" cy="22" r="7" fill="#ffe2a8"/>
+<g fill="#19191d"><path d="M22 70l3-35h8l1 35zM41 70l1-35h8l1 35zM58 70l1-35h8l3 35z"/><path d="M15 33q30-8 62-2l-4 5q-28-5-55 1z"/></g>
+<rect x="6" y="70" width="78" height="12" fill="#2a1c3d"/>
+<path d="M14 75h16M40 78h20M64 74h12" stroke="#ffb56b" stroke-width="1.400" stroke-linecap="round"/>
+<text x="45" y="96" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="10" font-weight="800" letter-spacing=".4" fill="#19191d">SINGAPUR</text>
+</svg>
+<svg viewBox="0 0 90 104" role="img" aria-label="KUALA LUMPUR">
+<defs><linearGradient id="skyKl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141c33"/><stop offset="1" stop-color="#3a4f86"/></linearGradient></defs>
+<rect x="1" y="1" width="88" height="102" rx="6" fill="#fbf1dd"/>
+<rect x="6" y="6" width="78" height="76" rx="3" fill="url(#skyKl)"/>
+<g fill="#ffe2a8"><circle cx="16" cy="18" r="1"/><circle cx="72" cy="14" r="1.200"/><circle cx="62" cy="30" r=".8"/><circle cx="24" cy="36" r=".8"/></g>
+<g fill="#cfd6dd"><path d="M24 82V46l3-3v-9l3-3v-7l3-5 3 5v7l3 3v9l3 3v36zM48 82V46l3-3v-9l3-3v-7l3-5 3 5v7l3 3v9l3 3v36z"/></g>
+<path d="M33 19v-9M57 19v-9" stroke="#cfd6dd" stroke-width="1.400"/>
+<path d="M42 52h6M42 56h6" stroke="#cfd6dd" stroke-width="2.200"/>
+<path d="M26 52h14M26 60h14M26 68h14M26 76h14M50 52h14M50 60h14M50 68h14M50 76h14" stroke="#3a4f86" stroke-width="1.600"/>
+<text x="45" y="96" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="8.6" font-weight="800" letter-spacing=".4" fill="#19191d">KUALA LUMPUR</text>
+</svg>
+<svg viewBox="0 0 90 104" role="img" aria-label="PARYŻ">
+<defs><linearGradient id="skyPa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc078"/><stop offset="1" stop-color="#ff6f59"/></linearGradient></defs>
+<rect x="1" y="1" width="88" height="102" rx="6" fill="#fbf1dd"/>
+<rect x="6" y="6" width="78" height="76" rx="3" fill="url(#skyPa)"/>
+<circle cx="22" cy="26" r="9" fill="#fff1c9"/>
+<path d="M45 12l3 22 5 18 6 14 8 16H56q-2-14-11-14t-11 14H23l8-16 6-14 5-18z" fill="#19191d"/>
+<path d="M38 40h14M33 55h24" stroke="#19191d" stroke-width="3.400" stroke-linecap="round"/>
+<path d="M45 12V8" stroke="#19191d" stroke-width="1.600"/>
+<text x="45" y="96" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="10" font-weight="800" letter-spacing=".4" fill="#19191d">PARYŻ</text>
+</svg>
+</div>
+<div class="tvbox"><div class="tv" data-yt="uSjq7x67kzM" data-title="Chris Rea – Driving Home for Christmas"></div><div class="tvbar"><i></i><i></i><span>RADIO W DRODZE</span></div></div>
 </dialog>
 <dialog class="eggbox" id="eggBox" tabindex="-1" aria-label="Wrócę jak będę">
 <div class="eggcard">
@@ -966,6 +1035,9 @@ function openBox(box){
 const eggBox=document.getElementById('eggBox');
 document.getElementById('egg').addEventListener('click',()=>openBox(eggBox));
 eggBox.addEventListener('click',e=>{if(!e.target.closest('.tvbox'))eggBox.close()});
+const tripBox=document.getElementById('tripBox');
+document.getElementById('trip').addEventListener('click',()=>openBox(tripBox));
+tripBox.addEventListener('click',e=>{if(!e.target.closest('.tvbox'))tripBox.close()});
 const santaBox=document.getElementById('santaBox');
 document.getElementById('santa').addEventListener('click',()=>openBox(santaBox));
 santaBox.addEventListener('click',()=>santaBox.close());
