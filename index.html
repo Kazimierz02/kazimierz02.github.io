@@ -413,7 +413,7 @@ pre .p{color:#6f8196}pre .k{color:var(--teal)}pre .c{color:#93a4b7}
     <li><b>AI Applications in Data Science and Engineering</b>, Lucerne University of Applied Sciences and Arts, 07.2025.</li>
     <li>Languages: Polish (native), English (intermediate), Spanish (basic). Category B driving licence.</li>
   </ul>
-  <p class="muted" lang="pl" style="font-size:15.5px">Poza pracą: nowe technologie i sprzęt IT, trening siłowy, kolarstwo.</p>
+  <p class="muted" lang="pl" style="font-size:15.5px">Poza pracą: nowe technologie i sprzęt IT, trening siłowy, kolarstwo. <button type="button" class="egg hid" id="santa" aria-label="Mikołaj"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 18C5 9 10 3 18 4l3 7-3.5 1.5L16 9c1 3 2 6 2 9z" fill="#c8392f"/><circle cx="20" cy="12" r="2.6" fill="#fff" stroke="#8b96a3" stroke-width="1"/><rect x="2" y="17" width="18" height="5" rx="2.5" fill="#fff" stroke="#8b96a3" stroke-width="1"/></svg></button></p>
   <p class="muted" lang="en" style="font-size:15.5px">Outside work: new technology and IT hardware, strength training, cycling.</p>
 </section>
 
@@ -428,16 +428,39 @@ pre .p{color:#6f8196}pre .k{color:var(--teal)}pre .c{color:#93a4b7}
 .egg{all:unset;cursor:pointer;opacity:.6;line-height:0;padding:6px;vertical-align:-10px;border-radius:5px}
 .egg:hover{opacity:1}
 .egg:focus-visible{outline:3px solid var(--coral)}
-.eggbox{border:0;padding:0;background:none;width:min(80vw,300px);overflow:visible;cursor:pointer}
+.eggbox{border:0;padding:4px;background:none;width:min(84vw,300px);max-height:100dvh;overflow:hidden auto;cursor:pointer}
+.eggbox svg{margin:0 auto;max-width:min(260px,44vh)}
+.notes{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none}
+.playing .notes{display:block}
+.notes i{position:absolute;bottom:12%;left:3%;font:400 28px/1 system-ui,sans-serif;color:#ffd9a0;text-shadow:0 1px 5px #000;opacity:0;animation:note 2.222s ease-out infinite}
+.notes i:nth-child(2){left:auto;right:4%;animation-delay:.556s}
+.notes i:nth-child(3){left:11%;animation-delay:1.111s}
+.notes i:nth-child(4){left:auto;right:12%;animation-delay:1.667s}
+@keyframes note{0%{transform:translateY(0) rotate(-14deg);opacity:0}20%{opacity:1}100%{transform:translateY(-200px) rotate(16deg);opacity:0}}
+@keyframes bob{25%{transform:translateY(-5px) rotate(-3deg)}50%{transform:none}75%{transform:translateY(-5px) rotate(3deg)}}
+.egg.hid{opacity:.35;padding:2px;vertical-align:-3px}
+#eggBox svg{max-width:min(200px,24vh)}
+.tvbox{position:relative;margin-top:22px;padding:8px 8px 5px;background:#1f2d3d;border:3px solid #e4715a;border-radius:16px}
+.tvbox::before,.tvbox::after{content:"";position:absolute;bottom:100%;left:50%;width:3px;height:17px;background:#e4715a;transform-origin:bottom;transform:rotate(-38deg)}
+.tvbox::after{transform:rotate(38deg)}
+.tv{height:200px;border-radius:8px;overflow:hidden;background:#000}
+.tv iframe{display:block;width:100%;height:100%;border:0}
+.tvbar{display:flex;align-items:center;gap:6px;padding:6px 4px 0}
+.tvbar i{width:8px;height:8px;border-radius:50%;background:#e4715a}
+.tvbar span{margin-left:auto;font:700 11px/1 var(--mono);letter-spacing:.18em;color:#fbf1dd}
 .eggbox:focus,.eggbox:focus-visible{outline:none}
 .eggbox::backdrop{background:rgba(15,23,32,.65)}
 .eggbox svg,.eggchat svg{display:block;width:100%;height:auto}
 .eggbox[open] svg{animation:pop .35s cubic-bezier(.2,1.400,.4,1)}
+.eggbox.playing[open] svg{animation:pop .35s cubic-bezier(.2,1.400,.4,1),bob 1.111s ease-in-out .35s infinite}
+@media (prefers-reduced-motion:reduce){.playing .notes{display:none}.eggbox.playing[open] svg{animation:none}}
 @keyframes pop{from{transform:scale(.5) rotate(-20deg);opacity:0}}
 .eggchat{width:200px}
 .bubble{position:relative;margin:0 0 18px;padding:11px 14px;background:#fff;color:var(--navy);border:3px solid var(--navy);border-radius:16px;font:700 17px/1.35 Inter,system-ui,sans-serif;text-align:center}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-10px;width:14px;height:14px;background:#fff;border:solid var(--navy);border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}
 .eggchat .bubble{font-size:14px;margin-bottom:14px}
+.eggstatus{margin:12px 0 0;text-align:center;font:13px/1.6 var(--mono);color:#dfe6ee;background:#1f2d3d;border-radius:10px;padding:8px 10px}
+.eggchat .eggstatus{color:var(--muted);background:none;padding:0;font-size:12px}
 footer{border-top:1px solid var(--line);margin-top:60px}
 footer .page{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;padding-top:18px;padding-bottom:96px;font-size:14px;color:var(--muted)}
 footer .mono{font-size:13px}
@@ -458,13 +481,33 @@ footer a{white-space:nowrap}
 <footer>
   <div class="page">
     <span>© 2026 Kazimierz Kostowski <button type="button" class="egg" id="egg" aria-label="Kebab"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 1v20" stroke="#8b96a3" stroke-width="2" stroke-linecap="round"/><path d="M6.500 4h11c1.300 2 .4 3.300-.2 4.300.8 1.500 0 2.900-1 3.700.3 2.300-1.600 4.500-4.300 4.500S7.400 14.300 7.700 12c-1-.8-1.8-2.200-1-3.7C6.100 7.300 5.200 6 6.500 4z" fill="#a9582c" stroke="#1f2d3d" stroke-width="1.3"/><path d="M7 8.300q5 2.200 10 0M8 12.200q4 1.800 8 0" fill="none" stroke="#6e3218" stroke-width="1.2"/><path d="M5 20.500h14" stroke="#1f2d3d" stroke-width="2.4" stroke-linecap="round"/></svg></button></span>
-    <span class="mono"><span lang="pl">ostatnia aktualizacja: 22.12.2026</span><span lang="en">last updated: 22.12.2026</span> · <a href="#start"><span lang="pl">do góry ↑</span><span lang="en">back to top ↑</span></a></span>
+    <span class="mono"><span lang="pl">ostatnia aktualizacja: 23.12.2026</span><span lang="en">last updated: 23.12.2026</span> · <a href="#start"><span lang="pl">do góry ↑</span><span lang="en">back to top ↑</span></a></span>
   </div>
 </footer>
-<dialog class="eggbox" id="eggBox" aria-label="Kebab Michał – wrócę jak będę">
+<dialog class="eggbox" id="santaBox" tabindex="-1" data-music="assets/swieta.mp3" aria-label="Życzenia od Świętego Mikołaja">
 <div class="eggcard">
-<p class="bubble">Ej dziewczyny, idziecie na kebsa?</p>
-<svg viewBox="0 0 240 240" role="img" aria-label="Kebab Michał – wrócę jak będę">
+<p class="bubble">Ho ho ho! Droga Natalio, zdrowych i spokojnych świąt, dużo uśmiechu i czasu z bliskimi. A w nowym roku wspaniałych podróży, dobrych książek i spełnienia marzeń.</p>
+<svg viewBox="0 0 240 240" role="img" aria-label="Wesołych świąt">
+<circle cx="120" cy="120" r="118" fill="#1f2d3d"/>
+<circle cx="120" cy="120" r="112" fill="none" stroke="#e4715a" stroke-width="3"/>
+<circle cx="120" cy="120" r="78" fill="#fbf1dd" stroke="#e4715a" stroke-width="3"/>
+<path id="santaArc" d="M28 120a92 92 0 0 1 184 0" fill="none"/>
+<path id="santaArcB" d="M18 120a102 102 0 0 0 204 0" fill="none"/>
+<text font-size="17" font-weight="700" letter-spacing="1.5" fill="#fff" font-family="sans-serif"><textPath href="#santaArc" startOffset="50%" text-anchor="middle">WESOŁYCH ŚWIĄT</textPath></text>
+<text font-size="14" letter-spacing="6" fill="#fff" font-family="sans-serif"><textPath href="#santaArcB" startOffset="50%" text-anchor="middle">★ ★ ★</textPath></text>
+<g stroke="#1f2d3d" stroke-width="3" stroke-linejoin="round">
+<path d="M76 150C80 100 108 64 152 68L176 110L156 120L144 98C154 116 162 132 164 150Z" fill="#c8392f"/>
+<circle cx="168" cy="118" r="14" fill="#fff"/>
+<rect x="64" y="142" width="112" height="28" rx="14" fill="#fff"/>
+</g>
+</svg>
+</div>
+<div class="notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♬</i></div>
+</dialog>
+<dialog class="eggbox" id="eggBox" tabindex="-1" aria-label="Wrócę jak będę">
+<div class="eggcard">
+<p class="bubble">Hej dziewczyny, robimy sync przy kebsie?</p>
+<svg viewBox="0 0 240 240" role="img" aria-label="Wrócę jak będę">
 <circle cx="120" cy="120" r="118" fill="#1f2d3d"/>
 <circle cx="120" cy="120" r="112" fill="none" stroke="#e4715a" stroke-width="3"/>
 <circle cx="120" cy="120" r="78" fill="#fbf1dd" stroke="#e4715a" stroke-width="3"/>
@@ -472,7 +515,7 @@ footer a{white-space:nowrap}
 <path id="eggArcB" d="M18 120a102 102 0 0 0 204 0" fill="none"/>
 <g fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="800">
 <text font-size="19" letter-spacing="2"><textPath href="#eggArc" startOffset="50%" text-anchor="middle">WRÓCĘ JAK BĘDĘ</textPath></text>
-<text font-size="20" letter-spacing="3"><textPath href="#eggArcB" startOffset="50%" text-anchor="middle">★ MICHAŁ ★</textPath></text>
+<text font-size="20" letter-spacing="3"><textPath href="#eggArcB" startOffset="50%" text-anchor="middle">★ ★ ★</textPath></text>
 </g>
 <g fill="none" stroke="#e4715a" stroke-width="3.5" stroke-linecap="round"><path d="M76 76q-7 8 0 16t0 16t0 16"/><path d="M63 86q-7 8 0 16t0 16"/></g>
 <path d="M120 47V150" stroke="#8b96a3" stroke-width="5" stroke-linecap="round"/>
@@ -498,7 +541,9 @@ footer a{white-space:nowrap}
 </g>
 <text x="120" y="174" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="23" font-weight="900" letter-spacing="5" text-anchor="middle">KEBAB</text>
 </svg>
+<p class="eggstatus">ostatnia aktywność: tydzień temu</p>
 </div>
+<div class="tvbox"><div class="tv" data-yt="S0fpipzhpUA" data-title="Holly Valance – Kiss Kiss"></div><div class="tvbar"><i></i><i></i><span>KEBAB TV</span></div></div>
 </dialog>
 
 <style>
@@ -727,10 +772,12 @@ const ans={
  help:()=>T('Dostępne tematy: doświadczenie, cel zawodowy, projekty, narzędzia, przykład zgłoszenia, studia i języki, kontakt. Możesz też po prostu zadać pytanie.','Available topics: experience, career goal, projects, tools, example ticket, studies and languages, contact. You can also just ask a question.'),
  thanks:()=>T('Proszę bardzo. W innych sprawach Kazimierz odpowie osobiście:','You\'re welcome. For anything else, Kazimierz will reply personally:')+contactHTML(),
 // each copy needs its own id for the curved caption
+ santa:()=>`<div class="eggchat">${document.querySelector('#santaBox .eggcard').outerHTML.replaceAll('santaArc','santaArc'+Date.now())}</div>`,
  egg:()=>`<div class="eggchat">${document.querySelector('#eggBox .eggcard').outerHTML.replaceAll('eggArc','eggArc'+Date.now())}</div>`,
  none:()=>T('Na to pytanie nie mam przygotowanej odpowiedzi. Najlepiej zapytaj Kazimierza bezpośrednio:','I don\'t have a prepared answer to that. It\'s best to ask Kazimierz directly:')+contactHTML()
 };
 const rules=[
+ ['santa',/list od (swietego |sw\.? ?)?mikolaja/],
  ['egg',/kebab|kebs|doner|wroce jak bede/],
  ['help',/^\s*(help|pomoc|\?|\/\?)\s*$/],
  ['terms',/wynagrodz|pensj|stawk|zarob|finans|oczekiwan|brutto|netto|kwot|salary|\bpay\b|money|od kiedy mo|kiedy mo|dostepn|wypowiedz|notice|zdaln|hybryd|remote|hybrid|availab|etat|umow|contract|start date/],
@@ -791,9 +838,27 @@ tg.addEventListener('click',()=>{
  tg.innerHTML=open?T('Zwiń wszystkie','Collapse all'):T('Rozwiń wszystkie','Expand all');
 });
 
+const tunes={};
+function openBox(box){
+ const tv=box.querySelector('.tv'), src=box.dataset.music;
+ let a=null;
+ box.showModal(); box.focus(); box.scrollTop=0;
+ if(tv){
+  const id=tv.dataset.yt;
+  tv.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${id}" title="${tv.dataset.title}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  box.classList.add('playing');
+ }else{
+  a=tunes[src]||(tunes[src]=new Audio(src)); a.loop=true; a.currentTime=0;
+  a.play().then(()=>{if(box.open)box.classList.add('playing')}).catch(()=>{});
+ }
+ box.addEventListener('close',()=>{if(tv)tv.innerHTML='';if(a)a.pause();box.classList.remove('playing')},{once:true});
+}
 const eggBox=document.getElementById('eggBox');
-document.getElementById('egg').addEventListener('click',()=>eggBox.showModal());
-eggBox.addEventListener('click',()=>eggBox.close());
+document.getElementById('egg').addEventListener('click',()=>openBox(eggBox));
+eggBox.addEventListener('click',e=>{if(!e.target.closest('.tvbox'))eggBox.close()});
+const santaBox=document.getElementById('santaBox');
+document.getElementById('santa').addEventListener('click',()=>openBox(santaBox));
+santaBox.addEventListener('click',()=>santaBox.close());
 
 const out=document.getElementById('copied');
 document.getElementById('copyMail').addEventListener('click',async()=>{
