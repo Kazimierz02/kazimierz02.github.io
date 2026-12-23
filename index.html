@@ -580,10 +580,11 @@ footer a{white-space:nowrap}
 #tripBox .bubble{font-size:15px}
 #tripBox .badge{margin:0 auto}
 #tripBox .orbit{transform-origin:120px 120px;animation:orbit 6s linear infinite}
-#tripBox .cards3{display:flex;gap:8px;margin:10px 0 0;padding:4px 0}
+#tripBox .cards3{display:flex;gap:6px;margin:10px 0 0;padding:4px 0}
 #tripBox .cards3 svg{flex:1;min-width:0;max-width:none;margin:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));animation:sway 3.200s ease-in-out infinite}
 #tripBox .cards3 svg:nth-child(2){animation-delay:-1.100s}
 #tripBox .cards3 svg:nth-child(3){animation-delay:-2.200s}
+#tripBox .cards3 svg:nth-child(4){animation-delay:-.600s}
 #tripBox::backdrop{background:rgba(8,8,10,.86)}
 #tripBox .badge{max-width:min(170px,19vh)}
 #tripBox .tvbox{margin-top:30px}
@@ -591,7 +592,7 @@ footer a{white-space:nowrap}
 #tripBox .flakes{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
 #tripBox .flakes i{position:absolute;top:-8px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.6;animation:flake 7s linear infinite}
 @media (max-width:360px){#tripBox .bubble{font-size:13.500px;padding-top:8px;padding-bottom:8px}}
-@media (max-height:780px){#tripBox .bubble{font-size:13.500px;padding-top:8px;padding-bottom:8px}#tripBox .badge{max-width:min(120px,16vh)}#tripBox .cards3{max-width:250px;margin:6px auto 0}#tripBox .tvbox{margin-top:26px}}
+@media (max-height:780px){#tripBox .bubble{font-size:13.500px;padding-top:8px;padding-bottom:8px}#tripBox .badge{max-width:min(120px,15vh)}#tripBox .cards3{margin-top:6px}#tripBox .tvbox{margin-top:26px}}
 @keyframes walk{from{left:-16%}to{left:100%}}
 @keyframes flake{to{top:100%}}
 #tripBox .tvbox::before,#tripBox .tvbox::after{display:none}
@@ -600,7 +601,7 @@ footer a{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){#tripBox .orbit,#tripBox .cards3 svg,#tripBox .turtle,#tripBox .flakes i{animation:none!important}}
 </style>
 <dialog class="eggbox" id="tripBox" tabindex="-1" aria-label="Pocztówka z życzeniami">
-<p class="bubble">Natalia, wesołych świąt! 🎄 W nowym roku życzę Ci lotów bez opóźnień ✈️, urokliwych starówek nad morzem 🌊 i walizki pełnej wspomnień.<br>I zostań taka, jaka jesteś: wspaniała, miła i radosna. Dużo się uśmiechaj, bo bardzo Ci z tym do twarzy 😊 Niczym się nie przejmuj!</p>
+<p class="bubble">Natalia, wesołych świąt! 🎄 Po Pradze, Paryżu, Singapurze i Kuala Lumpur życzę Ci jeszcze więcej takich podróży ✈️, lotów bez opóźnień i walizki pełnej wspomnień 🧳<br>I zostań taka, jaka jesteś: wspaniała, miła i radosna. Dużo się uśmiechaj, bo bardzo Ci z tym do twarzy 😊 Niczym się nie przejmuj!</p>
 <svg class="badge" viewBox="0 0 240 240" role="img" aria-label="Dobrej podróży">
 <circle cx="120" cy="120" r="118" fill="#19191d"/>
 <circle cx="120" cy="120" r="112" fill="none" stroke="#ff8a1f" stroke-width="3"/>
@@ -618,6 +619,30 @@ footer a{white-space:nowrap}
 <g class="orbit"><g transform="translate(120 60)"><path d="M15 0c0-2-3-3-6-3H2L-6-15h-4l4 12h-6l-3-4h-2l1 7-1 7h2l3-4h6l-4 12h4L2 3h7c3 0 6-1 6-3z" fill="#ff8a1f" stroke="#19191d" stroke-width="1.800" stroke-linejoin="round"/></g></g>
 </svg>
 <div class="cards3">
+<svg viewBox="0 0 90 104" role="img" aria-label="PRAGA">
+<defs><linearGradient id="skyPr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec5e8"/><stop offset="1" stop-color="#f9c9a0"/></linearGradient></defs>
+<rect x="1" y="1" width="88" height="102" rx="6" fill="#fbf1dd"/>
+<rect x="6" y="6" width="78" height="76" rx="3" fill="url(#skyPr)"/>
+<circle cx="69" cy="20" r="7" fill="#fff1c9"/>
+<g fill="#2b2038"><path d="M17 64V40l3-3 2.500-13 1.500-8 1.500 8 2.500 13 3 3v24zM37 64V40l3-3 2.500-13 1.500-8 1.500 8 2.500 13 3 3v24zM29 64V48l5-8 5 8v16zM59 64V42l8-15 8 15v22z"/></g>
+<path d="M18 40v-9M30 40v-9M38 40v-9M50 40v-9M59 42v-8M75 42v-8" stroke="#2b2038" stroke-width="1.600" stroke-linecap="round"/>
+<g fill="#ffd27a"><path d="M23 46h2v5h-2zM43 46h2v5h-2zM65 46h4v6h-4z"/></g>
+<path d="M6 60h78v22H6z" fill="#7a5545"/>
+<rect x="6" y="74" width="78" height="8" fill="#34597f"/>
+<path d="M10 75v-2a8 8 0 0 1 16 0v2zM37 75v-2a8 8 0 0 1 16 0v2zM64 75v-2a8 8 0 0 1 16 0v2z" fill="#34597f"/>
+<path d="M14 78h14M42 80h18M66 77h10" stroke="#ffd9a0" stroke-width="1.300" stroke-linecap="round"/>
+<text x="45" y="96" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="10" font-weight="800" fill="#19191d">PRAGA</text>
+</svg>
+<svg viewBox="0 0 90 104" role="img" aria-label="PARYŻ">
+<defs><linearGradient id="skyPa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc078"/><stop offset="1" stop-color="#ff6f59"/></linearGradient></defs>
+<rect x="1" y="1" width="88" height="102" rx="6" fill="#fbf1dd"/>
+<rect x="6" y="6" width="78" height="76" rx="3" fill="url(#skyPa)"/>
+<circle cx="22" cy="26" r="9" fill="#fff1c9"/>
+<path d="M45 12l3 22 5 18 6 14 8 16H56q-2-14-11-14t-11 14H23l8-16 6-14 5-18z" fill="#19191d"/>
+<path d="M38 40h14M33 55h24" stroke="#19191d" stroke-width="3.400" stroke-linecap="round"/>
+<path d="M45 12V8" stroke="#19191d" stroke-width="1.600"/>
+<text x="45" y="96" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="10" font-weight="800" fill="#19191d">PARYŻ</text>
+</svg>
 <svg viewBox="0 0 90 104" role="img" aria-label="SINGAPUR">
 <defs><linearGradient id="skySg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#6b2d6e"/></linearGradient></defs>
 <rect x="1" y="1" width="88" height="102" rx="6" fill="#fbf1dd"/>
@@ -626,7 +651,7 @@ footer a{white-space:nowrap}
 <g fill="#19191d"><path d="M22 70l3-35h8l1 35zM41 70l1-35h8l1 35zM58 70l1-35h8l3 35z"/><path d="M15 33q30-8 62-2l-4 5q-28-5-55 1z"/></g>
 <rect x="6" y="70" width="78" height="12" fill="#2a1c3d"/>
 <path d="M14 75h16M40 78h20M64 74h12" stroke="#ffb56b" stroke-width="1.400" stroke-linecap="round"/>
-<text x="45" y="96" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="10" font-weight="800" letter-spacing=".4" fill="#19191d">SINGAPUR</text>
+<text x="45" y="96" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="10" font-weight="800" fill="#19191d">SINGAPUR</text>
 </svg>
 <svg viewBox="0 0 90 104" role="img" aria-label="KUALA LUMPUR">
 <defs><linearGradient id="skyKl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141c33"/><stop offset="1" stop-color="#3a4f86"/></linearGradient></defs>
@@ -637,17 +662,7 @@ footer a{white-space:nowrap}
 <path d="M33 19v-9M57 19v-9" stroke="#cfd6dd" stroke-width="1.400"/>
 <path d="M42 52h6M42 56h6" stroke="#cfd6dd" stroke-width="2.200"/>
 <path d="M26 52h14M26 60h14M26 68h14M26 76h14M50 52h14M50 60h14M50 68h14M50 76h14" stroke="#3a4f86" stroke-width="1.600"/>
-<text x="45" y="96" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="8.6" font-weight="800" letter-spacing=".4" fill="#19191d">KUALA LUMPUR</text>
-</svg>
-<svg viewBox="0 0 90 104" role="img" aria-label="PARYŻ">
-<defs><linearGradient id="skyPa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc078"/><stop offset="1" stop-color="#ff6f59"/></linearGradient></defs>
-<rect x="1" y="1" width="88" height="102" rx="6" fill="#fbf1dd"/>
-<rect x="6" y="6" width="78" height="76" rx="3" fill="url(#skyPa)"/>
-<circle cx="22" cy="26" r="9" fill="#fff1c9"/>
-<path d="M45 12l3 22 5 18 6 14 8 16H56q-2-14-11-14t-11 14H23l8-16 6-14 5-18z" fill="#19191d"/>
-<path d="M38 40h14M33 55h24" stroke="#19191d" stroke-width="3.400" stroke-linecap="round"/>
-<path d="M45 12V8" stroke="#19191d" stroke-width="1.600"/>
-<text x="45" y="96" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="10" font-weight="800" letter-spacing=".4" fill="#19191d">PARYŻ</text>
+<text x="45" y="96" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="10" font-weight="800" textLength="80" lengthAdjust="spacingAndGlyphs" fill="#19191d">KUALA LUMPUR</text>
 </svg>
 </div>
 <span class="flakes" aria-hidden="true"><i style="left:0%;animation-delay:-0.0s"></i><i style="left:61%;animation-delay:-1.7s"></i><i style="left:25%;animation-delay:-3.4s"></i><i style="left:86%;animation-delay:-5.1s"></i><i style="left:50%;animation-delay:-6.8s"></i><i style="left:14%;animation-delay:-1.5s"></i><i style="left:75%;animation-delay:-3.2s"></i><i style="left:39%;animation-delay:-4.9s"></i><i style="left:3%;animation-delay:-6.6s"></i><i style="left:64%;animation-delay:-1.3s"></i><i style="left:28%;animation-delay:-3.0s"></i><i style="left:89%;animation-delay:-4.7s"></i><i style="left:53%;animation-delay:-6.4s"></i><i style="left:17%;animation-delay:-1.1s"></i><i style="left:78%;animation-delay:-2.8s"></i><i style="left:42%;animation-delay:-4.5s"></i><i style="left:6%;animation-delay:-6.2s"></i><i style="left:67%;animation-delay:-0.9s"></i></span>
