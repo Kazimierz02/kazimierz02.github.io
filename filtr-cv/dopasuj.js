@@ -1,0 +1,271 @@
+// Czyta wymagania z ogłoszenia i porównuje je z tekstem CV. Czysta logika, bez DOM i bez AI:
+// każdy wynik da się wytłumaczyć konkretnym słowem w CV.
+import { fold } from '../zamazywarka/dane.js';
+
+// nazwa|synonimy; * = dowolna końcówka; WIELKIE litery do 5 znaków = dokładnie taka pisownia
+const SLOWNIK = `
+Excel|arkusz* kalkulacyjn*|google sheets|arkusz* google
+Microsoft Office|ms office|pakiet* office|pakiet* ms|office 365|microsoft 365|M365|O365|word
+Microsoft 365|office 365|M365|O365|exchange online
+Active Directory|AD|entra id|azure ad
+Entra ID|azure ad
+Windows Server
+Windows|windows 10|windows 11
+Linux|ubuntu|debian|centos|red hat|RHEL
+macOS|mac os
+GPO|group policy|zasad* grup*
+Sieci TCP/IP|tcp/ip|DNS|DHCP|LAN|sieci* komputerow*
+VPN|forticlient|openvpn|wireguard
+Jira|jira service management
+Confluence
+ITIL
+Helpdesk|help desk|service desk|servicedesk|wsparci* uzytkownik*|wsparci* techniczn*|wsparci* it|1 lini*|pierwsz* lini*|it support
+Drukarki|drukar*
+Powershell
+Bash
+Python|django|flask|pandas
+Java|spring boot|spring
+JavaScript|js|typescript|react|angular|vue|node.js
+TypeScript
+React|react.js|next.js
+Vue|vue.js|nuxt
+Angular|angularjs
+Node.js|nodejs
+MySQL|mariadb
+PostgreSQL|postgres
+Oracle
+PHP|laravel|symfony
+C#|.net|asp.net
+C++
+SQL|mysql|postgresql|postgres|t-sql|oracle|mssql|baz* danych
+HTML|html5
+CSS|css3
+Git|github|gitlab
+Docker|kontener*
+Kubernetes|k8s
+AWS|amazon web services
+Azure|microsoft azure
+VMware|hyper-v|wirtualizacj*
+Backup|kopi* zapasow*|veeam
+Tableau
+Power BI|powerbi|tableau|looker
+Analiza danych|analiz* danych|data analysis|analityk* danych
+SAP
+ERP|SAP|comarch|optima|enova|subiekt|dynamics
+Comarch Optima|optima
+Enova|enova365
+Subiekt
+Symfonia
+Płatnik|platnik
+Księgowość|ksiegow*|accounting|rozrachunk*
+Fakturowanie|faktur*|invoic*
+VAT|podatk* vat|JPK
+Kadry i płace|kadr* i plac*|kadrow*|payroll|naliczani* wynagrodzen*|plac*
+Rekrutacja|rekrut*|recruit*|talent acquisition
+Kodeks pracy|kodeks* pracy|praw* pracy
+Sprzedaż|sprzeda*|sales|handlow*
+Obsługa klienta|obslu* klient*|obslu* uzytkownik*|customer service|doradc* klienta|kontakt* z klient*
+Negocjacje|negocj*
+Salesforce
+CRM|salesforce|hubspot|pipedrive
+Marketing|marketing*
+Social media|media* spolecznosciow*|facebook ads|meta ads
+Facebook Ads|meta ads
+Google Ads|adwords
+Google Analytics|GA4
+SEO|pozycjonowani*
+Copywriting|copywrit*
+Photoshop|adobe photoshop
+Adobe|photoshop|illustrator|indesign
+Canva
+Figma
+AutoCAD|auto cad
+SolidWorks|solid works
+Zarządzanie projektami|zarzadza* projekt*|project manag*|kierowan* projekt*|PMP|prince2
+Zarządzanie zespołem|zarzadza* zespol*|kierowan* zespol*|team lead*|kierowni*
+Agile|scrum|kanban
+Prince2|prince 2
+Magazyn|magazyn*|warehouse|WMS
+Logistyka|logisty*|spedyc*|spedyt*|transport*
+Zakupy|zakup*|procurement|zaopatrzeni*
+Produkcja|produkcj*|produkcyjn*|manufacturing
+CNC|obrabiar*
+Wózki widłowe|wozk* widlow*|wozk* jezdniow*|UDT|forklift
+UDT|uprawnieni* udt
+SEP|uprawnieni* sep|uprawnieni* elektryczn*
+Spawanie|spaw*|TIG|MIG|MAG
+Elektryka|elektry*
+Mechanika|mechani*
+Kasa fiskalna|kas* fiskaln*|obslu* kas*
+HACCP|sanepid*|ksiazeczk* sanepid*
+Gastronomia|gastronom*|kuchni*|kuchar*|restaurac*|kelner*|baris*
+BHP
+Pierwsza pomoc|pierwsz* pomoc*
+RODO|GDPR|ochron* danych
+Administracja biurowa|prac* biurow*|administracj* biur*|sekretaria*|obieg* dokument*|office manag*
+Archiwizacja|archiwiz*
+Raportowanie|raport*|reporting
+Nauczanie|nauczyciel*|trener*|szkoleni*|korepetyc*|teaching
+Pielęgniarstwo|pielegni*
+Opieka|opiekun*|opiek* nad`.trim().split('\n').map(l => { const t = l.split('|'); return { nazwa: t[0], terminy: t.map(wzor) }; });
+
+const JEZYKI = { angielski: /angielsk|english/, niemiecki: /niemieck|german/, francuski: /francusk|french/, hiszpański: /hiszpansk|spanish/, włoski: /wlosk|italian/, rosyjski: /rosyjsk|russian/, ukraiński: /ukrainsk|ukrainian/, czeski: /czesk|czech/, polski: /jezyk\w* polsk|po polsku|polish/ };
+const POZIOMY = [[/\bc2\b|biegl|fluent|native|ojczyst|plynn/, 6], [/\bc1\b|bardzo dobr|(?<!srednio[ -]?)zaawansowan|(?<!pre-)advanced|very good/, 5], [/\bb2\b|upper|dobr|good/, 4], [/\bb1\b|komunikat|sredni|intermediate|communicative/, 3], [/\ba2\b|podstaw|basic/, 2], [/\ba1\b|poczatk|beginner/, 1]];
+const CEFR = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const poziom = t => { if (/srednio[ -]?zaawans/.test(t)) return 3; const c = t.match(/\b([abc][12])\b/); if (c) return CEFR.indexOf(c[1].toUpperCase()); return (POZIOMY.find(([r]) => r.test(t)) || [])[1] || 0; };
+
+function wzor(t) {
+  const dokl = /^[A-Z0-9]{2,5}$/.test(t), esc = s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+  // odmiana: "helpdesku", "Excelem", "w Jirze"
+  const odm = s => !/^[a-z]{3,}$/.test(s) ? esc(s) : s.endsWith('a') ? s.slice(0, -1) + '(?:a|y|i|e|ie|ze|o)' : s + "(?:[’']?(?:a|u|em|ie|y|i|ow|ach|ami|om|e|owi))?";
+  const r = dokl ? t : fold(t).split(' ').map(s => s.endsWith('*') ? esc(s.slice(0, -1)) + '[\\p{L}\\d]*' : odm(s)).join('[\\s\\-]+');
+  return { dokl, re: new RegExp(`(?<![\\p{L}\\d+#])${r}(?![\\p{L}\\d+#])`, 'u') };
+}
+const ma = (terminy, surowy, zlozony) => terminy.some(t => t.re.test(t.dokl ? surowy : zlozony));
+
+const MIEKKIE = /komunikatywn|prac\w+ w zespol|zespolow|samodzieln|zaangazowan|motywac|kreatywn|odporn|organizac\w* (?:pracy|czasu|wlasn)|skrupulatn|dokladnosc|punktualn|sumienn|rzeteln|nastawieni|kultur\w* osobist|chec\w*|gotowosc|dyspozycyj|odpowiedzialn|myslen|proaktywn|inicjatyw|team player|communication skills|zdolnosci interpersonaln|latwosc/;
+const CHRONIONE = /\bw wieku\b|\bwiek\b|\bdo \d+ (?:lat|roku) zycia|mlod(?:a|y|ego|ej) (?:osob|kobiet|mezczyzn)|\bkobiet|\bmezczyzn|stan\w* cywiln|bezdzietn|narodowosc|wyznani|orientacj\w* seksualn|niepelnosprawn|ciaz/;
+const WYPELNIACZ = /^(?:znajom|umiejet|doswiadcz|minim|najmn|praca|pracy|oraz|bardz|dobr|mile|widzian|podstaw|stanowisk|podobn|branz|obszar|zakres|zwiazan|lat|rok|roczn|letni|wymag|posiad|biegl|wiedz|poziom|stopni|tym|jako|przy|dla|lub|albo|itp|itd|inn|np|min|co|w|z|i|na|do|o|a|od|ze|we|the|and|of|in|with|or|experience|knowledge|year|years|strong|good|ability|skills|atut|dodatkow|plus|swobod|praktycz|obslug|kandydat|osob|zawodow|jest|bedzie|sie|jezyk|innych|srodowisk|narzedz|program|system|rozumien|zasad|codzien|aktual|wazn|uprawnien)/;
+const rdzen = s => s.length > 7 ? s.slice(0, -3) : s.length > 5 ? s.slice(0, -2) : s.length > 3 ? s.slice(0, -1) : s;
+
+// ---------- wymagania z ogłoszenia ----------
+const N_MUSI = /wymagan|wymagamy|oczekuj|oczekiwani|kogo szukamy|szukamy|twoj profil|profil kandydat|requirements|what we expect|must have|niezbedn|aplikuj,? jesli|co powinien|czego potrzebujesz/;
+const N_MILE = /mile widzian|dodatkow\w+ atut|atutem|nice to have|bedzie plusem|dodatkowo docenimy|preferowan/;
+const N_INNE = /oferujemy|co oferuj|benefit|we offer|zakres obowiazk|obowiazk|twoje zadania|zadania|o nas|o firmie|kim jestesmy|responsibilit|about us|dlaczego|zapewniamy|proces rekrutac|aplikuj|klauzul|administratorem|zyskasz/;
+
+export function wymagania(tekst) {
+  let linie = tekst.replace(/\r/g, '').replace(/[•●▪■◦✓✔➤►]/g, '\n').split(/\n|;\s+/).map(l => l.replace(/^[\s\-–—*·o]*(?:\d+[.)]\s+)?(?=\S)/, m => /o$/.test(m) ? 'o' : '').trim()).filter(l => l.length > 2);
+  if (linie.length < 4) linie = linie.flatMap(l => l.split(/(?<=[\p{L}\d]{3}[.!])(?<!(?:^|[^\p{L}])(?:kat|min|max|ang|woj|tel|mgr|inż|wyk)\.)\s+(?=\p{Lu})/u));
+  const out = [], luzem = []; let tryb = null, byl = false;
+  const dodaj = (l, rodzaj, cel) => {
+    l = l.replace(/[.,;]+$/, '').trim(); if (l.length < 3 || cel.some(w => w.tekst === l)) return;
+    const f = fold(l);
+    cel.push({ tekst: l, rodzaj: CHRONIONE.test(f) ? 'pomin' : N_MILE.test(f) ? 'mile' : rodzaj, chronione: CHRONIONE.test(f) });
+  };
+  for (const l of linie) {
+    const f = fold(l), glowa = f.split(':')[0], krotka = f.length < 60 && f.split(' ').length <= 7;
+    // bez dwukropka nagłówkiem jest tylko wiersz, w którym poza samym hasłem prawie nic nie zostaje
+    const reszta0 = f.replace(N_MUSI, '').replace(N_MILE, '').replace(N_INNE, '').replace(/\b(?:nasze|nasz|twoje|od|kandydat\w*|ciebie|cie|czego|co|jakie|sa|to|dla|na|tym|stanowisku|glowne|ci|my|z|w|i)\b/g, '').replace(/[^a-z]/g, '');
+    const naglowek = (krotka && !/\d/.test(f) && (/[:?]$/.test(l) || (reszta0.length <= 8 && !SLOWNIK.some(s => ma(s.terminy, l, f))))) || (l.includes(':') && glowa.split(' ').length <= 6);
+    const typ = !naglowek ? null : N_MILE.test(glowa) ? 'mile' : N_MUSI.test(glowa) ? 'musi' : N_INNE.test(glowa) ? 'inne' : null;
+    if (typ) {
+      const reszta = l.includes(':') ? l.slice(l.indexOf(':') + 1).trim() : '';
+      // "Mile widziane prawo jazdy" to wymaganie, nie nagłówek
+      if (typ === 'mile' && !reszta && !/:$/.test(l) && f.replace(N_MILE, '').replace(/[^a-z]/g, '').length > 4) { dodaj(l, 'mile', byl && tryb !== 'inne' ? out : luzem); continue; }
+      tryb = typ; if (typ !== 'inne') byl = true;
+      if (reszta && typ !== 'inne') dodaj(reszta, typ, out);
+      continue;
+    }
+    if (tryb && tryb !== 'inne') dodaj(l, tryb, out);
+    else if (!tryb && (/wymag|znajom|doswiadcz|umiej|prawo jazdy|wyksztalc|jezyk|angielsk|mile widz/.test(f) || SLOWNIK.some(s => ma(s.terminy, l, f)))) dodaj(l, 'musi', luzem);
+  }
+  return byl && out.length ? out : [...luzem, ...out];
+}
+
+/** Rozkłada jedno wymaganie na rzeczy, których szukamy w CV. */
+export function rozloz(tekst) {
+  const f = fold(tekst), el = [];
+  if (CHRONIONE.test(f)) return { el, chronione: true };
+  const jez = Object.entries(JEZYKI).filter(([, r]) => r.test(f)), pj = /prawo jazdy|driving licen/.test(f);
+  for (const [n, r] of jez) if (n !== 'polski') { const p = poziom(f); el.push({ typ: 'jezyk', nazwa: `${n}${p ? ' ' + CEFR[p] : ''}`, re: r, poziom: p }); }
+  if (pj) { const k = (f.match(/kat\w*\.?\s*([a-e]\+?e?)\b/) || [])[1]; el.push({ typ: 'prawko', nazwa: 'prawo jazdy' + (k ? ' ' + k.toUpperCase() : ''), kat: k }); }
+  if (/wyksztalceni|\bstudi(?:a|ow)\b|dyplom|degree/.test(f)) el.push({ typ: 'edukacja', nazwa: /sredni/.test(f) && !/wyzsz/.test(f) ? 'wykształcenie średnie' : 'wykształcenie wyższe', min: /sredni/.test(f) ? 1 : /student|w trakcie/.test(f) ? 2 : 3 });
+  const lata = /doswiadcz|staz|experience|stanowisk|praktyk/.test(f) && ileLat(f);
+  if (lata) el.push({ typ: 'lata', nazwa: `min. ${lata} ${lata === 1 ? 'rok' : lata % 1 || (lata > 1 && lata < 5) ? 'lata' : 'lat'} doświadczenia`, lata });
+  const um = SLOWNIK.filter(s => ma(s.terminy, tekst, f)), nazwy = new Set();
+  // gdy jedno hasło zawiera drugie, zostawiamy to, którego nazwa stoi wprost w ogłoszeniu
+  const wprost = um.filter(s => s.terminy[0].re.test(s.terminy[0].dokl ? tekst : f));
+  for (const s of wprost.length ? wprost : um.slice(0, 1)) if (!nazwy.has(s.nazwa)) { nazwy.add(s.nazwa); el.push({ typ: 'slownik', nazwa: s.nazwa, terminy: s.terminy }); }
+  if (!nazwy.size && !el.some(e => e.typ !== 'lata')) {
+    if (MIEKKIE.test(f) || jez.length) return { el: el.length ? el : [], miekkie: !el.length };
+    const slowa = [...new Set((f.match(/[a-z][a-z0-9+#.\-]*[a-z0-9+#]/g) || []).filter(s => s.length > 2 && !WYPELNIACZ.test(s)))].slice(0, 6);
+    if (slowa.length) el.push({ typ: 'slowa', nazwa: slowa.join(', '), slowa: slowa.map(s => new RegExp(`(?<![\\p{L}\\d])${rdzen(s).replace(/[.+?^${}()|[\]\\]/g, '\\$&')}`, 'u')) });
+  }
+  return { el, albo: /(?<!\p{L})(?:lub|albo|np|or|ewentualnie)(?!\p{L})|\//u.test(f.replace('tcp/ip', '')), miekkie: !el.length };
+}
+function ileLat(f) {
+  const m = f.match(/(\d+(?:[.,]\d)?)\s*(?:[-–]\s*\d+\s*)?\+?\s*(?:-?\s*letni|lat\b|lata\b|rok|year)/);
+  if (m) return parseFloat(m[1].replace(',', '.'));
+  const s = f.match(/\b(dwu|trzy|cztero|piecio)\s*-?letni/); if (s) return { dwu: 2, trzy: 3, cztero: 4, piecio: 5 }[s[1]];
+  return /poltor(?:a|ej) rok/.test(f) ? 1.5 : /pol rok/.test(f) ? .5 : /\broczn|\b(?:rok|roku)\b/.test(f) ? 1 : 0;
+}
+
+// ---------- staż z zakresów dat w CV ----------
+const MIES = { sty: 1, lut: 2, mar: 3, kwi: 4, maj: 5, cze: 6, lip: 7, sie: 8, wrz: 9, paz: 10, lis: 11, gru: 12, jan: 1, feb: 2, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const D = '(?:(\\d{1,2})\\s?[./]\\s?|(sty|lut|mar|kwi|maj|cze|lip|sie|wrz|paz|lis|gru|jan|feb|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+)?((?:19|20)\\d{2})(?:\\s?r\\.?)?';
+const TERAZ = 'obecnie|nadal|teraz|dzis|do dzis|present|now|current|aktualnie';
+const ZAKRES = new RegExp(`${D}\\s*(?:[-–—]|do|to)+\\s*(?:${D}|(${TERAZ}))|(?:\\bod|since)\\s+${D}`, 'g');
+const S_PRACA = /doswiadczeni|zatrudnieni|przebieg\w* (?:kariery|pracy)|experience|employment|work history|praktyki|staze/;
+const S_INNE = /^(?:wyksztalceni|edukacj|education|kurs|szkoleni|certyf|courses|certif|umiejetnosc|skills|jezyki|languages|zainteresowan|hobby|projekt|profil|o mnie)/;
+const NAUKA = /uniwersytet|politechnik|akademi|\bszkol|uczelni|liceum|technikum|studia|university|college|kierunek|licencjat|magister|matur|kurs\b/;
+export function staz(linie, teraz = new Date()) {
+  const mies = new Set(), koniec = teraz.getFullYear() * 12 + teraz.getMonth(); let sek = null;
+  const maSekcje = linie.some(l => l.z.length < 45 && S_PRACA.test(l.z) && !/\d/.test(l.z));
+  linie.forEach((l, i) => {
+    if (l.z.length < 45 && !/\d/.test(l.z)) { if (S_PRACA.test(l.z)) sek = 'praca'; else if (S_INNE.test(l.z)) sek = 'inne'; }
+    if (maSekcje ? sek !== 'praca' : NAUKA.test(l.z + ' ' + (linie[i + 1]?.z || ''))) return;
+    if (NAUKA.test(l.z)) return;
+    for (const m of l.z.matchAll(ZAKRES)) {
+      const mk = (a, b, r, dom) => +r * 12 + ((+a || MIES[b] || dom) - 1);
+      const od = m[3] ? mk(m[1], m[2], m[3], 1) : mk(m[8], m[9], m[10], 1), do_ = m[7] || m[10] ? koniec : mk(m[4], m[5], m[6], m[1] || m[2] ? 1 : 12);
+      if (od > do_ || do_ - od > 600 || od > koniec) continue;
+      for (let k = od; k <= Math.min(do_, koniec); k++) mies.add(k);
+    }
+  });
+  return mies.size / 12;
+}
+
+// ---------- ocena ----------
+/** linie: [{t: tekst bez danych osobowych, z: to samo po fold()}] */
+export function przygotuj(teksty) { const linie = teksty.map(t => ({ t, z: fold(t) })); return { linie, lata: staz(linie), znaki: teksty.join('').length }; }
+const lat = x => { const n = Math.round(x * 10) / 10; return `${String(n).replace('.', ',')} ${n === 1 ? 'rok' : n % 1 || (n > 1 && n < 5) ? 'roku' : 'lat'}`.replace(/^([234]) roku/, '$1 lata'); };
+
+function element(e, cv) {
+  const szukaj = f => cv.linie.find(f), jest = (l, uwaga) => ({ v: 1, dowod: l.t, uwaga }), brak = { v: 0 };
+  if (e.typ === 'slownik') { const l = szukaj(l => ma(e.terminy, l.t, l.z)); return l ? jest(l) : brak; }
+  if (e.typ === 'slowa') {
+    const tr = e.slowa.map(r => szukaj(l => r.test(l.z))).filter(Boolean), v = tr.length / e.slowa.length;
+    return tr.length ? { v: v >= .75 ? 1 : v, dowod: tr[0].t } : brak;
+  }
+  if (e.typ === 'jezyk') {
+    const wsz = cv.linie.map((l, i) => ({ l, i })).filter(({ l }) => e.re.test(l.z)); if (!wsz.length) return brak;
+    let naj = 0, dow = wsz[0].l;
+    for (const { l, i } of wsz) { const po = l.z.slice(l.z.search(e.re)), nast = cv.linie[i + 1]?.z || ''; const p = poziom(po.split(/[,;|]\s*(?=\p{L}{5})/u)[0]) || (nast.length < 25 ? poziom(nast) : 0); if (p > naj) { naj = p; dow = l; } }
+    if (!e.poziom || naj >= e.poziom) return jest(dow);
+    return { v: .5, dowod: dow.t, uwaga: naj ? `w CV ok. ${CEFR[naj]}, wymagane ${CEFR[e.poziom]}` : 'poziom niepodany w CV' };
+  }
+  if (e.typ === 'prawko') {
+    const l = szukaj(l => /prawo jazdy|prawa jazdy|driving licen/.test(l.z)); if (!l) return brak;
+    return !e.kat || new RegExp(`(?<![a-z])${e.kat.replace('+', '\\+')}(?![a-z])`).test(l.z.replace(/prawo jazdy/, '')) ? jest(l) : { v: .5, dowod: l.t, uwaga: 'sprawdź kategorię' };
+  }
+  if (e.typ === 'edukacja') {
+    const wyz = szukaj(l => /\bmgr\b|\binz\.|magister|licencjat|uniwersytet|politechnik|akademi[aei]\b|wyzsz\w+ szkol|szkol\w+ wyzsz|studia|bachelor|master'?s|university/.test(l.z));
+    const sr = szukaj(l => /liceum|technikum|matur|wyksztalcenie srednie|high school/.test(l.z));
+    if (e.min === 1) return wyz || sr ? jest(wyz || sr) : brak;
+    if (!wyz) return brak;
+    const i = cv.linie.indexOf(wyz), ok = cv.linie.slice(Math.max(0, i - 1), i + 2).map(l => l.z).join(' ');
+    return e.min === 3 && new RegExp(TERAZ + '|w trakcie|student').test(ok) ? { v: .5, dowod: wyz.t, uwaga: 'studia w toku' } : jest(wyz);
+  }
+  if (e.typ === 'lata') return !cv.lata ? { v: .5, nieznane: true, uwaga: 'nie udało się policzyć stażu z dat' }
+    : { v: cv.lata + .1 >= e.lata ? 1 : cv.lata / e.lata >= .5 ? .5 : 0, uwaga: `łączny staż z dat: ok. ${lat(cv.lata)}` };
+}
+
+export function ocen(wym, cv) {
+  const { el, albo, miekkie, chronione } = rozloz(wym.tekst);
+  if (chronione) return { status: 'pomin' };
+  if (miekkie) return { status: 'rozmowa' };
+  const w = el.map(e => ({ e, ...element(e, cv) })), um = w.filter(x => x.e.typ === 'slownik'), reszta = w.filter(x => x.e.typ !== 'slownik');
+  const cz = reszta.map(x => x.v); if (um.length) cz.push(albo ? Math.max(...um.map(x => x.v)) : um.reduce((a, x) => a + x.v, 0) / um.length);
+  const v = cz.reduce((a, b) => a + b, 0) / cz.length;
+  const brakuje = v < 1 ? w.filter(x => !x.v).map(x => x.e.nazwa) : [];
+  return { v, status: w.every(x => x.nieznane) ? 'sprawdz' : v > .99 ? 'tak' : v >= .3 ? 'czesc' : 'nie', dowody: [...new Set(w.filter(x => x.dowod).map(x => x.dowod))].slice(0, 2), uwagi: w.map(x => x.uwaga).filter(Boolean), brakuje };
+}
+
+export function ranking(wym, kandydaci) {
+  const akt = wym.filter(w => w.rodzaj !== 'pomin' && w.tekst.trim());
+  return kandydaci.map(k => {
+    const oceny = akt.map(w => ({ w, ...ocen(w, k.cv) })), licz = oceny.filter(o => o.v !== undefined), waga = o => o.w.rodzaj === 'musi' ? 3 : 1;
+    const suma = licz.reduce((a, o) => a + waga(o), 0), musi = licz.filter(o => o.w.rodzaj === 'musi');
+    return { k, oceny, wynik: suma ? Math.round(100 * licz.reduce((a, o) => a + waga(o) * o.v, 0) / suma) : null, musi: musi.length, musiOk: musi.filter(o => o.status === 'tak').length };
+  }).sort((a, b) => b.wynik - a.wynik || b.musiOk - a.musiOk || a.k.nr - b.k.nr);
+}

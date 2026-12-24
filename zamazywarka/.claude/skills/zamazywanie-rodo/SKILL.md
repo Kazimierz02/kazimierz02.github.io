@@ -13,6 +13,8 @@ description: Użyj przy każdej zmianie w Zamazywarce (wykrywanie twarzy i danyc
 6. W testach i przykładach używaj tylko zmyślonych danych.
 7. Nie pisz, że aplikacja „zapewnia zgodność z RODO”. To narzędzie pomocnicze, wynik sprawdza człowiek.
 
+`silnik.js` i `dane.js` są wspólne z Filtrem CV (`../filtr-cv/`). Po zmianie uruchom też `node ../filtr-cv/test/dopasuj.test.mjs`.
+
 # Nowy typ danych
 
 1. Dodaj wzorzec do `WZORCE` albo etykietę do `ETYKIETA` w `dane.js`.

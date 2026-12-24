@@ -1,6 +1,6 @@
 // Rozpoznawanie danych osobowych w tekście odczytanym ze zdjęcia. Czysta logika, bez DOM.
 // Zasada: lepiej zamazać za dużo niż za mało.
-const fold = s => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export const fold = s => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 const IMIONA = new Set(`adam adrian agata agnieszka aleksander aleksandra alicja alina amelia andrzej aneta angelika ania anna antoni antonina arkadiusz artur barbara bartlomiej bartosz beata bernadetta blanka blazej bogdan bogumila boguslaw boguslawa bozena bronislaw cecylia cezary czeslaw czeslawa dagmara damian daniel danuta daria dariusz dawid diana dominik dominika dorota edward edyta eliza elzbieta emil emilia ernest eryk eugeniusz ewa ewelina fabian feliks filip franciszek gabriel gabriela genowefa grazyna grzegorz halina hanna helena henryk hubert iga ignacy igor ilona irena ireneusz iwona iza izabela jacek jadwiga jakub jan janina janusz jaroslaw jerzy joanna jolanta jozef jozefa julia julian justyna kacper kaja kajetan kamil kamila karol karolina kasia katarzyna kazimierz kinga klaudia konrad kornelia krystian krystyna krzysztof laura lech lena leon leszek lidia liliana lucja lucyna ludwik lukasz maciej magda magdalena maja maksymilian malgorzata marcel marcelina marcin marek maria marian marianna mariola mariusz marlena marta martyna maryla mateusz michal michalina mieczyslaw mikolaj milena miroslaw miroslawa monika natalia nikodem nikola nina norbert oksana ola olaf olena oliwia oliwier oskar patrycja patryk paulina pawel piotr przemyslaw radoslaw rafal renata robert roksana roman ryszard sandra sebastian slawomir sonia stanislaw stanislawa stefan stefania sylwester sylwia szymon tadeusz teresa tomasz tymon tymoteusz urszula waldemar wanda weronika wieslaw wieslawa wiktor wiktoria witold wladyslaw wladyslawa wlodzimierz wojciech zbigniew zdzislaw zenon zofia zuzanna zygmunt john michael david james mary peter paul oleksandr volodymyr andrii iryna tetiana`.split(/\s+/));
 
@@ -28,8 +28,15 @@ const CYFRY = { O: '0', o: '0', Q: '0', l: '1', I: '1', '|': '1', S: '5', B: '8'
 const popraw = w => (w.match(/\d/g) || []).length * 2 > w.length && !/[@]/.test(w)
   ? w.replace(/[OoQlI|SBZ]/g, c => CYFRY[c]) : w;
 
-/** linie: [{words:[{text,x,y,w,h}]}] -> Set słów do zamazania */
-export function znajdzDane(linie) {
+// Przymiotniki, które wyglądają jak nazwiska na -ski/-ska, oraz szkoły ("Politechnika Warszawska").
+const NIE_NAZWISKA = /^(?:polsk|angielsk|niemieck|francusk|hiszpansk|wlosk|rosyjsk|ukrainsk|czesk|chinsk|japonsk|szwedzk|norwesk|portugalsk|europejsk|zawodowsk|warszawsk|krakowsk|wroclawsk|poznansk|gdansk|slask|lodzk|lubelsk|jagiellonsk|morsk|wojewodzk|miejsk|gminn|lekarsk|informatyczn)/;
+const SZKOLA = /uniwersytet|politechnik|akademi|szkol|uczelni|liceum|technikum|instytut/;
+// W CV "telefon" i "e-mail" bywają częścią opisu pracy, więc bez dwukropka nie zamazują reszty wiersza.
+const LUZNE = /^(?:tel|telefon|kom|phone|e-?mail|name|adres|address|podpis)/;
+const CECHY = /(?<!\p{L})(?:stan cywilny|narodowo[sś][cć]|obywatelstwo|wiek|p[lł]e[cć]|wyznanie|nationality|marital status|gender)\s*:\s*/giu;
+
+/** linie: [{words:[{text,x,y,w,h}]}] -> Set słów do zamazania. cv: tryb dla życiorysów (mniej fałszywych trafień, dodatkowo cechy chronione). */
+export function znajdzDane(linie, { cv = false } = {}) {
   const trafione = new Set();
   linie.forEach((l, nr) => {
     let oryg = '', norm = ''; const poz = [];
@@ -42,7 +49,9 @@ export function znajdzDane(linie) {
     for (const t of new Set([oryg, norm]))
       for (const re of WZORCE) for (const m of t.matchAll(re)) oznacz(m.index, m.index + m[0].length);
 
+    if (cv) for (const m of oryg.matchAll(CECHY)) oznacz(m.index + m[0].length, oryg.length);
     for (const m of oryg.matchAll(ETYKIETA)) {
+      if (cv && LUZNE.test(fold(m[0])) && !m[0].includes(':')) continue;
       const koniec = m.index + m[0].length;
       if (/[\p{L}\d]/u.test(oryg.slice(koniec))) { oznacz(koniec, oryg.length); continue; }
       const et = l.words.filter((_, i) => poz[i][1] > m.index);
@@ -61,8 +70,31 @@ export function znajdzDane(linie) {
           trafione.add(l.words[j]);
           if (!IMIONA.has(fold(l.words[j].text.replace(/[^\p{L}]/gu, '')))) break;
         }
-      } else if (/(?:[sc]k[ia]|dzk[ia]|wicz|czyk)$/.test(fold(goly)) && goly.length > 5 && fold(goly) !== 'polska') trafione.add(w);
+      } else if (/(?:[sc]k[ia]|dzk[ia]|wicz|czyk)$/.test(fold(goly)) && goly.length > 5 && !NIE_NAZWISKA.test(fold(goly)) && !SZKOLA.test(fold(oryg))) trafione.add(w);
     });
   });
+  if (cv) nazwiskoZNaglowka(linie, trafione);
   return trafione;
+}
+
+// Nazwisko kandydata stoi zwykle samo w jednym z pierwszych wierszy CV. Zamazujemy je wszędzie.
+const NIE_NAGLOWEK = /curriculum|vitae|resume|zyciorys|\bcv\b|profil|kontakt|dane|doswiadcz|umiejet|wyksztalc|informaty|specjalist|kierown|manager|menedzer|asystent|technik|inzynier|developer|engineer|analityk|ksiegow|sprzedaw|doradca|konsultant|administrator|magazyn|kierowca|junior|senior|mlodsz|starsz|support|helpdesk|service|desk|summary|podsumowanie|experience|education|skills|about/;
+function nazwiskoZNaglowka(linie, trafione) {
+  const nazwa = new Set(), czysc = s => s.replace(/[^\p{L}\-]/gu, '');
+  // pierwsze wiersze oraz te pisane największą czcionką (w CV dwukolumnowym nazwisko nie zawsze jest pierwsze)
+  const wys = l => Math.max(...l.words.map(w => w.h));
+  const naglowki = new Set([...linie.slice(0, 6), ...linie.slice(0, 80).sort((a, b) => wys(b) - wys(a)).slice(0, 3)]);
+  for (const l of naglowki) {
+    // w nagłówku po nazwisku bywa od razu telefon lub e-mail: "Jan Kowalski, tel. 600..."
+    const kon = l.words.findIndex((w, i) => /[\d@:|•]/.test(w.text) || (i && /[,;]$/.test(l.words[i - 1].text)));
+    const pocz = kon < 0 ? l.words : l.words.slice(0, kon), w = pocz.filter(w => czysc(w.text)), t = pocz.map(w => w.text).join(' ');
+    if (kon >= 0 && /(?<!\d)(?:19|20)\d{2}(?!\d)/.test(l.words.map(w => w.text).join(' '))) continue;  // "Firma X, Warszawa 2020"
+    const imie = w.some(x => IMIONA.has(fold(czysc(x.text))));
+    if (w.length < (imie ? 1 : 2) || w.length > 4 || /\d|[@:]/.test(t) || NIE_NAGLOWEK.test(fold(t)) || SZKOLA.test(fold(t))) continue;
+    if (!w.every(x => /^\p{Lu}/u.test(czysc(x.text)))) continue;
+    w.forEach(x => { trafione.add(x); fold(czysc(x.text)).split('-').forEach(c => c.length > 2 && nazwa.add(c)); });
+    if (w.length > 1) break;
+  }
+  if (nazwa.size) for (const l of linie) for (const w of l.words)
+    if (/^\P{L}*\p{Lu}/u.test(w.text) && fold(czysc(w.text)).split('-').some(c => nazwa.has(c))) trafione.add(w);
 }
