@@ -25,7 +25,10 @@ MDM|intune|jamf
 Intune
 Google Workspace|gsuite|g suite
 Helpdesk|help desk|service desk|servicedesk|wsparci* uzytkownik*|wsparci* techniczn*|wsparci* it|1 lini*|pierwsz* lini*|it support
-Drukarki|drukar*
+Sprzęt komputerowy|sprzet* komputerow*|sprzet* it|hardware|laptop*|stacj* robocz*|stanowisk* komputerow*|serwis* komputer*|diagnostyk* sprzet*|napraw* komputer*|desktop support
+Konta i uprawnienia|kont* uzytkownik*|uprawnieni* uzytkownik*|zarzadza* kont*|zarzadza* dostep*|obslug* kont*|active directory|entra id
+Ewidencja sprzętu|ewidencj* sprzet*|inwentaryz*|asset management|ewidencj* majatk*
+Drukarki|drukar*|urzadze* peryferyjn*
 Powershell
 Bash
 Python|django|flask|pandas
@@ -130,7 +133,7 @@ const ma = (terminy, surowy, zlozony) => terminy.some(t => t.re.test(t.dokl ? su
 
 const MIEKKIE = /komunikatywn|prac\w+ w zespol|zespolow|samodzieln|zaangazowan|motywac|kreatywn|odporn|organizac\w* (?:pracy|czasu|wlasn)|skrupulatn|dokladnosc|punktualn|sumienn|rzeteln|nastawieni|kultur\w* osobist|chec\w*|gotowosc|dyspozycyj|odpowiedzialn|myslen|proaktywn|inicjatyw|team player|communication skills|zdolnosci interpersonaln|latwosc/;
 const CHRONIONE = /\bw wieku\b|\bwiek\b|\bdo \d+ (?:lat|roku) zycia|mlod(?:a|y|ego|ej) (?:osob|kobiet|mezczyzn)|\bkobiet|\bmezczyzn|stan\w* cywiln|bezdzietn|narodowosc|wyznani|orientacj\w* seksualn|niepelnosprawn|ciaz/;
-const WYPELNIACZ = /^(?:znajom|umiejet|doswiadcz|minim|najmn|praca|pracy|oraz|bardz|dobr|mile|widzian|podstaw|stanowisk|podobn|branz|obszar|zakres|zwiazan|lat|rok|roczn|letni|wymag|posiad|biegl|wiedz|poziom|stopni|tym|jako|przy|dla|lub|albo|itp|itd|inn|np|min|co|w|z|i|na|do|o|a|od|ze|we|the|and|of|in|with|or|experience|knowledge|year|years|strong|good|ability|skills|atut|dodatkow|plus|swobod|praktycz|obslug|kandydat|osob|zawodow|jest|bedzie|sie|jezyk|innych|srodowisk|narzedz|program|system|rozumien|zasad|codzien|aktual|wazn|uprawnien)/;
+const WYPELNIACZ = /^(?:znajom|umiejet|doswiadcz|minim|najmn|praca|pracy|oraz|bardz|dobr|mile|widzian|podstaw|stanowisk|podobn|branz|obszar|zakres|zwiazan|lat|rok|roczn|letni|wymag|posiad|biegl|wiedz|poziom|stopni|tym|jako|przy|dla|lub|albo|itp|itd|inn|np|min|co|w|z|i|na|do|o|a|od|ze|we|the|and|of|in|with|or|experience|knowledge|year|years|strong|good|ability|skills|atut|dodatkow|plus|swobod|praktycz|obslug|kandydat|osob|zawodow|jest|bedzie|sie|jezyk|innych|srodowisk|narzedz|program|system|rozumien|zasad|problem|typow|uzytkownik|podstawow|proces|management|swoj|wlasn|firmow|rozwiazyw|przygotow|codzien|aktual|wazn|uprawnien)/;
 const rdzen = s => s.length > 7 ? s.slice(0, -3) : s.length > 5 ? s.slice(0, -2) : s.length > 3 ? s.slice(0, -1) : s;
 
 // ---------- wymagania z ogłoszenia ----------
@@ -285,7 +288,7 @@ export function kategoria(tekst) {
   const { el, miekkie } = rozloz(tekst), f = fold(tekst), ma1 = t => el.some(e => e.typ === t);
   if (miekkie) return 'Cechy osobiste';
   if (ma1('lata')) return 'Doświadczenie'; if (ma1('jezyk')) return 'Języki'; if (ma1('edukacja')) return 'Wykształcenie';
-  if (ma1('prawko') || /certyfik|uprawnien|licencj|ksiazeczk/.test(f) || el.some(e => ['UDT', 'SEP', 'HACCP'].includes(e.nazwa))) return 'Uprawnienia';
+  if (ma1('prawko') || /certyfik|\buprawnieni[ae]\b(?! uzytk)|ksiazeczk/.test(f) || el.some(e => ['UDT', 'SEP', 'HACCP'].includes(e.nazwa))) return 'Uprawnienia';
   return /doswiadcz|experience|praktyk[ai]\b/.test(f) ? 'Doświadczenie' : 'Umiejętności i narzędzia';
 }
 const waga = o => o.w.rodzaj === 'musi' ? 3 : 1;

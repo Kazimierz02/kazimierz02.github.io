@@ -30,13 +30,13 @@ async function zLinku() {
 function pokazPodsumowanie() {
   const tekst = $('ogloszenie').value.trim(), box = $('podsumowanie'); if (tekst.length < 60) { box.hidden = true; return; }
   const p = podsumuj({ tekst, tytul: zrodloOgl?.tytul, ld: zrodloOgl?.ld }), lista = (t, l) => l.length ? el('div', {}, el('h3', { textContent: t }), el('ul', {}, ...l.map(x => el('li', { textContent: x })))) : null;
-  const nazwy = r => [...new Set(wym.filter(w => w.rodzaj === r).flatMap(w => { const z = rozloz(w.tekst); return z.miekkie ? [] : z.el.map(e => e.nazwa); }))].slice(0, 8);
+  const nazwy = r => [...new Set(wym.filter(w => w.rodzaj === r).flatMap(w => { const z = rozloz(w.tekst); return z.miekkie ? [] : z.el.map(e => e.typ !== 'slowa' ? e.nazwa : w.tekst.length < 45 ? w.tekst : ''); }))].filter(Boolean).slice(0, 10);
   $('pod-stan').textContent = p.stanowisko; $('pod-pola').replaceChildren(...[...p.pola, ['Konieczne', nazwy('musi').join(', ')], ['Mile widziane', nazwy('mile').join(', ')]].filter(([, v]) => v).flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]));
   $('pod-listy').replaceChildren(...[lista('Zadania', p.zadania), lista('Co oferują', p.oferta)].filter(Boolean));
   box.hidden = !p.stanowisko && !$('pod-pola').children.length && !$('pod-listy').children.length;
 }
 function analizuj() { wym = wymagania($('ogloszenie').value); pokazWymagania(); pokazRanking(); pokazPodsumowanie(); }
-const opis = w => { const r = rozloz(w.tekst); return r.chronione ? 'Pominięte: tego nie wolno brać pod uwagę w rekrutacji.' : r.miekkie ? 'Do oceny na rozmowie, nie wpływa na wynik.' : 'Szukam: ' + r.el.map(e => e.nazwa).join(r.albo ? ' lub ' : ', '); };
+const opis = w => { const r = rozloz(w.tekst); return r.chronione ? 'Pominięte: tego nie wolno brać pod uwagę w rekrutacji.' : r.miekkie ? 'Do oceny na rozmowie, nie wpływa na wynik.' : 'Szukam: ' + [...r.el.filter(e => e.typ !== 'slownik').map(e => e.nazwa), r.el.filter(e => e.typ === 'slownik').map(e => e.nazwa).join(r.albo ? ' lub ' : ', ')].filter(Boolean).join(', '); };
 function pokazWymagania() {
   $('wymagania').replaceChildren(...wym.map(w => {
     const op = el('p', { className: 'cichy', textContent: opis(w) });
