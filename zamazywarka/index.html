@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Blokada techniczna: strona może łączyć się tylko sama ze sobą, więc zdjęcia nie da się nigdzie wysłać. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Zamazywarka</title>
+<meta name="description" content="Zrób zdjęcie i zamaż twarze oraz dane osobowe. Wszystko dzieje się w telefonie.">
+<meta name="apple-mobile-web-app-title" content="Zamazywarka">
+<link rel="apple-touch-icon" href="ikona.png"><link rel="icon" href="ikona.png">
+<style>
+:root{color-scheme:light dark;--tlo:#f4f5f3;--karta:#fff;--tekst:#171b19;--cichy:#59625d;--linia:#d5dad6;--akcent:#0b6b4b;--na:#fff;--blad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--tlo:#101312;--karta:#1c211f;--tekst:#eef2ef;--cichy:#a3ada7;--linia:#353d39;--akcent:#5fd3a5;--na:#062218;--blad:#ff9d94}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--tlo);color:var(--tekst);font:17px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+main{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#start{height:100%;max-width:30rem;margin:auto;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
+h1{font-size:34px;line-height:1.12;letter-spacing:-.02em;margin:auto 0 0;text-wrap:balance}
+p{margin:0}.cichy{color:var(--cichy);font-size:15px}
+#start>p:first-of-type{margin-bottom:auto}
+.btn,button{font:inherit;font-weight:600;border:1px solid var(--linia);background:var(--karta);color:var(--tekst);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;position:relative}
+.glowny{background:var(--akcent);border-color:var(--akcent);color:var(--na)}
+.btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+.btn:focus-within,button:focus-visible{outline:3px solid var(--akcent);outline-offset:2px}
+button:disabled{opacity:.45}
+#edytor{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.scena{display:grid;place-items:center;padding:8px;min-height:0;container-type:size}
+.ram{position:relative;display:grid;line-height:0}
+.ram canvas{grid-area:1/1;display:block;max-width:100cqw;max-height:100cqh;border-radius:4px}
+#nakladka{touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.panel{background:var(--karta);border-top:1px solid var(--linia);padding:12px 14px;display:grid;gap:10px}
+.panel>*{width:100%;max-width:40rem;margin:auto}
+#status{font-size:15px;min-height:2.9em}.blad{color:var(--blad);font-weight:600}
+.praca #status::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.5em;border:2px solid var(--linia);border-top-color:var(--akcent);border-radius:50%;vertical-align:-.08em;animation:o .8s linear infinite}
+@keyframes o{to{transform:rotate(1turn)}}
+.rzad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rzad button{padding:0 6px;font-size:15px;white-space:nowrap}
+.rzad span{font-variant-numeric:tabular-nums;font-weight:400;opacity:.8}
+[aria-pressed=true]{background:var(--akcent);border-color:var(--akcent);color:var(--na)}
+</style>
+</head>
+<body>
+<main>
+  <section id="start">
+    <h1>Zrób zdjęcie, a twarze i&nbsp;dane zamażą się same</h1>
+    <p class="cichy">Zdjęcie nie opuszcza telefonu. Zapisany plik nie zawiera lokalizacji ani daty zrobienia.</p>
+    <p id="blad" class="blad" role="alert"></p>
+    <label class="btn glowny">Zrób zdjęcie<input id="aparat" type="file" accept="image/*" capture="environment"></label>
+    <label class="btn">Wybierz z galerii<input id="galeria" type="file" accept="image/*"></label>
+    <p class="cichy">Automat może coś pominąć. Przed zapisaniem zawsze obejrzyj całe zdjęcie.</p>
+  </section>
+  <section id="edytor" hidden>
+    <div class="scena"><div class="ram"><canvas id="wynik"></canvas><canvas id="nakladka" aria-label="Zdjęcie z zaznaczonymi polami"></canvas></div></div>
+    <div class="panel">
+      <p id="status" role="status"></p>
+      <div class="rzad" role="group" aria-label="Co zamazać">
+        <button id="t-twarz">Twarze <span id="n-twarz">0</span></button>
+        <button id="t-dane">Dane <span id="n-dane">0</span></button>
+        <button id="t-tekst">Cały tekst <span id="n-tekst">0</span></button>
+      </div>
+      <div class="rzad">
+        <button id="nowe">Nowe</button>
+        <button id="cofnij">Cofnij</button>
+        <button id="styl">Rozmycie</button>
+      </div>
+      <button id="zapisz" class="glowny" style="min-height:52px">Zapisz zdjęcie</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
