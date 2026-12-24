@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Pobieranie ogłoszenia</title>
+<!-- Odizolowana ramka. Tylko ona ma dostęp do internetu, a dostaje wyłącznie adres ogłoszenia.
+     Strona główna z CV ma zablokowane połączenia, a ramka (sandbox) nie widzi jej zawartości. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src https://r.jina.ai">
+<meta name="robots" content="noindex"></head><body><script>
+addEventListener('message', async e => {
+  if (e.source !== parent || !e.data || typeof e.data.adres !== 'string') return;
+  const { id, adres } = e.data, wyslij = d => parent.postMessage({ id, ...d }, '*');
+  const get = (h = {}) => fetch('https://r.jina.ai/' + adres, { headers: h, credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(40000) });
+  // dane strukturalne (JobPosting): stanowisko, firma, stawka, termin - miły dodatek, brak nie jest błędem
+  const dane = get({ 'X-Return-Format': 'html' }).then(r => r.ok ? r.text() : '').then(h => {
+    for (const m of h.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+      try { const j = JSON.parse(m[1]), l = [j].flat().flatMap(x => x['@graph'] || x), o = l.find(x => [x['@type']].flat().includes('JobPosting')); if (o) return o; } catch {}
+    }
+    return null;
+  }).catch(() => null);
+  try {
+    const r = await get();
+    if (!r.ok) return wyslij({ blad: r.status === 429 ? 'limit' : 'odmowa' });
+    const tekst = await r.text();
+    wyslij({ tekst: tekst.slice(0, 300000), dane: await Promise.race([dane, new Promise(z => setTimeout(z, 15000, null))]) });
+  } catch { wyslij({ blad: 'siec' }); }
+});
+parent.postMessage({ gotowe: true }, '*');
+</script></body></html>

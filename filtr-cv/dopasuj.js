@@ -19,6 +19,11 @@ VPN|forticlient|openvpn|wireguard
 Jira|jira service management
 Confluence
 ITIL
+System zgłoszeń|ticket*|system* zgloszen*|jira|servicenow|service now|servicedesk plus|zendesk|freshdesk
+MFA|2FA|uwierzytelniani* wieloskladnikow*
+MDM|intune|jamf
+Intune
+Google Workspace|gsuite|g suite
 Helpdesk|help desk|service desk|servicedesk|wsparci* uzytkownik*|wsparci* techniczn*|wsparci* it|1 lini*|pierwsz* lini*|it support
 Drukarki|drukar*
 Powershell
@@ -129,34 +134,48 @@ const WYPELNIACZ = /^(?:znajom|umiejet|doswiadcz|minim|najmn|praca|pracy|oraz|ba
 const rdzen = s => s.length > 7 ? s.slice(0, -3) : s.length > 5 ? s.slice(0, -2) : s.length > 3 ? s.slice(0, -1) : s;
 
 // ---------- wymagania z ogłoszenia ----------
-const N_MUSI = /wymagan|wymagamy|oczekuj|oczekiwani|kogo szukamy|szukamy|twoj profil|profil kandydat|requirements|what we expect|must have|niezbedn|aplikuj,? jesli|co powinien|czego potrzebujesz/;
+const N_MUSI = /wymagan|wymagamy|oczekuj|oczekiwani|kogo szukamy|szukamy|twoj profil|profil kandydat|requirements|required skills|what we expect|must have|niezbedn|aplikuj,? jesli|co powinien|czego potrzebujesz|^(?:jezyki|languages)$/;
 const N_MILE = /mile widzian|dodatkow\w+ atut|atutem|nice to have|bedzie plusem|dodatkowo docenimy|preferowan/;
-const N_INNE = /oferujemy|co oferuj|benefit|we offer|zakres obowiazk|obowiazk|twoje zadania|zadania|o nas|o firmie|kim jestesmy|responsibilit|about us|dlaczego|zapewniamy|proces rekrutac|aplikuj|klauzul|administratorem|zyskasz/;
+const N_ZADANIA = /obowiazk|twoje zadania|^zadania|zakres (?:prac|zadan|obow)|czym bedziesz|bedziesz odpowiad|responsibilit|your role|what you.ll do|twoja rola/;
+const N_OFERTA = /oferujemy|co oferuj|benefit|we offer|zapewniamy|zyskasz|dlaczego/;
+const N_INNE = /o nas|o firmie|kim jestesmy|about us|proces rekrutac|aplikuj|klauzul|administratorem|dodatkowe informacje|siedziba|tak (?:organizujemy|pracujemy)|technologie|o projekcie|job description|opis stanowiska|informacje organizacyjne|office location/;
+
+const czysc = l => l.replace(/^[\s\-–—*·o]*(?:\d+[.)]\s+)?(?=\S)/, m => /o$/.test(m) ? 'o' : '').trim();
+/** Rozpoznaje nagłówek sekcji. "# " na początku to nagłówek ze strony WWW. */
+function naglowek(l) {
+  const md = /^#\s/.test(l), t = l.replace(/^#\s+/, ''), f = fold(t), glowa = f.split(':')[0].trim(), krotka = f.length < 60 && f.split(' ').length <= 7;
+  // bez dwukropka nagłówkiem jest tylko wiersz, w którym poza samym hasłem prawie nic nie zostaje
+  const reszta0 = [N_MUSI, N_MILE, N_ZADANIA, N_OFERTA, N_INNE].reduce((x, r) => x.replace(r, ''), f).replace(/\b(?:nasze|nasz|twoje|twoj|od|kandydat\w*|ciebie|cie|czego|co|jakie|sa|to|dla|na|tym|stanowisku|glowne|ci|my|z|w|i|zakres)\b/g, '').replace(/[^a-z]/g, '');
+  const jest = md || (krotka && !/\d/.test(f) && (/[:?]$/.test(t) || (reszta0.length <= 8 && !SLOWNIK.some(s => ma(s.terminy, t, f))))) || (t.includes(':') && glowa.split(' ').length <= 6);
+  const typ = !jest ? null : N_MILE.test(glowa) ? 'mile' : N_ZADANIA.test(glowa) ? 'zadania' : N_MUSI.test(glowa) ? 'musi' : N_OFERTA.test(glowa) ? 'oferta' : N_INNE.test(glowa) || md ? 'inne' : null;
+  const reszta = t.includes(':') ? t.slice(t.indexOf(':') + 1).trim() : '';
+  // "Mile widziane prawo jazdy" to wymaganie, nie nagłówek
+  if (typ === 'mile' && !md && !reszta && !/:$/.test(t) && f.replace(N_MILE, '').replace(/[^a-z]/g, '').length > 4) return { zdanie: true };
+  return typ && { typ, reszta };
+}
+/** Wiersze jednej sekcji, np. sekcja(tekst, 'zadania'). */
+export function sekcja(tekst, typ) {
+  const out = []; let tryb = null;
+  for (const l0 of tekst.split('\n')) { const l = /^#\s/.test(l0) ? l0.trim() : czysc(l0); if (l.length < 3) continue; const n = naglowek(l); if (n?.typ) { tryb = n.typ; if (tryb === typ && n.reszta) out.push(n.reszta); } else if (tryb === typ) out.push(l.replace(/[.,;]+$/, '')); }
+  return out;
+}
 
 export function wymagania(tekst) {
-  let linie = tekst.replace(/\r/g, '').replace(/[•●▪■◦✓✔➤►]/g, '\n').split(/\n|;\s+/).map(l => l.replace(/^[\s\-–—*·o]*(?:\d+[.)]\s+)?(?=\S)/, m => /o$/.test(m) ? 'o' : '').trim()).filter(l => l.length > 2);
+  let linie = tekst.replace(/\r/g, '').replace(/[•●▪■◦✓✔➤►]/g, '\n').split(/\n|;\s+/).map(l => /^#\s/.test(l) ? l.trim() : czysc(l)).filter(l => l.length > 2);
   if (linie.length < 4) linie = linie.flatMap(l => l.split(/(?<=[\p{L}\d]{3}[.!])(?<!(?:^|[^\p{L}])(?:kat|min|max|ang|woj|tel|mgr|inż|wyk)\.)\s+(?=\p{Lu})/u));
   const out = [], luzem = []; let tryb = null, byl = false;
   const dodaj = (l, rodzaj, cel) => {
     l = l.replace(/[.,;]+$/, '').trim(); if (l.length < 3 || cel.some(w => w.tekst === l)) return;
-    const f = fold(l);
-    cel.push({ tekst: l, rodzaj: CHRONIONE.test(f) ? 'pomin' : N_MILE.test(f) ? 'mile' : rodzaj, chronione: CHRONIONE.test(f) });
+    const f = fold(l), ch = CHRONIONE.test(f);
+    // krótki tag ("Active Directory"), który już wynika z wcześniejszego wymagania, pomijamy
+    if (!ch && l.split(' ').length <= 3 && cel.length) { const n = rozloz(l).el.map(e => e.nazwa), byly = new Set(cel.flatMap(w => rozloz(w.tekst).el.map(e => e.nazwa))); if (n.length && n.every(x => byly.has(x))) return; }
+    cel.push({ tekst: l, rodzaj: ch ? 'pomin' : N_MILE.test(f) ? 'mile' : rodzaj, chronione: ch });
   };
   for (const l of linie) {
-    const f = fold(l), glowa = f.split(':')[0], krotka = f.length < 60 && f.split(' ').length <= 7;
-    // bez dwukropka nagłówkiem jest tylko wiersz, w którym poza samym hasłem prawie nic nie zostaje
-    const reszta0 = f.replace(N_MUSI, '').replace(N_MILE, '').replace(N_INNE, '').replace(/\b(?:nasze|nasz|twoje|od|kandydat\w*|ciebie|cie|czego|co|jakie|sa|to|dla|na|tym|stanowisku|glowne|ci|my|z|w|i)\b/g, '').replace(/[^a-z]/g, '');
-    const naglowek = (krotka && !/\d/.test(f) && (/[:?]$/.test(l) || (reszta0.length <= 8 && !SLOWNIK.some(s => ma(s.terminy, l, f))))) || (l.includes(':') && glowa.split(' ').length <= 6);
-    const typ = !naglowek ? null : N_MILE.test(glowa) ? 'mile' : N_MUSI.test(glowa) ? 'musi' : N_INNE.test(glowa) ? 'inne' : null;
-    if (typ) {
-      const reszta = l.includes(':') ? l.slice(l.indexOf(':') + 1).trim() : '';
-      // "Mile widziane prawo jazdy" to wymaganie, nie nagłówek
-      if (typ === 'mile' && !reszta && !/:$/.test(l) && f.replace(N_MILE, '').replace(/[^a-z]/g, '').length > 4) { dodaj(l, 'mile', byl && tryb !== 'inne' ? out : luzem); continue; }
-      tryb = typ; if (typ !== 'inne') byl = true;
-      if (reszta && typ !== 'inne') dodaj(reszta, typ, out);
-      continue;
-    }
-    if (tryb && tryb !== 'inne') dodaj(l, tryb, out);
+    const f = fold(l), n = naglowek(l), chce = tryb === 'musi' || tryb === 'mile';
+    if (n?.zdanie) { dodaj(l, 'mile', byl && (chce || !tryb) ? out : luzem); continue; }
+    if (n) { tryb = n.typ; if (tryb === 'musi' || tryb === 'mile') { byl = true; if (n.reszta) dodaj(n.reszta, tryb, out); } continue; }
+    if (chce) dodaj(l, tryb, out);
     else if (!tryb && (/wymag|znajom|doswiadcz|umiej|prawo jazdy|wyksztalc|jezyk|angielsk|mile widz/.test(f) || SLOWNIK.some(s => ma(s.terminy, l, f)))) dodaj(l, 'musi', luzem);
   }
   return byl && out.length ? out : [...luzem, ...out];
@@ -179,7 +198,7 @@ export function rozloz(tekst) {
   if (!nazwy.size && !el.some(e => e.typ !== 'lata')) {
     if (MIEKKIE.test(f) || jez.length) return { el: el.length ? el : [], miekkie: !el.length };
     const slowa = [...new Set((f.match(/[a-z][a-z0-9+#.\-]*[a-z0-9+#]/g) || []).filter(s => s.length > 2 && !WYPELNIACZ.test(s)))].slice(0, 6);
-    if (slowa.length) el.push({ typ: 'slowa', nazwa: slowa.join(', '), slowa: slowa.map(s => new RegExp(`(?<![\\p{L}\\d])${rdzen(s).replace(/[.+?^${}()|[\]\\]/g, '\\$&')}`, 'u')) });
+    if (slowa.length) el.push({ typ: 'slowa', nazwa: slowa.map(x => f.length === tekst.length ? tekst.substr(f.indexOf(x), x.length).toLowerCase() : x).join(', '), slowa: slowa.map(s => new RegExp(`(?<![\\p{L}\\d])${rdzen(s).replace(/[.+?^${}()|[\]\\]/g, '\\$&')}`, 'u')) });
   }
   return { el, albo: /(?<!\p{L})(?:lub|albo|np|or|ewentualnie)(?!\p{L})|\//u.test(f.replace('tcp/ip', '')), miekkie: !el.length };
 }
@@ -261,11 +280,29 @@ export function ocen(wym, cv) {
   return { v, status: w.every(x => x.nieznane) ? 'sprawdz' : v > .99 ? 'tak' : v >= .3 ? 'czesc' : 'nie', dowody: [...new Set(w.filter(x => x.dowod).map(x => x.dowod))].slice(0, 2), uwagi: w.map(x => x.uwaga).filter(Boolean), brakuje };
 }
 
+export const KATEGORIE = ['Doświadczenie', 'Umiejętności i narzędzia', 'Języki', 'Wykształcenie', 'Uprawnienia', 'Cechy osobiste'];
+export function kategoria(tekst) {
+  const { el, miekkie } = rozloz(tekst), f = fold(tekst), ma1 = t => el.some(e => e.typ === t);
+  if (miekkie) return 'Cechy osobiste';
+  if (ma1('lata')) return 'Doświadczenie'; if (ma1('jezyk')) return 'Języki'; if (ma1('edukacja')) return 'Wykształcenie';
+  if (ma1('prawko') || /certyfik|uprawnien|licencj|ksiazeczk/.test(f) || el.some(e => ['UDT', 'SEP', 'HACCP'].includes(e.nazwa))) return 'Uprawnienia';
+  return /doswiadcz|experience|praktyk[ai]\b/.test(f) ? 'Doświadczenie' : 'Umiejętności i narzędzia';
+}
+const waga = o => o.w.rodzaj === 'musi' ? 3 : 1;
+const srednia = l => { const s = l.reduce((a, o) => a + waga(o), 0); return s ? Math.round(100 * l.reduce((a, o) => a + waga(o) * o.v, 0) / s) : null; };
+/** Słowny wynik. To opis zgodności tekstu, nie decyzja. */
+export function werdykt(r) {
+  if (r.wynik === null) return null;
+  if (r.musi ? r.musiOk === r.musi : r.wynik >= 75) return { typ: 'tak', tekst: 'Pasuje do ogłoszenia' };
+  return r.wynik >= 50 ? { typ: 'czesc', tekst: 'Pasuje częściowo' } : { typ: 'nie', tekst: 'Mało zgodności z ogłoszeniem' };
+}
+
 export function ranking(wym, kandydaci) {
-  const akt = wym.filter(w => w.rodzaj !== 'pomin' && w.tekst.trim());
+  const akt = wym.filter(w => w.rodzaj !== 'pomin' && w.tekst.trim()).map(w => ({ w, kat: kategoria(w.tekst) }));
   return kandydaci.map(k => {
-    const oceny = akt.map(w => ({ w, ...ocen(w, k.cv) })), licz = oceny.filter(o => o.v !== undefined), waga = o => o.w.rodzaj === 'musi' ? 3 : 1;
-    const suma = licz.reduce((a, o) => a + waga(o), 0), musi = licz.filter(o => o.w.rodzaj === 'musi');
-    return { k, oceny, wynik: suma ? Math.round(100 * licz.reduce((a, o) => a + waga(o) * o.v, 0) / suma) : null, musi: musi.length, musiOk: musi.filter(o => o.status === 'tak').length };
+    const oceny = akt.map(({ w, kat }) => ({ w, kat, ...ocen(w, k.cv) })).filter(o => o.status !== 'pomin'), licz = oceny.filter(o => o.v !== undefined), musi = licz.filter(o => o.w.rodzaj === 'musi');
+    const kategorie = KATEGORIE.map(nazwa => { const l = oceny.filter(o => o.kat === nazwa), z = l.filter(o => o.v !== undefined); return { nazwa, oceny: l, wynik: srednia(z), ok: z.filter(o => o.status === 'tak').length, n: z.length }; }).filter(c => c.oceny.length);
+    const r = { k, oceny, kategorie, wynik: srednia(licz), musi: musi.length, musiOk: musi.filter(o => o.status === 'tak').length };
+    return { ...r, werdykt: werdykt(r) };
   }).sort((a, b) => b.wynik - a.wynik || b.musiOk - a.musiOk || a.k.nr - b.k.nr);
 }

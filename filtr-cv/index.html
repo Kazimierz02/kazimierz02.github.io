@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- Blokada techniczna: strona łączy się tylko sama ze sobą, więc CV nie da się nigdzie wysłać. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<!-- Blokada techniczna: strona łączy się tylko sama ze sobą, więc CV nie da się nigdzie wysłać.
+     Ogłoszenia z linku pobiera osobna, odizolowana ramka (pobierz.html), która nie widzi CV. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <title>Filtr CV</title>
 <meta name="description" content="Porównuje CV z wymaganiami ogłoszenia i zamazuje dane kandydatów. Działa w przeglądarce, bez wysyłania plików.">
 <meta name="apple-mobile-web-app-title" content="Filtr CV">
@@ -21,15 +22,15 @@ header,main,footer{max-width:1160px;margin:auto;padding:0 max(18px,env(safe-area
 header{padding-top:max(28px,env(safe-area-inset-top));padding-bottom:22px;display:grid;gap:8px}
 main{display:grid;gap:36px;padding-bottom:40px}main>*{min-width:0}
 .lewa{display:grid;gap:34px;align-content:start}section{display:grid;gap:12px;align-content:start}
-@media(max-width:899px){.lewa{display:contents}#wymagania-sekcja{order:1}}
+@media(max-width:899px){.lewa{display:contents}.prawa{order:0}#wymagania-sekcja{order:1}}
 @media(min-width:900px){main{grid-template-columns:400px minmax(0,1fr);gap:48px}}
-button,.btn,select,textarea{font:inherit;color:var(--tekst);background:var(--karta);border:1px solid var(--linia);border-radius:12px}
+button,.btn,select,textarea,input[type=url]{font:inherit;color:var(--tekst);background:var(--karta);border:1px solid var(--linia);border-radius:12px}
 button,.btn{font-weight:600;min-height:46px;padding:0 14px;cursor:pointer;touch-action:manipulation}
 .btn{display:flex;align-items:center;justify-content:center;position:relative;text-align:center}
 .btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .glowny{background:var(--akcent);border-color:var(--akcent);color:var(--na)}
 .link{background:none;border:0;color:var(--akcent);padding:0;justify-self:start;text-decoration:underline;text-underline-offset:3px}
-button:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-within{outline:3px solid var(--akcent);outline-offset:2px}
+button:focus-visible,select:focus-visible,input[type=url]:focus-visible,textarea:focus-visible,.btn:focus-within{outline:3px solid var(--akcent);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}[aria-pressed=true]{background:var(--akcent);color:var(--na);border-color:var(--akcent)}
 textarea{width:100%;padding:12px;resize:vertical;display:block}#ogloszenie{min-height:190px}
 .dwa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -48,8 +49,21 @@ dialog{border:0;padding:0;background:var(--tlo);color:var(--tekst);width:min(880
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .pasek{position:sticky;top:0;z-index:1;background:var(--tlo);border-bottom:1px solid var(--linia);padding:max(12px,env(safe-area-inset-top)) 18px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .tresc{padding:18px 18px max(28px,env(safe-area-inset-bottom));display:grid;gap:16px}.tresc>*{min-width:0}
-#oceny{display:grid;gap:14px}#oceny li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}#oceny li div{display:grid;gap:3px;overflow-wrap:anywhere}
-.znak{font-weight:700;font-size:20px;line-height:1.2;text-align:center}.s-tak .znak{color:var(--akcent)}.s-nie .znak{color:var(--blad)}.s-czesc .znak,.s-sprawdz .znak{color:var(--uwaga)}
+.link-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}input[type=url]{width:100%;min-height:46px;padding:0 12px}
+.prawa{display:grid;gap:36px;align-content:start;min-width:0}
+#pod-stan{font-weight:700;font-size:19px;line-height:1.3;text-wrap:balance}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:16px}dt{color:var(--cichy)}dd{margin:0;overflow-wrap:anywhere}
+#pod-listy{display:grid;gap:14px;font-size:16px}#pod-listy h3{margin:0 0 4px}#pod-listy ul{list-style:disc;padding-left:20px;display:grid;gap:3px}
+/* wykresy: jedna barwa, długość = wynik, liczba zawsze obok */
+.tor{height:10px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--akcent) 15%,var(--karta));overflow:hidden}.tor i{display:block;height:100%;background:var(--akcent);border-radius:0 4px 4px 0}
+.licz{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+#wykresy{display:grid;gap:26px;margin-top:6px}@media(min-width:1050px){#wykresy{grid-template-columns:1fr 1fr;gap:28px 36px}}
+#wykresy h3{margin:0 0 4px}#wykresy .slup{width:100%;display:grid;grid-template-columns:6.4rem minmax(0,1fr) 3.1rem;gap:10px;align-items:center;min-height:44px;padding:0 6px;margin:0 -6px;width:calc(100% + 12px);background:none;border:0;border-radius:8px;font-weight:400;font-size:15px;text-align:left}
+@media(hover:hover){#wykresy .slup:hover{background:color-mix(in srgb,var(--akcent) 8%,transparent)}}
+#werdykt{display:flex;gap:10px;align-items:baseline;font-size:20px;font-weight:700}
+.kat{display:grid;gap:12px;padding-top:18px;border-top:1px solid var(--linia)}.kat .slup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.kat h3{margin:0;font-size:18px}.kat .tor{grid-column:1/-1}
+#oceny{display:grid;gap:22px}#oceny ul{display:grid;gap:14px}#oceny li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}#oceny li div{display:grid;gap:3px;overflow-wrap:anywhere}
+.znak{font-weight:700;font-size:20px;line-height:1.2;text-align:center}.s-tak .znak,.w-tak{color:var(--akcent)}.s-nie .znak,.w-nie{color:var(--blad)}.s-czesc .znak,.s-sprawdz .znak,.w-czesc{color:var(--uwaga)}
 q{quotes:"„" "”";font-size:15px;color:var(--cichy);border-left:2px solid var(--linia);padding-left:10px}
 .akcje{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #strony{display:grid;gap:12px}#strony canvas{width:100%;height:auto;display:block;border:1px solid var(--linia);border-radius:4px;background:#fff}.edycja canvas{touch-action:none;cursor:crosshair}
@@ -66,9 +80,19 @@ q{quotes:"„" "”";font-size:15px;color:var(--cichy);border-left:2px solid var
   <div class="lewa">
     <section>
       <h2><label for="ogloszenie">Ogłoszenie</label></h2>
-      <textarea id="ogloszenie" placeholder="Wklej treść ogłoszenia o pracę"></textarea>
+      <form id="link-form" class="link-form">
+        <input id="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="Wklej link do ogłoszenia" aria-label="Link do ogłoszenia">
+        <button class="glowny" type="submit">Wczytaj</button>
+      </form>
+      <textarea id="ogloszenie" placeholder="albo wklej treść ogłoszenia"></textarea>
       <label class="btn">Wczytaj z pliku lub zdjęcia<input id="ogl-plik" type="file" accept="image/*,.pdf,.docx,.txt"></label>
       <p id="ogl-stan" class="cichy" role="status"></p>
+    </section>
+    <section id="podsumowanie" hidden>
+      <h2>Najważniejsze z ogłoszenia</h2>
+      <p id="pod-stan"></p>
+      <dl id="pod-pola"></dl>
+      <div id="pod-listy"></div>
     </section>
     <section>
       <h2>CV kandydatów</h2>
@@ -85,21 +109,30 @@ q{quotes:"„" "”";font-size:15px;color:var(--cichy);border-left:2px solid var
       <button id="dodaj" type="button">Dodaj wymaganie</button>
     </section>
   </div>
+  <div class="prawa">
   <section>
     <div class="glowa"><h2>Kolejność</h2><button id="kopiuj" type="button" hidden>Kopiuj zestawienie</button></div>
     <p id="pusto"></p>
     <div id="ranking"></div>
   </section>
+  <section id="porownanie" hidden>
+    <h2>Porównanie w kategoriach</h2>
+    <p class="cichy">Ile z wymagań danej kategorii znaleziono w CV. Stuknij kandydata, aby zobaczyć szczegóły.</p>
+    <div id="wykresy"></div>
+  </section>
+  </div>
 </main>
 <footer class="cichy">
   <p>Wynik mówi, ile wymagań znaleziono w tekście CV. Nie jest decyzją: przeczytaj też CV z dołu listy, bo ktoś mógł użyć innych słów.</p>
+  <p>Link do ogłoszenia otwiera za Ciebie usługa Jina Reader, więc pozna ona jego adres. CV nie są nigdzie wysyłane.</p>
   <p>Po zamknięciu karty CV znikają z tej strony. <button id="wyczysc" class="link" type="button" style="min-height:0;font-weight:400;color:inherit">Wyczyść teraz</button></p>
   <p>Samo zdjęcie do zamazania? <a href="../zamazywarka/">Zamazywarka</a></p>
 </footer>
 <dialog id="okno" aria-labelledby="ok-nazwa">
   <div class="pasek"><div><h2 id="ok-nazwa"></h2><p id="ok-wynik" class="cichy"></p></div><button id="zamknij" type="button">Zamknij</button></div>
   <div class="tresc">
-    <ul id="oceny"></ul>
+    <div id="werdykt"></div>
+    <div id="oceny"></div>
     <div class="akcje">
       <button id="pobierz" type="button" class="glowny">Zapisz zamazane CV</button>
       <button id="edytuj" type="button" aria-pressed="false">Popraw zamazanie</button>

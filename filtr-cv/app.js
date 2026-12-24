@@ -1,5 +1,6 @@
 import { otworz, zapiszPdf, Blad } from './czytaj.js';
 import { wymagania, rozloz, przygotuj, ranking } from './dopasuj.js';
+import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js';
 import { znajdzDane } from '../zamazywarka/dane.js';
 import { szukajTwarzy, zamaz, scal, przytnij } from '../zamazywarka/silnik.js';
 const $ = id => document.getElementById(id);
@@ -8,8 +9,33 @@ let wym = [], kand = [], licznik = 0, kolejka = Promise.resolve(), czeka = 0, ot
 
 // ---------- ogłoszenie ----------
 let zegar;
-$('ogloszenie').addEventListener('input', () => { clearTimeout(zegar); zegar = setTimeout(analizuj, 500); });
-function analizuj() { wym = wymagania($('ogloszenie').value); pokazWymagania(); pokazRanking(); }
+let zrodloOgl = null, proba = 0;       // tytuł i dane strukturalne z linku; znikają, gdy ktoś wklei inną treść
+$('ogloszenie').addEventListener('input', () => {
+  const t = $('ogloszenie').value.trim();
+  if (/^https?:\/\/\S+$/.test(t) && adresZ(t)) { $('ogloszenie').value = ''; $('link').value = t; return zLinku(); }
+  if (!t) zrodloOgl = null; proba++; clearTimeout(zegar); zegar = setTimeout(analizuj, 500);
+});
+$('link-form').addEventListener('submit', e => { e.preventDefault(); zLinku(); });
+async function zLinku() {
+  const nr = ++proba, st = $('ogl-stan'), pisz = (t, k) => { st.textContent = t; st.className = k; }; $('link').blur();
+  pisz('Czytam ogłoszenie, to może potrwać pół minuty…', 'cichy praca');
+  try {
+    const d = await pobierz($('link').value); if (nr !== proba) return pisz('', 'cichy');
+    const opis = opisZeStruktury(d.ld); if (opis.length > 200 && !wymagania(d.tekst).length) d.tekst = opis;
+    if (d.tekst.length < 150) throw new BladLinku('Pod tym linkiem nie ma treści ogłoszenia. Skopiuj ją i wklej niżej.');
+    zrodloOgl = d; $('ogloszenie').value = d.tekst; analizuj();
+    pisz(wym.length ? 'Ogłoszenie wczytane. Sprawdź listę wymagań.' : 'Wczytałem stronę, ale nie widzę w niej wymagań. Sprawdź, czy to link do jednego ogłoszenia.', wym.length ? 'cichy' : 'blad');
+  } catch (e) { if (nr !== proba) return; console.error(e); pisz(e instanceof BladLinku ? e.message : 'Nie udało się odczytać tego ogłoszenia. Wklej jego treść.', 'blad'); }
+}
+function pokazPodsumowanie() {
+  const tekst = $('ogloszenie').value.trim(), box = $('podsumowanie'); if (tekst.length < 60) { box.hidden = true; return; }
+  const p = podsumuj({ tekst, tytul: zrodloOgl?.tytul, ld: zrodloOgl?.ld }), lista = (t, l) => l.length ? el('div', {}, el('h3', { textContent: t }), el('ul', {}, ...l.map(x => el('li', { textContent: x })))) : null;
+  const nazwy = r => [...new Set(wym.filter(w => w.rodzaj === r).flatMap(w => { const z = rozloz(w.tekst); return z.miekkie ? [] : z.el.map(e => e.nazwa); }))].slice(0, 8);
+  $('pod-stan').textContent = p.stanowisko; $('pod-pola').replaceChildren(...[...p.pola, ['Konieczne', nazwy('musi').join(', ')], ['Mile widziane', nazwy('mile').join(', ')]].filter(([, v]) => v).flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]));
+  $('pod-listy').replaceChildren(...[lista('Zadania', p.zadania), lista('Co oferują', p.oferta)].filter(Boolean));
+  box.hidden = !p.stanowisko && !$('pod-pola').children.length && !$('pod-listy').children.length;
+}
+function analizuj() { wym = wymagania($('ogloszenie').value); pokazWymagania(); pokazRanking(); pokazPodsumowanie(); }
 const opis = w => { const r = rozloz(w.tekst); return r.chronione ? 'Pominięte: tego nie wolno brać pod uwagę w rekrutacji.' : r.miekkie ? 'Do oceny na rozmowie, nie wpływa na wynik.' : 'Szukam: ' + r.el.map(e => e.nazwa).join(r.albo ? ' lub ' : ', '); };
 function pokazWymagania() {
   $('wymagania').replaceChildren(...wym.map(w => {
@@ -26,7 +52,7 @@ function pokazWymagania() {
 }
 $('dodaj').addEventListener('click', () => { wym.push({ tekst: '', rodzaj: 'musi' }); pokazWymagania(); $('wymagania').lastElementChild.querySelector('textarea').focus(); });
 $('ogl-plik').addEventListener('change', async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('ogl-stan').textContent = 'Czytam ogłoszenie…';
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return; proba++; zrodloOgl = null; $('ogl-stan').className = 'cichy'; $('ogl-stan').textContent = 'Czytam ogłoszenie…';
   try { const d = await otworz(f); $('ogloszenie').value = d.strony.flatMap(s => s.linie).map(l => l.words.map(w => w.text).join(' ')).join('\n'); $('ogl-stan').textContent = ''; analizuj(); }
   catch (x) { console.error(x); $('ogl-stan').textContent = x instanceof Blad ? x.message : 'Nie udało się odczytać ogłoszenia. Wklej tekst.'; }
 });
@@ -70,13 +96,23 @@ function pokazRanking() {
     const b = el('button', { className: 'kand', type: 'button' },
       el('span', { className: 'proc', textContent: r.wynik === null ? '–' : r.wynik + '%' }),
       el('span', { className: 'kto' }, el('strong', { textContent: r.k.jawny ? `${r.k.nazwa} · ${r.k.plik.name}` : r.k.nazwa }),
-        el('span', { className: 'cichy', textContent: r.wynik === null ? 'Brak wymagań do porównania' : (r.musi ? `Konieczne: ${r.musiOk} z ${r.musi}` : 'Same mile widziane') + (braki.length ? '. Do sprawdzenia: ' + braki.map(o => o.brakuje?.length ? o.brakuje.join(', ') : o.w.tekst).join('; ') : '') })));
+        el('span', { className: 'cichy', textContent: r.wynik === null ? 'Brak wymagań do porównania' : `${r.werdykt.tekst}. ` + (r.musi ? `Konieczne: ${r.musiOk} z ${r.musi}` : 'Same mile widziane') + (braki.length ? '. Do sprawdzenia: ' + braki.map(o => o.brakuje?.length ? o.brakuje.join(', ') : o.w.tekst).join('; ') : '') })));
     b.addEventListener('click', () => otworzKandydata(r.k)); return el('li', {}, b);
   };
   const grupy = !maWym ? [['Wczytane CV', wyn]] : [['Spełniają wszystkie konieczne', wyn.filter(r => r.musiOk === r.musi)], ['Czegoś brakuje lub trzeba sprawdzić', wyn.filter(r => r.musiOk < r.musi)]];
   $('ranking').replaceChildren(...grupy.filter(g => g[1].length).flatMap(([t, l]) => [el('h3', { textContent: `${t} (${l.length})` }), el('ol', {}, ...l.map(wiersz))]),
     ...(zle.length ? [el('h3', { textContent: `Nieodczytane (${zle.length})` }), el('ul', {}, ...zle.map(k => el('li', { className: 'zly' }, el('strong', { textContent: k.plik.name }), el('span', { className: 'cichy', textContent: k.blad }))))] : []));
-  if (otwarty) pokazOceny();
+  pokazPorownanie(maWym ? wyn : []); if (otwarty) pokazOceny();
+}
+const slupek = v => el('span', { className: 'tor', 'aria-hidden': 'true' }, Object.assign(document.createElement('i'), { style: `width:${v}%` }));
+let wszyscy = false;
+function pokazPorownanie(wyn) {
+  const kat = [...new Set(wyn.flatMap(r => r.kategorie.filter(c => c.n).map(c => c.nazwa)))], ILE = 8, poka = wszyscy ? wyn : wyn.slice(0, ILE);
+  $('porownanie').hidden = !kat.length;
+  $('wykresy').replaceChildren(...kat.map(n => el('div', {}, el('h3', { textContent: n }), ...poka.map(r => {
+    const c = r.kategorie.find(c => c.nazwa === n), b = el('button', { type: 'button', className: 'slup', title: `${r.k.nazwa}, ${n}: ${c.ok} z ${c.n} wymagań w pełni`, 'aria-label': `${r.k.nazwa}, ${n}: ${c.wynik}%` }, el('span', { textContent: r.k.nazwa }), slupek(c.wynik), el('span', { className: 'licz', textContent: c.wynik + '%' }));
+    b.addEventListener('click', () => otworzKandydata(r.k)); return b;
+  }))), ...(wyn.length > ILE ? [(() => { const b = el('button', { type: 'button', textContent: wszyscy ? 'Pokaż mniej' : `Pokaż wszystkich (${wyn.length})` }); b.addEventListener('click', () => { wszyscy = !wszyscy; pokazPorownanie(wyn); }); return b; })()] : []));
 }
 $('kopiuj').addEventListener('click', async () => {
   const t = ranking(wym, kand.filter(k => !k.blad)).map((r, i) => `${i + 1}. ${r.k.nazwa}: ${r.wynik}% (konieczne ${r.musiOk}/${r.musi})\n` + r.oceny.filter(o => ETYK[o.status]).map(o => `   ${ETYK[o.status][1]}: ${o.w.tekst}`).join('\n')).join('\n\n');
@@ -91,11 +127,15 @@ async function otworzKandydata(k) {
 }
 function pokazOceny() {
   const r = ranking(wym, [otwarty])[0];
-  $('ok-wynik').textContent = r.wynik === null ? '' : `${r.wynik}% dopasowania, konieczne: ${r.musiOk} z ${r.musi}`;
-  $('oceny').replaceChildren(...r.oceny.filter(o => ETYK[o.status]).map(o => el('li', { className: 's-' + o.status },
+  $('ok-wynik').textContent = r.wynik === null ? '' : `${r.wynik}% zgodności, konieczne: ${r.musiOk} z ${r.musi}`;
+  $('werdykt').hidden = !r.werdykt; if (r.werdykt) $('werdykt').replaceChildren(el('span', { className: 'w-' + r.werdykt.typ, textContent: ETYK[r.werdykt.typ][0], 'aria-hidden': 'true' }), el('span', { textContent: r.werdykt.tekst }));
+  const wiersz = o => el('li', { className: 's-' + o.status },
     el('span', { className: 'znak', textContent: ETYK[o.status][0], 'aria-hidden': 'true' }),
     el('div', {}, el('strong', { textContent: o.w.tekst }), el('span', { className: 'cichy', textContent: [ETYK[o.status][1] + (o.w.rodzaj === 'mile' ? ' (mile widziane)' : ''), o.brakuje?.length && o.status === 'czesc' ? 'nie znaleziono: ' + o.brakuje.join(', ') : '', ...(o.uwagi || [])].filter(Boolean).join(' · ') }),
-      ...(o.dowody || []).map(d => el('q', { textContent: d.length > 160 ? d.slice(0, 157) + '…' : d }))))));
+      ...(o.dowody || []).map(d => el('q', { textContent: d.length > 160 ? d.slice(0, 157) + '…' : d }))));
+  $('oceny').replaceChildren(...r.kategorie.map(c => el('div', { className: 'kat' },
+    el('div', { className: 'slup' }, el('h3', { textContent: c.nazwa }), el('span', { className: c.n ? 'licz' : 'cichy', textContent: c.n ? `${c.wynik}%` : 'oceń na rozmowie' }), c.n ? slupek(c.wynik) : null),
+    el('ul', {}, ...c.oceny.map(wiersz)))));
 }
 async function pokazStrony() {
   const k = otwarty, box = $('strony'); box.replaceChildren(); $('jawne').textContent = k.jawny ? 'Ukryj dane' : 'Pokaż dane'; $('ok-plik').textContent = k.jawny ? k.plik.name : '';
@@ -145,11 +185,11 @@ $('pobierz').addEventListener('click', async () => {
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [plik] })) try { await navigator.share({ files: [plik] }); return; } catch (e) { if (e.name === 'AbortError') return; }
   const a = el('a', { href: URL.createObjectURL(blob), download: plik.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 });
-$('wyczysc').addEventListener('click', () => { if (czeka) return; kand = []; wym = []; licznik = 0; $('ogloszenie').value = ''; $('ogl-stan').textContent = ''; pokazWymagania(); pokazRanking(); stan(); });
+$('wyczysc').addEventListener('click', () => { if (czeka) return; kand = []; wym = []; licznik = 0; proba++; zrodloOgl = null; $('ogloszenie').value = $('link').value = ''; pokazPodsumowanie(); $('ogl-stan').textContent = ''; pokazWymagania(); pokazRanking(); stan(); });
 
 // ---------- przykład ----------
 $('przyklad').addEventListener('click', async () => {
-  const p = await import('./przyklad.js'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
+  const p = await import('./przyklad.js'); proba++; zrodloOgl = null; $('ogl-stan').textContent = ''; $('ogloszenie').value = p.OGLOSZENIE; analizuj();
   wczytajPliki(p.CV.map((t, i) => new File([t], `przyklad-${i + 1}.txt`, { type: 'text/plain' })));
 });
 pokazRanking();

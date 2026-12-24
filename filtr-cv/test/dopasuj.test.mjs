@@ -33,4 +33,10 @@ assert.equal(zam('Kunegunda Nieistniejąca, tel. 600 222 333', 'Doświadczenie')
 assert.equal(zam('Obsługa klienta, Excel', 'Firma Testowa, Warszawa 2020', 'Jan Niebyły'), 'Jan Niebyły');
 assert.equal(zam('CV', 'Obsługa e-mail i telefon w biurze', 'Narodowość: polska'), 'polska');
 assert.deepEqual(n('min. 2 lata doświadczenia w obsłudze klienta'), ['min. 2 lata doświadczenia', 'Obsługa klienta']);
+const { zMarkdown, podsumuj, adresZ } = await import('../ogloszenie.js');
+const md = zMarkdown('Title: Tester - Firma Zmyślona\nMarkdown Content:\n[Menu](https://a.pl)[Oferty](https://a.pl/o)\n\n# Tester\n\n**Stawka:**5 000 - 6 000 zł brutto\n\n**Zadania:**\n\n*   testy aplikacji\n\n### Wymagania\n\n*   min. rok doświadczenia w testowaniu\n*   SQL\n\n### Languages\n\n#### English\n\nB2\n\nSimilar offers\n\n*   Java');
+assert.deepEqual(wymagania(md.tekst).map(x => x.tekst), ['min. rok doświadczenia w testowaniu', 'SQL', 'English B2']);
+const ps = podsumuj(md); assert.equal(ps.stanowisko, 'Tester'); assert.deepEqual(ps.zadania, ['testy aplikacji']); assert.equal(Object.fromEntries(ps.pola).Stawka, '5 000 - 6 000 zł brutto');
+assert.equal(adresZ('http://localhost/x'), null);
+const rk = ranking(w, [{ nr: 2, cv: a }])[0]; assert.equal(rk.kategorie.find(c => c.nazwa === 'Języki').wynik, 100); assert.equal(rk.werdykt.typ, 'tak');
 console.log('OK');
