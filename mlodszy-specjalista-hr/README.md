@@ -1,6 +1,8 @@
 # Młodszy specjalista HR (Filtr CV)
 
-Adres: https://kazimierz02.github.io/mlodszy-specjalista-hr/. Stary adres `/filtr-cv/` przekierowuje tutaj. Imię do powitania dopisz na końcu linku, np. `#Natalia` (`powitanie.js`): ta część adresu nie jest wysyłana na serwer. Animację wejścia rysuje `wejscie.js`, a muzyka `dzwiek/wejscie.mp3` jest własna, zsyntetyzowana od zera na potrzeby tej strony.
+Adres: https://kazimierz02.github.io/mlodszy-specjalista-hr/. Stary adres `/filtr-cv/` przekierowuje tutaj. Imię do powitania dopisz na końcu linku, np. `#Natalia` (`powitanie.js`): ta część adresu nie jest wysyłana na serwer. Animację wejścia rysuje `wejscie.js` w takt muzyki (110 uderzeń na minutę).
+
+Muzyka na wejściu: „Downtown Destruction”, Ragnar Random, z [Rock Music Pack](https://opengameart.org/content/rock-music-pack), licencja CC0 (wolno używać i przerabiać bez zgody). Fragment z dodanymi odgłosami drzwi i lamp.
 
 Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dopasowania i zamazuje dane kandydatów. Działa w całości w przeglądarce, bez serwera i bez wysyłania plików.
 

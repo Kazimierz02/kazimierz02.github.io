@@ -1,7 +1,7 @@
 // Animacja wejścia: drzwi biura, lampy zapalane rząd po rzędzie, ekrany startujące w rytm muzyki.
 // Czysta funkcja czasu: rysujWejscie(ctx, W, H, t, imie). t w sekundach, to samo t co w pliku dzwiek/wejscie.mp3.
 (() => {
-  const TAKT = 60 / 140 * 4, RIFF = 2, FINAL = RIFF + 3 * TAKT, LAMPY = [.85, 1.15, 1.45, 1.75], ZOOM = 9.1, KONIEC = 10.1;
+  const TAKT = 60 / 110 * 4, RIFF = 2, FINAL = RIFF + 3 * TAKT, LAMPY = [.85, 1.15, 1.45, 1.75], ZOOM = 10.2, KONIEC = 11.2;
   const PW = 2.2, WYS = 3.2, GL = 10;                       // pół szerokości, wysokość i głębokość pokoju w metrach
   const ogr = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), plyn = x => (x = ogr(x)) * x * (3 - 2 * x), wyj = x => 1 - (1 - ogr(x)) ** 3, mix = (a, b, f) => a + (b - a) * f;
   const kol = (a, b, f) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i], ogr(f)))).join()})`;
@@ -10,7 +10,7 @@
 
   function rysuj(c, W, H, t, imie = '') {
     const f0 = Math.min(1.27 * W, 1.22 * H), start = f0 * 1.5 / (H * .57 - Math.min(132, H * .2));  // próg drzwi tuż nad przyciskiem
-    const idz = plyn((t - .45) / 6.4), zz = plyn((t - ZOOM) / .95) ** 1.15, cz = mix(mix(-start, 4.75, idz) + .22 * plyn((t - 6.6) / 2.6), GL - .75, zz), krok = Math.sin(Math.PI * ogr((t - .45) / 6.4)) * (1 - zz);
+    const idz = plyn((t - .45) / 7.7), zz = plyn((t - ZOOM) / .95) ** 1.15, cz = mix(mix(-start, 4.75, idz) + .22 * plyn((t - 7.8) / 2.4), GL - .75, zz), krok = Math.sin(Math.PI * ogr((t - .45) / 7.7)) * (1 - zz);
     const cy = 1.5 + Math.sin(t * 9) * .012 * krok + zz * .72, cx = Math.sin(t * 4.5) * .01 * krok, hy = mix(H * .43, H * .5, zz), P = (X, Y, Z) => { const d = Math.max(.04, Z - cz); return [W / 2 + f0 * (X - cx) / d, hy - f0 * (Y - cy) / d]; };
     const pole = (kolor, ...p) => { c.fillStyle = kolor; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); };
     const kreska = (a, b, kolor, g = 1) => { c.strokeStyle = kolor; c.lineWidth = g; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); };

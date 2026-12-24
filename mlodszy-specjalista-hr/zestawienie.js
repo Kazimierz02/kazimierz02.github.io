@@ -1,5 +1,5 @@
 // Składa raport końcowy ze scoringu. Same dane, bez DOM: ekran i PDF pokazują dokładnie to samo.
-import { uzasadnij, porownaj, skille, fakty } from './dopasuj.js?v=12';
+import { uzasadnij, porownaj, skille, fakty } from './dopasuj.js?v=13';
 const lista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' i ' + l.at(-1) : l[0] || '';
 const kr = (t, n = 80) => t.length > n ? t.slice(0, n - 2).replace(/\s\S*$/, '') + '…' : t;
 export const osob = n => `${n} ${n === 1 ? 'osoba' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'osoby' : 'osób'}`;

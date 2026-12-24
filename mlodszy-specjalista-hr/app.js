@@ -1,13 +1,13 @@
-import { otworz, zapiszPdf, Blad } from './czytaj.js?v=12';
-import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj } from './dopasuj.js?v=12';
-import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=12';
-import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=12';
-import { odpowiedz } from './czat.js?v=12';
-import { znajdzKontakt } from './kontakt.js?v=12';
-import { zestaw } from './zestawienie.js?v=12';
-import { pokazZestawienie } from './raport.js?v=12';
-import { znajdzDane } from '../zamazywarka/dane.js?v=12';
-import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=12';
+import { otworz, zapiszPdf, Blad } from './czytaj.js?v=13';
+import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj } from './dopasuj.js?v=13';
+import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=13';
+import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=13';
+import { odpowiedz } from './czat.js?v=13';
+import { znajdzKontakt } from './kontakt.js?v=13';
+import { zestaw } from './zestawienie.js?v=13';
+import { pokazZestawienie } from './raport.js?v=13';
+import { znajdzDane } from '../zamazywarka/dane.js?v=13';
+import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=13';
 const $ = id => document.getElementById(id);
 const el = (tag, wl = {}, ...dz) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(wl)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...dz.filter(d => d != null)); return e; };
 const spokojnie = () => matchMedia('(prefers-reduced-motion: reduce)').matches, czekaj = ms => new Promise(r => setTimeout(r, ms));
@@ -282,7 +282,7 @@ async function zlozRaport() {
   $('rk-tresc').replaceChildren(...pokazZestawienie(d, W)); const karty = [...$('rk-tresc').querySelectorAll('details')]; if (otwarte.length === karty.length) karty.forEach((x, i) => { x.open = otwarte[i]; });
   // PDF powstaje od razu, żeby przycisk zapisu działał bez czekania (iPhone wymaga reakcji zaraz po stuknięciu)
   stanRaportu('Składam PDF…', 'szary praca');
-  try { const { raportPdf } = await import('./raport-pdf.js?v=12'), f = await raportPdf(d); if (nr !== nrRaportu) return; plikRaportu = f; $('rk-zapisz').disabled = false; stanRaportu(d.kontakty ? 'Raport gotowy. Są w nim imiona i telefony, więc uważaj, komu go wysyłasz.' : 'Raport gotowy, bez imion i telefonów.'); }
+  try { const { raportPdf } = await import('./raport-pdf.js?v=13'), f = await raportPdf(d); if (nr !== nrRaportu) return; plikRaportu = f; $('rk-zapisz').disabled = false; stanRaportu(d.kontakty ? 'Raport gotowy. Są w nim imiona i telefony, więc uważaj, komu go wysyłasz.' : 'Raport gotowy, bez imion i telefonów.'); }
   catch (e) { if (nr !== nrRaportu) return; console.error(e); stanRaportu('Raport jest na ekranie, ale nie udało się zrobić PDF. Odśwież stronę i spróbuj ponownie.', 'blad'); }
 }
 $('rk-generuj').addEventListener('click', () => { zlozRaport(); doWidoku($('raport-koncowy')); });
@@ -296,6 +296,6 @@ $('rk-zapisz').addEventListener('click', () => plikRaportu && zapiszPlik(plikRap
 function odNowa() { $('rk-kontakty').checked = true; sesja++; proba++; czeka = partia = 0; kand = []; wym = []; otwarty = null; licznikCv = 0; para = []; kontekst = {}; $('rozmowa').replaceChildren(); zrodloOgl = null; $('ogloszenie').value = $('link').value = ''; $('scena').hidden = true; $('tresc-ogl').open = $('wymagania-sekcja').open = false; analizuj(); infoCv(); }
 $('wyczysc').addEventListener('click', () => { odNowa(); scrollTo(0, 0); });
 $('przyklad').addEventListener('click', async () => {
-  odNowa(); const p = await import('./przyklad.js?v=12'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
+  odNowa(); const p = await import('./przyklad.js?v=13'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
   wczytajPliki(p.CV.map((t, i) => new File([t], `przyklad-${i + 1}.txt`, { type: 'text/plain' })));
 });
