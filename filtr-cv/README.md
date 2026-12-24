@@ -2,10 +2,12 @@
 
 Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dopasowania i zamazuje dane kandydatów. Działa w całości w przeglądarce, bez serwera i bez wysyłania plików.
 
-1. Wczytaj ofertę: link, treść, plik albo zdjęcie. Strona wypisze wymagania i podzieli je na konieczne i mile widziane.
-2. Wrzuć CV: PDF, DOCX, TXT, zdjęcie lub skan. Na podglądzie widać, jak dane zamazują się po kolei.
-3. Przeczytaj raport: ocena, skąd się wzięła (od 100 punktów w dół, straty zawsze sumują się do wyniku), gdzie kandydat się nie sprawdza i dlaczego, gdzie się sprawdza. Każde wymaganie ma wykres liniowy.
-4. Przy kilku CV wybierz kandydata na pasku nad raportem.
+1. Wczytaj ofertę: link, treść, plik albo zdjęcie. Strona wypisze wymagania i podzieli je na must have i nice to have.
+2. Wrzuć do 10 CV: PDF, DOCX, TXT, zdjęcie lub skan. Na podglądzie widać, jak dane zamazują się po kolei.
+3. Scoring kandydatów od 0 do 100, z miejscami i top pickiem.
+4. Head to head: dwoje kandydatów obok siebie, na wykresie liniowym i w tabeli.
+5. Czat o kandydatach (`czat.js`): porównania, gapy, staż, „kto zna Excela”, pytania na call. Działa bez AI, rozpoznaje kilka rodzajów pytań i odpowiada tylko z CV i scoringu.
+6. Feedback do każdego CV: skąd ten score (straty zawsze sumują się do wyniku), gdzie kandydat nie dowozi i dlaczego, gdzie dowozi. Każde wymaganie ma wykres liniowy.
 
 **Jak liczy:** szuka słów i ich synonimów (`dopasuj.js`), poziomu języka, wykształcenia, prawa jazdy i lat pracy z dat. Konieczne wymaganie waży 3, mile widziane 1. Cechy miękkie nie wpływają na wynik. Wymagania dotyczące wieku, płci itp. są pomijane.
 
@@ -13,7 +15,7 @@ Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dop
 
 **Link do ogłoszenia:** strona na GitHub Pages nie może sama otworzyć innej witryny, więc robi to [Jina Reader](https://jina.ai/reader). Dostaje tylko adres ogłoszenia, z odizolowanej ramki `pobierz.html`, która nie ma dostępu do CV. Bez klucza jest limit zapytań na minutę, a część portali blokuje odczyt. Wtedy trzeba wkleić treść.
 
-Zamazywanie pochodzi z [Zamazywarki](../zamazywarka/). Testy: `node test/dopasuj.test.mjs`. Uruchom lokalnie z głównego folderu repo: `python3 -m http.server`.
+Zamazywanie pochodzi z [Zamazywarki](../zamazywarka/). Testy: `node test/dopasuj.test.mjs` i `node test/czat.test.mjs`. Uruchom lokalnie z głównego folderu repo: `python3 -m http.server`.
 
 Biblioteki: [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [fflate](https://github.com/101arrowz/fflate) (MIT). Kroje: Bricolage Grotesque i Figtree (OFL), w `fonty/`. Licencje w `vendor/` i `fonty/`.
 

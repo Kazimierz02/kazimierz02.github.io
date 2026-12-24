@@ -1,0 +1,24 @@
+// node test/czat.test.mjs   (dane w testach są zmyślone)
+import assert from 'node:assert';
+import { ranking, przygotuj, wymagania, porownaj } from '../dopasuj.js';
+import { odpowiedz } from '../czat.js';
+import { OGLOSZENIE, CV } from '../przyklad.js';
+const wyn = ranking(wymagania(OGLOSZENIE), CV.map((t, i) => ({ nr: i + 1, nazwa: 'Kandydat ' + (i + 1), cv: przygotuj(t.split('\n').filter(Boolean)) })));
+const o = (p, k) => { const x = odpowiedz(p, wyn, k); assert.ok(!/undefined|NaN/.test(JSON.stringify(x)), p); return x; };
+assert.deepEqual(o('Porównaj 1 i 3').porownaj, [1, 3]);
+assert.deepEqual(o('kandydat 2 vs kandydat 3').porownaj, [2, 3]);
+assert.equal(o('porównaj').porownaj.length, 2);
+assert.match(o('kto ma najlepszy fit?').tekst, /Top pick to Kandydat 1/);
+assert.match(o('dlaczego 2 odpada').tekst, /Kandydat 2, \d+ pkt/);
+assert.ok(o('Kto zna Excela?').punkty.some(p => p.startsWith('Kandydat 1')));
+assert.ok(!o('Kto zna Excela?').punkty.some(p => p.startsWith('Kandydat 3')));
+assert.match(o('czy kandydat 3 zna excela').tekst, /nie widzę/);
+assert.match(o('kto ma najdłuższy staż').punkty[0], /Kandydat 4/);
+assert.ok(o('o co dopytać kandydata 3?').punkty.length);
+assert.match(o('kto jest starszy?').tekst, /nie biorę pod uwagę/);
+assert.match(o('porównaj 1 i 99').tekst, /Kandydat|Nie mam/);
+assert.match(o('jaka będzie jutro pogoda w górach nad morzem').tekst, /nie łapię/);
+assert.ok(o('kto pracował w sklepie').punkty?.length);
+const k = {}; o('dlaczego 2 odpada', k); assert.match(o('a jego atuty?', k).tekst, /Kandydat 2/);
+assert.match(porownaj(wyn[0], wyn[1]).tekst, /prowadzi o/);
+console.log('OK');

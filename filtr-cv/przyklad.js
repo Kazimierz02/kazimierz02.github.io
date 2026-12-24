@@ -57,4 +57,29 @@ Wykształcenie
 2017 – 2020 Akademia Przykładowa, licencjat
 
 Języki
-Angielski B2`];
+Angielski B2`, `Borys Nieprawdziwy
+borys@example.com, tel. 600 800 900
+
+Doświadczenie zawodowe
+02.2020 – 06.2022 Konsultant infolinii, Centrum Wymyślone
+Obsługa klienta, reklamacje, raporty w Excelu
+07.2022 – obecnie Specjalista ds. sprzedaży, Handel Fikcyjny
+Praca w Salesforce, negocjacje
+
+Wykształcenie
+Technikum Handlowe, matura 2019
+
+Języki
+Angielski B2
+Prawo jazdy kat. B`, `Hanna Zmyślona
+hanna@example.com
+
+Doświadczenie
+09.2024 – obecnie Asystentka biura, Kancelaria Przykładowa
+Obieg dokumentów, Excel, kontakt z klientami
+
+Wykształcenie
+2021 – 2024 Uniwersytet Testowy, licencjat
+
+Języki
+Angielski C1, hiszpański A2`];

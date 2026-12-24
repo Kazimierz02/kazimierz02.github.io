@@ -7,8 +7,8 @@
      Ogłoszenia z linku pobiera osobna, odizolowana ramka (pobierz.html), która nie widzi CV. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <title>Filtr CV</title>
-<meta name="theme-color" content="#12322c">
-<meta name="description" content="Wrzuć CV i ofertę. Strona zamaże dane i pokaże, gdzie kandydat się nie sprawdza i dlaczego.">
+<meta name="theme-color" content="#e2f0ea">
+<meta name="description" content="Screening do 10 CV pod jedną ofertę: zamazane dane, scoring, porównanie kandydatów i feedback.">
 <meta name="apple-mobile-web-app-title" content="Filtr CV">
 <link rel="apple-touch-icon" href="ikona.png"><link rel="icon" href="ikona.png">
 <style>
@@ -16,23 +16,23 @@
 @font-face{font-family:Nagl;src:url(fonty/nagl.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
 @font-face{font-family:Tekst;src:url(fonty/tekst-ext.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 @font-face{font-family:Tekst;src:url(fonty/tekst.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-:root{--mata:#12322c;--mata2:#1c443c;--kreska:#2a5a50;--jasny:#eaf3ef;--przyg:#a9c6bd;--papier:#fcfdfc;--atrament:#15211e;--szary:#566762;--linia:#d3dcd8;--krata:#dbe7e2;--dlugopis:#1c4fc4;--czerwony:#c22a17;--zielony:#0a7044}
+:root{--mata:#e2f0ea;--mata2:#cde2d9;--kreska:#8fb3a6;--jasny:#12322c;--przyg:#3d5a52;--papier:#fff;--atrament:#15211e;--szary:#566762;--linia:#d3dcd8;--krata:#dbe7e2;--dlugopis:#1c4fc4;--drugi:#a3247a;--czerwony:#c22a17;--zielony:#0a7044;--marker:#ffe68a}
 *{box-sizing:border-box}[hidden]{display:none!important}
-html{color-scheme:dark}body{margin:0;color:var(--jasny);font:17px/1.5 Tekst,system-ui,sans-serif;-webkit-text-size-adjust:100%;background:var(--mata) linear-gradient(var(--mata2) 1px,transparent 1px) 0 0/100% 32px;background-image:linear-gradient(var(--mata2) 1px,transparent 1px),linear-gradient(90deg,var(--mata2) 1px,transparent 1px);background-size:32px 32px}
+html{color-scheme:light}body{margin:0;color:var(--jasny);font:17px/1.5 Tekst,system-ui,sans-serif;-webkit-text-size-adjust:100%;background:var(--mata) linear-gradient(var(--mata2) 1px,transparent 1px) 0 0/100% 32px;background-image:linear-gradient(var(--mata2) 1px,transparent 1px),linear-gradient(90deg,var(--mata2) 1px,transparent 1px);background-size:32px 32px}
 h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}h1,h2,h3,.wynik{font-family:Nagl,system-ui,sans-serif;text-wrap:balance}
 h1{font-size:clamp(38px,10.5vw,68px);line-height:.98;font-weight:700;letter-spacing:-.035em;max-width:11ch}
 .strona{max-width:1000px;margin:auto;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:30px}.strona>*{min-width:0}
 header{display:grid;gap:14px;justify-items:start;padding-top:14px}
-.papier{color-scheme:light;background:var(--papier);color:var(--atrament);border-radius:3px;box-shadow:0 1px 0 #fff inset,0 10px 26px rgba(3,18,14,.42)}
+.papier{color-scheme:light;background:var(--papier);color:var(--atrament);border-radius:3px;box-shadow:0 1px 2px rgba(18,50,44,.18),0 10px 24px rgba(18,50,44,.13)}
 .arkusze{display:grid;gap:18px}@media(min-width:760px){.arkusze{grid-template-columns:1fr 1fr;align-items:start;gap:26px}}
 .arkusz{padding:20px 18px 22px;display:grid;gap:14px;align-content:start}.arkusz>*{min-width:0}
 h2{font-size:25px;line-height:1.12;letter-spacing:-.02em;font-weight:700}h3{font-size:19px;line-height:1.25;font-weight:650;letter-spacing:-.01em}
 button,.btn,input,textarea,select{font:inherit;color:inherit}
 button,.btn{min-height:48px;padding:0 18px;border-radius:3px;border:1.5px solid currentColor;background:none;font-weight:650;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;position:relative;text-align:center}
-.glowny{background:var(--atrament);color:#fff;border-color:var(--atrament)}.duzy{min-height:96px;font-size:21px;font-family:Nagl,system-ui,sans-serif;width:100%}
+.glowny{background:var(--dlugopis);color:#fff;border-color:var(--dlugopis)}.duzy{min-height:96px;font-size:21px;font-family:Nagl,system-ui,sans-serif;width:100%}
 .btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .link{border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.btn:focus-within,a:focus-visible{outline:3px solid #f0a92e;outline-offset:2px}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.btn:focus-within,a:focus-visible{outline:3px solid #b86a00;outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}[aria-pressed=true]{background:var(--atrament);color:#fff}
 input[type=url],textarea,select{width:100%;background:#fff;border:1.5px solid #94a5a0;border-radius:3px;min-height:48px;padding:10px 12px}::placeholder{color:var(--szary);opacity:1}
 textarea{resize:vertical;display:block}#ogloszenie{min-height:150px}select{width:auto;padding:6px 10px}
@@ -46,9 +46,21 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:
 .klisza{position:relative;overflow:hidden;line-height:0}.klisza canvas{max-width:100%;max-height:58vh;width:auto;height:auto;display:block}
 .klisza.czyta::after{content:"";position:absolute;inset:0 0 auto;height:22%;background:linear-gradient(transparent,rgba(28,79,196,.26));border-bottom:2px solid var(--dlugopis);animation:skan 1.7s ease-in-out infinite alternate}@keyframes skan{from{transform:translateY(-90%)}to{transform:translateY(360%)}}
 #scena-stan{font-weight:600;text-align:center;min-height:1.5em}
+/* scoring */
+.wyniki .strona>header{padding-top:0;gap:4px}.wyniki h1{font-size:30px;max-width:none}.wyniki .strona>header p{display:none}
+.blok{display:grid;gap:18px;scroll-margin-top:14px}.blok>*{min-width:0}.blok>h2,.glowa h2{font-size:clamp(28px,7.6vw,40px);letter-spacing:-.03em}.glowa{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.glowa .btn{background:var(--papier)}
+#karty{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}#karty li{display:grid}
+.karta{display:grid;gap:3px;justify-items:center;align-content:start;padding:14px 12px 16px;border:2px solid transparent;font-weight:400;line-height:1.3}.karta[aria-pressed=true]{background:var(--papier);color:var(--atrament);border-color:var(--dlugopis)}.karta strong{font-family:Nagl,system-ui,sans-serif;font-size:19px;overflow-wrap:anywhere}.karta .miejsce{justify-self:start;color:var(--szary);font-size:15px;min-height:1.6em}.karta .miejsce.top{background:var(--marker);color:var(--atrament);padding:1px 7px;font-weight:650}
+.licznik{width:100%;max-width:190px;height:auto;display:block}.luk,.wypelnienie{fill:none;stroke-width:9}.luk{stroke:#e3ebe8}.wypelnienie{stroke:var(--dlugopis)}.licznik.b .wypelnienie{stroke:var(--drugi)}.kreski{stroke:#9fb3ac;stroke-width:1}.licznik text{font:750 25px Nagl,system-ui,sans-serif;letter-spacing:-.04em;fill:var(--atrament);font-variant-numeric:tabular-nums}
+.arkusz2{padding:20px 18px 24px;display:grid;gap:18px}.arkusz2>*{min-width:0}@media(min-width:760px){.arkusz2{padding:28px 34px 32px}}
+.para{display:grid;grid-template-columns:1fr 1fr;gap:14px}.para>div{display:grid;gap:8px;justify-items:center;min-width:0}.para select{width:100%;border-width:2px;font-weight:650}#porA{border-color:var(--dlugopis)}#porB{border-color:var(--drugi)}
+.werdykt2{font-size:21px;font-weight:650;line-height:1.35;text-wrap:balance}.linia.b{stroke:var(--drugi)}.pkt.b{fill:var(--drugi)}.legenda{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:16px}.legenda i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--dlugopis);margin-right:7px}.legenda .b{border-radius:0;background:var(--drugi)}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--linia);vertical-align:top;font-weight:400;overflow-wrap:anywhere}thead th{font-weight:650;border-bottom:2px solid var(--atrament)}td{width:23%;text-align:right;font-variant-numeric:tabular-nums}thead th+th{text-align:right}td.lepszy{font-weight:750}td.lepszy span{background:var(--marker);padding:1px 5px}
+#rozmowa{display:grid;gap:12px;max-height:60vh;overflow-y:auto;overscroll-behavior:contain;padding:2px}#rozmowa:empty{display:none}#rozmowa>div{display:grid;gap:6px;max-width:92%;overflow-wrap:anywhere}#rozmowa .ja{justify-self:end;background:var(--dlugopis);color:#fff;padding:9px 14px;border-radius:14px 14px 3px 14px}#rozmowa .bot{justify-self:start;background:#eef4f1;padding:12px 15px;border-radius:14px 14px 14px 3px}#rozmowa ul{list-style:disc;padding-left:19px;display:grid;gap:4px}
+#podpowiedzi{display:flex;flex-wrap:wrap;gap:8px}#podpowiedzi button{min-height:44px;padding:0 14px;border-width:1px;font-weight:500;font-size:16px;border-radius:22px}
+#czat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#czat-form input{width:100%;background:#fff;border:1.5px solid #94a5a0;border-radius:3px;min-height:48px;padding:10px 12px}
 /* raport */
-#kandydaci{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:0 -2px;scrollbar-width:thin}#kandydaci button{flex:none;gap:10px;color:var(--jasny);border-color:var(--kreska);background:var(--mata)}#kandydaci [aria-pressed=true]{background:var(--papier);color:var(--atrament);border-color:var(--papier)}
-.szczelina{height:14px;border-radius:8px;background:#071a16;box-shadow:inset 0 3px 5px rgba(0,0,0,.6),0 1px 0 var(--kreska)}
+.szczelina{height:14px;border-radius:8px;background:#12322c;box-shadow:inset 0 3px 5px rgba(0,0,0,.5)}
 #druk{padding:0 10px;margin-top:-37px;scroll-margin-top:20px}#raport{padding:30px 18px 34px;display:grid;gap:36px;border-radius:0 0 3px 3px}
 @media(min-width:760px){#raport{padding:44px 48px 52px}#druk{padding:0 22px}.strona{gap:38px}}
 .drukuj #raport{animation:druk 1.25s steps(16) both}@keyframes druk{from{clip-path:inset(0 0 100% 0);transform:translateY(-26px)}to{clip-path:inset(0 0 0 0);transform:none}}
@@ -64,7 +76,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:
 .poz{display:grid;gap:26px}.poz>li{display:grid;gap:9px;padding-bottom:24px;border-bottom:1px solid var(--linia)}.poz>li:last-child{border:0;padding-bottom:0}.poz>li>*{min-width:0}
 @media(min-width:760px){.poz>li{grid-template-columns:minmax(0,1fr) 320px;column-gap:34px;align-items:start}.poz>li>.lin{grid-column:2;grid-row:1/span 6}.poz>li>:not(.lin){grid-column:1}}
 .tyt{display:flex;gap:10px;justify-content:space-between;align-items:baseline}.tyt b{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:19px}.dlaczego{font-size:18px}
-mark{background:#ffe68a;color:inherit;padding:2px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.dowod{font-size:16px;line-height:1.7}
+mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.dowod{font-size:16px;line-height:1.7}
 .akcje{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.akcje button{padding:0 10px}
 #strony{display:grid;gap:14px}#strony canvas{width:100%;height:auto;display:block;border:1px solid var(--linia);background:#fff}.edycja canvas{touch-action:none;cursor:crosshair}
 .zle{display:grid;gap:8px}.zle li{padding:12px 14px;border:1.5px dashed var(--kreska);overflow-wrap:anywhere}
@@ -75,11 +87,11 @@ footer{color:var(--przyg);font-size:16px;display:grid;gap:6px;max-width:64ch}foo
 <body>
 <div class="strona">
   <header>
-    <h1>Gdzie to CV nie pasuje?</h1>
-    <p>Wrzuć ofertę i CV. Dane zamażą się na Twoich oczach, a potem wyjdzie raport z pełnym uzasadnieniem.</p>
+    <h1>Kto dowozi, a kto nie?</h1>
+    <p>Wrzuć ofertę i do 10 CV. Dostaniesz scoring, feedback do każdego wymagania i shortlistę na call z hiring managerem.</p>
     <button id="przyklad" class="link" type="button">Zobacz na przykładzie</button>
   </header>
-  <div class="arkusze">
+  <div class="arkusze" id="arkusze">
     <section class="papier arkusz" aria-labelledby="t-oferta">
       <h2 id="t-oferta">Oferta</h2>
       <form id="link-form" class="arkusz" style="padding:0">
@@ -98,10 +110,10 @@ footer{color:var(--przyg);font-size:16px;display:grid;gap:6px;max-width:64ch}foo
       </div></details>
     </section>
     <section class="papier arkusz" aria-labelledby="t-cv">
-      <h2 id="t-cv">CV</h2>
-      <label class="btn glowny duzy">Wrzuć CV<input id="cv" type="file" multiple accept="image/*,.pdf,.docx,.txt"></label>
+      <h2 id="t-cv">CV kandydatów</h2>
+      <label class="btn glowny duzy">Wrzuć do 10 CV<input id="cv" type="file" multiple accept="image/*,.pdf,.docx,.txt"></label>
       <label class="btn">Zrób zdjęcie CV<input id="zdjecie" type="file" accept="image/*" capture="environment"></label>
-      <p class="szary">PDF, Word, zdjęcie lub skan. Plik zostaje na tym urządzeniu.</p>
+      <p id="cv-info" class="szary" role="status">PDF, Word, zdjęcie lub skan. Pliki zostają na tym urządzeniu.</p>
     </section>
   </div>
   <section id="scena" hidden aria-label="Podgląd zamazywania">
@@ -109,8 +121,28 @@ footer{color:var(--przyg);font-size:16px;display:grid;gap:6px;max-width:64ch}foo
     <p id="scena-stan" role="status"></p>
   </section>
   <ul id="zle" class="zle" hidden></ul>
-  <nav id="kandydaci" aria-label="Kandydaci" hidden></nav>
-  <div id="druk-cale" hidden>
+  <section id="board" class="blok" hidden aria-labelledby="t-board">
+    <div class="glowa"><h2 id="t-board">Scoring kandydatów</h2><label for="cv" class="btn" id="dorzuc">Dorzuć CV</label></div>
+    <ol id="karty"></ol>
+  </section>
+  <section id="porownanie" class="blok" hidden aria-labelledby="t-por">
+    <h2 id="t-por">Head to head</h2>
+    <div class="papier arkusz2">
+      <div class="para"><div><select id="porA" aria-label="Pierwszy kandydat"></select><div id="licA" style="width:100%;display:grid;justify-items:center"></div></div><div><select id="porB" aria-label="Drugi kandydat"></select><div id="licB" style="width:100%;display:grid;justify-items:center"></div></div></div>
+      <div id="por-tresc" style="display:contents"></div>
+    </div>
+  </section>
+  <section id="czat" class="blok" hidden aria-labelledby="t-czat">
+    <h2 id="t-czat">Zapytaj o kandydatów</h2>
+    <div class="papier arkusz2">
+      <div id="rozmowa" aria-live="polite"></div>
+      <div id="podpowiedzi"></div>
+      <form id="czat-form"><input id="pytanie" type="text" autocomplete="off" enterkeyhint="send" placeholder="Np. porównaj 1 i 3" aria-label="Pytanie o kandydatów"><button class="glowny" type="submit">Zapytaj</button></form>
+      <p class="szary">Czat działa bez AI. Odpowiada tylko z CV i scoringu, więc pytaj krótko i konkretnie.</p>
+    </div>
+  </section>
+  <div id="druk-cale" class="blok" style="gap:0" hidden>
+    <h2 style="margin-bottom:18px">Feedback do CV</h2>
     <div class="szczelina" style="margin-bottom:30px"></div>
     <div id="druk"><article id="raport" class="papier">
       <div id="tresc-raportu" style="display:contents"></div>
@@ -129,11 +161,11 @@ footer{color:var(--przyg);font-size:16px;display:grid;gap:6px;max-width:64ch}foo
     </article></div>
   </div>
   <footer>
-    <p>Raport powstaje z samego tekstu CV: strona szuka słów z oferty i ich zamienników. Decyzję podejmuje człowiek.</p>
+    <p>Scoring powstaje z samego tekstu CV: strona szuka słów z oferty i ich zamienników. Finalny call należy do człowieka.</p>
     <p>Link do oferty otwiera usługa Jina Reader. CV nie są nigdzie wysyłane i znikają po zamknięciu karty.</p>
     <p><button id="wyczysc" class="link" type="button">Zacznij od nowa</button><a href="../zamazywarka/">Zamazywarka zdjęć</a></p>
   </footer>
 </div>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>

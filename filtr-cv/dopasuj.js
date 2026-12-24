@@ -298,8 +298,8 @@ const srednia = l => { const s = l.reduce((a, o) => a + waga(o), 0); return s ? 
 /** Ogólna ocena na podstawie samego CV. Podpowiedź dla rekrutera, nie decyzja. */
 export function werdykt(r) {
   if (r.wynik === null) return null;
-  if (r.musi ? r.musiOk === r.musi : r.wynik >= 75) return { typ: 'tak', tekst: 'Nadaje się' };
-  return r.wynik >= 50 ? { typ: 'czesc', tekst: 'Może się nadawać' } : { typ: 'nie', tekst: 'Raczej się nie nadaje' };
+  if (r.musi ? r.musiOk === r.musi : r.wynik >= 75) return { typ: 'tak', tekst: 'Mocny fit' };
+  return r.wynik >= 50 ? { typ: 'czesc', tekst: 'Warto zrobić calla' } : { typ: 'nie', tekst: 'Słaby fit' };
 }
 
 /** Podsumowanie kandydata: co ma, czego brakuje, o co dopytać. */
@@ -330,9 +330,17 @@ export function uzasadnij(r) {
   straty.sort((a, b) => b.pkt - a.pkt || (a.o.w.rodzaj === 'mile') - (b.o.w.rodzaj === 'mile'));
   for (const x of straty) x.nazwa = x.o.brakuje.length && (!x.o.albo || !x.o.skladowe.some(k => k.v)) ? x.o.skladowe.filter(k => !k.v).map(k => k.typ === 'slowa' ? x.o.w.tekst : k.typ === 'lata' ? 'staż' : k.pelna).join(x.o.albo ? ' lub ' : ', ') : x.o.w.tekst;
   const kr = t => t.length > 48 ? t.slice(0, 46).replace(/\s\S*$/, '') + '…' : t, p = podsumujKandydata(r);
-  const wstep = !straty.length ? 'W CV jest wszystko, czego wymaga oferta i co da się sprawdzić z tekstu.'
-    : `${p.zdanie} Najwięcej punktów traci za: ${straty.slice(0, 3).map(x => `${kr(x.nazwa)} (−${x.pkt})`).join(', ')}.${r.werdykt.typ === 'nie' ? ' To za mało, żeby polecić tę osobę na podstawie samego CV.' : r.werdykt.typ === 'czesc' ? ' Reszta pasuje, więc warto o te rzeczy dopytać.' : ''}`;
+  const wstep = !straty.length ? 'Dowozi wszystkie wymagania z oferty, które da się sprawdzić w CV. Kandydat na shortlistę.'
+    : `${p.zdanie} Najwięcej punktów traci za: ${straty.slice(0, 3).map(x => `${kr(x.nazwa)} (−${x.pkt})`).join(', ')}.${r.werdykt.typ === 'nie' ? ' Na podstawie samego CV to za mało, żeby iść dalej w procesie.' : r.werdykt.typ === 'czesc' ? ' Reszta się zgadza, więc te punkty warto domknąć na callu.' : ''}`;
   return { wstep, straty, plusy: r.linia.filter(o => o.v >= 1), rozmowa: r.oceny.filter(o => o.status === 'rozmowa').map(o => o.w.tekst) };
+}
+
+/** Head to head: kto ma przewagę i w czym. a, b to pozycje z ranking(). */
+export function porownaj(a, b) {
+  const pary = a.linia.map((o, i) => ({ w: o.w, a: o, b: b.linia[i] })), kr = t => t.length > 60 ? t.slice(0, 58).replace(/\s\S*$/, '') + '…' : t, nazwy = l => l.map(p => kr(p.w.tekst));
+  const lepszyA = pary.filter(p => p.a.v > p.b.v), lepszyB = pary.filter(p => p.b.v > p.a.v), obaBrak = pary.filter(p => p.a.v < 1 && p.b.v < 1 && p.a.v === p.b.v), r = a.wynik - b.wynik;
+  return { pary, atutyA: nazwy(lepszyA), atutyB: nazwy(lepszyB), obaBrak: nazwy(obaBrak),
+    tekst: !r ? `Remis: ${a.k.nazwa} i ${b.k.nazwa} mają po ${a.wynik} pkt. Decyduje rozmowa.` : `${(r > 0 ? a : b).k.nazwa} prowadzi o ${Math.abs(r)} pkt (${Math.max(a.wynik, b.wynik)} do ${Math.min(a.wynik, b.wynik)}).` };
 }
 
 export function ranking(wym, kandydaci) {

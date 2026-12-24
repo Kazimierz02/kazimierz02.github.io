@@ -1,14 +1,15 @@
-import { otworz, zapiszPdf, Blad } from './czytaj.js?v=8';
-import { wymagania, rozloz, przygotuj, ranking, uzasadnij } from './dopasuj.js?v=8';
-import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=8';
-import { wykres } from './wykres.js?v=8';
-import { znajdzDane } from '../zamazywarka/dane.js?v=8';
-import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=8';
+import { otworz, zapiszPdf, Blad } from './czytaj.js?v=9';
+import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj } from './dopasuj.js?v=9';
+import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=9';
+import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=9';
+import { odpowiedz } from './czat.js?v=9';
+import { znajdzDane } from '../zamazywarka/dane.js?v=9';
+import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=9';
 const $ = id => document.getElementById(id);
 const el = (tag, wl = {}, ...dz) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(wl)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...dz.filter(d => d != null)); return e; };
 const spokojnie = () => matchMedia('(prefers-reduced-motion: reduce)').matches, czekaj = ms => new Promise(r => setTimeout(r, ms));
 const doWidoku = e => e.scrollIntoView({ block: 'start', behavior: spokojnie() ? 'auto' : 'smooth' });
-let wym = [], kand = [], licznik = 0, kolejka = Promise.resolve(), czeka = 0, otwarty = null, sesja = 0;
+let wym = [], kand = [], licznikCv = 0, kolejka = Promise.resolve(), czeka = 0, otwarty = null, sesja = 0;
 
 // ---------- oferta ----------
 let zegar, zrodloOgl = null, proba = 0;
@@ -48,7 +49,7 @@ function pokazWymagania() {
   $('wymagania').replaceChildren(...wym.map(w => {
     const op = el('p', { className: 'szary', textContent: opis(w) }), pole = el('textarea', { value: w.tekst, rows: 1, 'aria-label': 'Treść wymagania' });
     pole.addEventListener('input', () => { w.tekst = pole.value; op.textContent = opis(w); wysokosci(); clearTimeout(zegar); zegar = setTimeout(odswiez, 500); });
-    const wybor = el('select', { 'aria-label': 'Ważność' }, ...[['musi', 'Konieczne'], ['mile', 'Mile widziane'], ['pomin', 'Pomiń']].map(([v, t]) => el('option', { value: v, textContent: t, selected: v === w.rodzaj })));
+    const wybor = el('select', { 'aria-label': 'Ważność' }, ...[['musi', 'Must have'], ['mile', 'Nice to have'], ['pomin', 'Pomiń']].map(([v, t]) => el('option', { value: v, textContent: t, selected: v === w.rodzaj })));
     wybor.disabled = !!w.chronione; wybor.addEventListener('change', () => { w.rodzaj = wybor.value; odswiez(); });
     return el('li', {}, pole, wybor, op);
   }));
@@ -57,15 +58,24 @@ function pokazWymagania() {
 $('dodaj').addEventListener('click', () => { wym.push({ tekst: '', rodzaj: 'musi' }); pokazWymagania(); $('wymagania').lastElementChild.querySelector('textarea').focus(); });
 
 // ---------- wczytanie CV ----------
-let partia = 0, pokazowy = false;
+let partia = 0;
 const KROK = 1e5;                          // przesunięcie stron, żeby wiersze różnych stron się nie mieszały
-function wczytajPliki(pliki) {
-  if (!pliki.length) return; const s = sesja; $('scena').hidden = false; if (!czeka) { stanSceny('Otwieram CV…', true); requestAnimationFrame(() => doWidoku($('scena'))); }
+const LIMIT = 10, dobre = () => kand.filter(k => !k.blad);
+function infoCv(pominiete = 0) {
+  const n = dobre().length + czeka; $('cv-info').className = pominiete ? 'blad' : 'szary';
+  $('cv-info').textContent = pominiete ? `Limit to ${LIMIT} CV naraz. Nie weszło: ${pominiete}. Usuń kogoś, żeby zwolnić miejsce.` : n ? `Wczytane CV: ${n} z ${LIMIT}.` : 'PDF, Word, zdjęcie lub skan. Pliki zostają na tym urządzeniu.';
+  $('dorzuc').textContent = n >= LIMIT ? `Komplet ${LIMIT}/${LIMIT}` : `Dorzuć CV (${n}/${LIMIT})`;
+}
+function wczytajPliki(wszystkie) {
+  if (!wszystkie.length) return; const pliki = wszystkie.slice(0, Math.max(0, LIMIT - dobre().length - czeka)), poza = wszystkie.length - pliki.length;
+  if (poza) { infoCv(poza); if (!pliki.length) { $('dorzuc').textContent = `Limit ${LIMIT} CV`; return; } }
+  const s = sesja; $('scena').hidden = false; if (!czeka) { stanSceny('Otwieram CV…', true); requestAnimationFrame(() => doWidoku($('scena'))); }
   for (const f of pliki) { czeka++; partia++; kolejka = kolejka.then(() => s === sesja ? wczytaj(f, s) : null); }
+  infoCv(poza);
 }
 async function wczytaj(plik, s) {
-  const k = { nr: ++licznik, plik, nazwa: 'Kandydat ' + licznik };
-  stanSceny('Czytam CV…', true);
+  const k = { nr: ++licznikCv, plik, nazwa: 'Kandydat ' + licznikCv };
+  stanSceny(czeka > 1 ? `Czytam CV, w kolejce: ${czeka}` : 'Czytam CV…', true);
   try {
     k.dok = await otworz(plik, c => pokazCzytanie(c));
     const linie = k.dok.strony.flatMap((s, nr) => s.linie.map(l => ({ nr, words: l.words.map(w => ({ ...w, y: w.y + nr * KROK })) })));
@@ -88,10 +98,10 @@ async function wczytaj(plik, s) {
   kand.push(k); czeka--; $('klisza').parentElement.classList.remove('czyta');
   if (k.blad && !czeka && !kand.some(x => !x.blad)) $('scena').hidden = !k.dok;
   if (k.blad) stanSceny('Tego CV nie udało się ocenić.');
-  // jedno CV: jego raport; kilka naraz: najlepszy kandydat; przykład: ktoś z brakami, żeby było co pokazać
-  if (!czeka) { const wyn = wyniki(); if (wyn.length) otwarty = pokazowy ? (wyn[1] || wyn[0]).k : partia === 1 && !k.blad ? k : wyn[0].k; partia = 0; pokazowy = false; }
-  if (!czeka) stanOferty(wym.length ? `Znalazłem wymagania: ${wym.filter(w => w.rodzaj !== 'pomin').length}.` : 'Wczytaj ofertę, żeby zobaczyć raport.', wym.length ? 'szary' : 'blad');
-  odswiez(!czeka); if (!czeka && !k.blad && wym.length) doWidoku($('druk-cale'));
+  // jedno CV: jego raport; kilka naraz: najlepszy kandydat
+  if (!czeka) { const wyn = wyniki(); if (wyn.length) otwarty = partia === 1 && !k.blad ? k : wyn[0].k; partia = 0; }
+  if (!czeka) stanOferty(wym.length ? `Znalazłem wymagania: ${wym.filter(w => w.rodzaj !== 'pomin').length}.` : 'Wczytaj ofertę, żeby zobaczyć scoring.', wym.length ? 'szary' : 'blad');
+  if (!czeka) { para = []; if ($('cv-info').className !== 'blad') infoCv(); } odswiez(!czeka); if (!czeka && wyniki().length && wym.length) { $('scena').hidden = true; doWidoku($('board')); }
 }
 $('cv').addEventListener('change', e => { wczytajPliki([...e.target.files]); e.target.value = ''; });
 $('zdjecie').addEventListener('change', e => { wczytajPliki([...e.target.files]); e.target.value = ''; });
@@ -131,14 +141,59 @@ function odswiez(druk) {
   const wyn = wyniki(), zle = kand.filter(k => k.blad), sa = wyn.length && wyn[0].wynik !== null;
   if (!wyn.some(r => r.k === otwarty)) otwarty = wyn[0]?.k || null;
   $('zle').hidden = !zle.length; $('zle').replaceChildren(...zle.map(k => el('li', {}, el('strong', { textContent: k.plik.name + ': ' }), k.blad)));
-  $('kandydaci').hidden = !sa || wyn.length < 2; $('kandydaci').replaceChildren(...wyn.map(r => { const b = el('button', { type: 'button' }, nazwa(r.k), el('b', { textContent: r.wynik ?? '' })); b.setAttribute('aria-pressed', r.k === otwarty); b.addEventListener('click', () => { otwarty = r.k; odswiez(true); }); return b; }));
-  $('druk-cale').hidden = !sa; if (!sa) { rysowanyDla = null; return; }
+  // po scoringu wyniki idą na górę, a oferta i dodawanie CV pod raport
+  document.body.classList.toggle('wyniki', !!sa); sa ? $('druk-cale').after($('arkusze')) : document.querySelector('header').after($('arkusze'));
+  $('board').hidden = $('druk-cale').hidden = !sa; $('porownanie').hidden = $('czat').hidden = !sa || wyn.length < 2; if (!sa) { rysowanyDla = null; return; }
+  $('scena').hidden = true; pokazKarty(wyn); if (wyn.length > 1) { pokazPorownanie(wyn); podpowiedzi(wyn); }
   pokazRaport(wyn.find(r => r.k === otwarty));
-  if (druk) { const d = $('druk'); d.classList.remove('drukuj'); void d.offsetWidth; d.classList.add('drukuj'); }
+  if (druk) { rozkrec($('board'), spokojnie()); rozkrec($('porownanie'), spokojnie()); drukuj(); }
   if (rysowanyDla !== otwarty) { rysowanyDla = otwarty; pokazStrony(); }
 }
+function drukuj() { const d = $('druk'); d.classList.remove('drukuj'); void d.offsetWidth; d.classList.add('drukuj'); }
+function wybierz(k) { otwarty = k; odswiez(); drukuj(); doWidoku($('druk-cale')); }
+function pokazKarty(wyn) {
+  const lider = wyn.length > 1 && wyn[0].wynik > wyn[1].wynik && wyn[0].werdykt.typ !== 'nie';
+  $('karty').replaceChildren(...wyn.map((r, i) => {
+    const m = 1 + wyn.filter(x => x.wynik > r.wynik).length, top = lider && !i;
+    const b = el('button', { type: 'button', className: 'papier karta' }, el('span', { className: 'miejsce' + (top ? ' top' : ''), textContent: wyn.length < 2 ? '' : top ? 'Top pick' : `Miejsce ${m}` }), licznik(r.wynik, { opis: 'Scoring ' + nazwa(r.k) }), el('strong', { textContent: nazwa(r.k) }), el('span', { className: r.werdykt.typ === 'czesc' ? '' : 't-' + r.werdykt.typ, textContent: r.werdykt.tekst }));
+    b.setAttribute('aria-pressed', r.k === otwarty); b.addEventListener('click', () => wybierz(r.k)); return el('li', {}, b);
+  }));
+}
+
+// ---------- head to head ----------
+let para = [];
+function pokazPorownanie(wyn) {
+  const jest = nr => wyn.find(r => r.k.nr === nr); para = para.filter(jest); for (const r of wyn) if (para.length < 2 && !para.includes(r.k.nr)) para.push(r.k.nr);
+  const [a, b] = para.map(jest), p = porownaj(a, b), poNr = [...wyn].sort((x, y) => x.k.nr - y.k.nr);
+  for (const [id, r, inny] of [['porA', a, b], ['porB', b, a]]) $(id).replaceChildren(...poNr.map(x => el('option', { value: x.k.nr, textContent: nazwa(x.k), selected: x === r, disabled: x === inny })));
+  $('licA').replaceChildren(licznik(a.wynik, { opis: nazwa(a.k) })); $('licB').replaceChildren(licznik(b.wynik, { klasa: 'b', opis: nazwa(b.k) }));
+  const kat = a.kategorie.map((c, i) => [c, b.kategorie[i]]).filter(([c]) => c.n), cs = getComputedStyle($('porownanie').querySelector('.arkusz2')), W = $('porownanie').clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), kr = t => t.length > 90 ? t.slice(0, 88) + '…' : t;
+  const kom = (v, inne) => { const t = el('td', { className: v > inne ? 'lepszy' : '' }, el('span', { textContent: Math.round(v * 100) + '%' })); return t; };
+  $('por-tresc').replaceChildren(el('p', { className: 'werdykt2', textContent: p.tekst }),
+    el('dl', {}, ...[[`Przewaga: ${nazwa(a.k)}`, p.atutyA], [`Przewaga: ${nazwa(b.k)}`, p.atutyB], ['Wspólny gap', p.obaBrak]].filter(([, l], i) => i < 2 || l.length).flatMap(([t, l]) => [el('dt', { textContent: t }), el('dd', { textContent: l.join(', ') || 'brak' })])),
+    el('div', { className: 'legenda' }, el('span', {}, el('i'), nazwa(a.k)), el('span', {}, el('i', { className: 'b' }), nazwa(b.k))),
+    wykresDwoch([{ nazwa: a.k.nazwa, klasa: 'a', v: kat.map(([c]) => c.wynik) }, { nazwa: b.k.nazwa, klasa: 'b', v: kat.map(([, c]) => c.wynik) }], kat.map(([c]) => c.nazwa.replace(' i narzędzia', '')), { szer: W, opis: 'Kategorie' }),
+    el('table', {}, el('thead', {}, el('tr', {}, el('th', { textContent: 'Wymaganie' }), el('th', { textContent: 'Nr ' + a.k.nr }), el('th', { textContent: 'Nr ' + b.k.nr }))), el('tbody', {}, ...p.pary.map(x => el('tr', {}, el('th', { scope: 'row', textContent: kr(x.w.tekst) }), kom(x.a.v, x.b.v), kom(x.b.v, x.a.v))))));
+}
+for (const [id, i] of [['porA', 0], ['porB', 1]]) $(id).addEventListener('change', () => { para[i] = +$(id).value; pokazPorownanie(wyniki()); rozkrec($('porownanie'), spokojnie()); });
+
+// ---------- czat ----------
+let kontekst = {};
+function podpowiedzi(wyn) {
+  const nr = wyn.map(r => r.k.nr), ost = nr.at(-1);
+  $('podpowiedzi').replaceChildren(...['Kto ma najlepszy fit?', `Porównaj ${nr[0]} i ${nr[1]}`, `Dlaczego ${ost} odpada?`, 'Kto ma najdłuższy staż?', `O co dopytać kandydata ${nr[0]}?`].map(t => { const b = el('button', { type: 'button', textContent: t }); b.addEventListener('click', () => zapytaj(t)); return b; }));
+}
+function zapytaj(t) {
+  t = t.trim().slice(0, 300); if (!t) return; const o = odpowiedz(t, wyniki(), kontekst), box = $('rozmowa'), bot = el('div', { className: 'bot' }, el('p', { textContent: o.tekst }), o.punkty?.length ? el('ul', {}, ...o.punkty.map(x => el('li', { textContent: x }))) : null);
+  const akcja = (n, f) => { const b = el('button', { type: 'button', className: 'link', textContent: n }); b.style.justifySelf = 'start'; b.addEventListener('click', f); bot.append(b); };
+  if (o.porownaj) { para = [...o.porownaj]; pokazPorownanie(wyniki()); akcja('Pokaż zestawienie', () => { para = [...o.porownaj]; pokazPorownanie(wyniki()); doWidoku($('porownanie')); rozkrec($('porownanie'), spokojnie()); }); }
+  else if (o.pokaz) akcja('Pokaż feedback', () => { const k = kand.find(x => x.nr === o.pokaz); if (k) wybierz(k); });
+  box.append(el('div', { className: 'ja', textContent: t }), bot); box.scrollTop = box.scrollHeight;
+}
+$('czat-form').addEventListener('submit', e => { e.preventDefault(); zapytaj($('pytanie').value); $('pytanie').value = ''; });
+
 const punktyWym = o => [{ v: 100, podpis: 'Oferta' }, ...(o.skladowe.length > 1 && o.skladowe.length < 4 && !o.albo ? o.skladowe : [{ nazwa: 'W CV', v: o.v }]).map(x => ({ v: x.v * 100, podpis: x.nazwa, zly: x.v < 1 }))];
-const rodzaj = o => o.w.rodzaj === 'musi' ? 'Konieczne' : 'Mile widziane';
+const rodzaj = o => o.w.rodzaj === 'musi' ? 'Must have' : 'Nice to have';
 const dowody = o => (o.dowody || []).map(d => el('p', { className: 'dowod' }, 'W CV: ', el('mark', { textContent: d.length > 150 ? d.slice(0, 147) + '…' : d })));
 function pokazRaport(r) {
   const u = uzasadnij(r), box = $('tresc-raportu'), cs = getComputedStyle($('raport')), W = $('raport').clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), male = innerWidth >= 760 ? 320 : W;
@@ -148,19 +203,19 @@ function pokazRaport(r) {
     el('header', {}, el('p', { className: 'szary', textContent: nazwa(r.k) }),
       el('div', { className: 'werdykt' }, el('h2', { className: 't-' + r.werdykt.typ, textContent: r.werdykt.tekst }), el('p', { className: 'wynik', 'aria-label': `${r.wynik} na 100` }, String(r.wynik), el('small', { textContent: ' / 100' }))),
       el('p', { className: 'wstep', textContent: u.wstep })),
-    ...[u.straty.length ? el('section', {}, el('h2', { textContent: 'Skąd ten wynik' }), wykres(zjazd, { szer: W, wys: 130, jedn: '', opis: 'Punkty po każdym braku' }),
+    ...[u.straty.length ? el('section', {}, el('h2', { textContent: 'Skąd ten score' }), wykres(zjazd, { szer: W, wys: 130, jedn: '', opis: 'Punkty po każdym braku' }),
       el('ol', { className: 'rachunek' }, el('li', {}, el('span', { textContent: 'Start' }), el('span', { textContent: '100' })), ...u.straty.map((x, i) => el('li', {}, el('span', { textContent: `${i + 1}. ${x.nazwa}` }), el('b', { className: 't-nie', textContent: `−${x.pkt}` }))), el('li', {}, el('span', { textContent: 'Suma' }), el('span', { textContent: String(r.wynik) })))) : null,
-    u.straty.length ? el('section', {}, el('h2', { className: 't-nie', textContent: `Tu się nie sprawdza (${u.straty.length})` }), el('ol', { className: 'poz' }, ...u.straty.map(({ o, pkt, dlaczego }, i) => el('li', {},
+    u.straty.length ? el('section', {}, el('h2', { className: 't-nie', textContent: `Tu nie dowozi (${u.straty.length})` }), el('ol', { className: 'poz' }, ...u.straty.map(({ o, pkt, dlaczego }, i) => el('li', {},
       el('div', { className: 'tyt' }, el('h3', { textContent: `${i + 1}. ${o.w.tekst}` }), el('b', { className: 't-nie', textContent: `−${pkt}` })), el('p', { className: 'dlaczego', textContent: dlaczego }), ...dowody(o), el('p', { className: 'szary', textContent: `${rodzaj(o)}. Zgodność: ${Math.round(o.v * 100)}%.` }), wykres(punktyWym(o), { szer: male, wys: 70, opis: o.w.tekst }))))) : null,
-    u.plusy.length ? el('section', {}, el('h2', { className: 't-tak', textContent: `Tu się sprawdza (${u.plusy.length})` }), el('ul', { className: 'poz' }, ...u.plusy.map(o => el('li', {}, el('h3', { textContent: o.w.tekst }), ...dowody(o), el('p', { className: 'szary', textContent: [rodzaj(o), ...o.uwagi.map(t => t[0].toUpperCase() + t.slice(1))].join('. ') + '.' }), wykres(punktyWym(o), { szer: male, wys: 70, opis: o.w.tekst }))))) : null,
-    kat.length > 1 ? el('section', {}, el('h2', { textContent: 'Wynik w kategoriach' }), wykres(kat.map(c => ({ v: c.wynik, podpis: c.nazwa.replace(' i narzędzia', ''), zly: c.wynik < 100 })), { szer: W, wys: 130, opis: 'Kategorie' })) : null,
-    u.rozmowa.length ? el('section', {}, el('h2', { textContent: 'Tego z CV nie widać' }), el('p', { textContent: 'Oceń na rozmowie, nie wpływa na wynik:' }), el('ul', {}, ...u.rozmowa.map(t => el('li', { textContent: '• ' + t })))) : null].filter(Boolean));
+    u.plusy.length ? el('section', {}, el('h2', { className: 't-tak', textContent: `Tu dowozi (${u.plusy.length})` }), el('ul', { className: 'poz' }, ...u.plusy.map(o => el('li', {}, el('h3', { textContent: o.w.tekst }), ...dowody(o), el('p', { className: 'szary', textContent: [rodzaj(o), ...o.uwagi.map(t => t[0].toUpperCase() + t.slice(1))].join('. ') + '.' }), wykres(punktyWym(o), { szer: male, wys: 70, opis: o.w.tekst }))))) : null,
+    kat.length > 1 ? el('section', {}, el('h2', { textContent: 'Score w kategoriach' }), wykres(kat.map(c => ({ v: c.wynik, podpis: c.nazwa.replace(' i narzędzia', ''), zly: c.wynik < 100 })), { szer: W, wys: 130, opis: 'Kategorie' })) : null,
+    u.rozmowa.length ? el('section', {}, el('h2', { textContent: 'Do domknięcia na callu' }), el('p', { textContent: 'Z CV tego nie widać, więc nie wpływa na score:' }), el('ul', {}, ...u.rozmowa.map(t => el('li', { textContent: '• ' + t })))) : null].filter(Boolean));
 }
 let szerOkna = innerWidth, zegar2;
 addEventListener('resize', () => { if (innerWidth === szerOkna) return; szerOkna = innerWidth; clearTimeout(zegar2); zegar2 = setTimeout(() => odswiez(), 200); });
 $('kopiuj').addEventListener('click', async () => {
   const r = wyniki().find(r => r.k === otwarty), u = uzasadnij(r);
-  const t = [`${r.k.nazwa}: ${r.werdykt.tekst}, ${r.wynik}/100`, u.wstep, u.straty.length ? '\nTu się nie sprawdza:\n' + u.straty.map((x, i) => `${i + 1}. ${x.o.w.tekst} (−${x.pkt})\n   ${x.dlaczego}`).join('\n') : '', u.plusy.length ? '\nTu się sprawdza:\n' + u.plusy.map(o => '- ' + o.w.tekst).join('\n') : '', '\nOcena powstała z samego tekstu CV.'].filter(Boolean).join('\n');
+  const t = [`${r.k.nazwa}: ${r.werdykt.tekst}, ${r.wynik}/100`, u.wstep, u.straty.length ? '\nTu nie dowozi:\n' + u.straty.map((x, i) => `${i + 1}. ${x.o.w.tekst} (−${x.pkt})\n   ${x.dlaczego}`).join('\n') : '', u.plusy.length ? '\nTu dowozi:\n' + u.plusy.map(o => '- ' + o.w.tekst).join('\n') : '', '\nScoring powstał z samego tekstu CV.'].filter(Boolean).join('\n');
   try { await navigator.clipboard.writeText(t); $('kopiuj').textContent = 'Skopiowano'; } catch { $('kopiuj').textContent = 'Nie udało się'; }
   setTimeout(() => $('kopiuj').textContent = 'Kopiuj raport', 2000);
 });
@@ -204,16 +259,16 @@ $('edytuj').addEventListener('click', () => {
   const on = !edycja(); $('edytuj').setAttribute('aria-pressed', on); $('strony').classList.toggle('edycja', on); stanStron(on ? 'Przeciągnij po CV, aby zamazać. Stuknij pole, aby je usunąć. Wyłącz, aby przewijać.' : 'Sprawdź, czy wszystko jest zamazane.'); przerysuj();
 });
 $('jawne').addEventListener('click', () => { otwarty.jawny = !otwarty.jawny; rysowanyDla = null; odswiez(); });
-$('usun').addEventListener('click', () => { kand = kand.filter(k => k !== otwarty); otwarty = null; if (!kand.length) $('scena').hidden = true; odswiez(true); doWidoku(kand.length ? $('druk-cale') : document.body); });
+$('usun').addEventListener('click', () => { kand = kand.filter(k => k !== otwarty); otwarty = null; if (!kand.length) $('scena').hidden = true; infoCv(); odswiez(true); doWidoku(kand.length ? $('board') : document.body); });
 $('pobierz').addEventListener('click', async () => {
   if (edycja()) $('edytuj').click();
   const k = otwarty, blob = await zapiszPdf([...$('strony').children]), plik = new File([blob], `kandydat-${k.nr}-zamazane.pdf`, { type: 'application/pdf' });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [plik] })) try { await navigator.share({ files: [plik] }); return; } catch (e) { if (e.name === 'AbortError') return; }
   const a = el('a', { href: URL.createObjectURL(blob), download: plik.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 });
-function odNowa() { sesja++; proba++; czeka = partia = 0; kand = []; wym = []; otwarty = null; licznik = 0; zrodloOgl = null; $('ogloszenie').value = $('link').value = ''; $('scena').hidden = true; $('tresc-ogl').open = $('wymagania-sekcja').open = false; analizuj(); }
+function odNowa() { sesja++; proba++; czeka = partia = 0; kand = []; wym = []; otwarty = null; licznikCv = 0; para = []; kontekst = {}; $('rozmowa').replaceChildren(); zrodloOgl = null; $('ogloszenie').value = $('link').value = ''; $('scena').hidden = true; $('tresc-ogl').open = $('wymagania-sekcja').open = false; analizuj(); infoCv(); }
 $('wyczysc').addEventListener('click', () => { odNowa(); scrollTo(0, 0); });
 $('przyklad').addEventListener('click', async () => {
-  odNowa(); const p = await import('./przyklad.js?v=8'); $('ogloszenie').value = p.OGLOSZENIE; analizuj(); pokazowy = true;
+  odNowa(); const p = await import('./przyklad.js?v=9'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
   wczytajPliki(p.CV.map((t, i) => new File([t], `przyklad-${i + 1}.txt`, { type: 'text/plain' })));
 });
