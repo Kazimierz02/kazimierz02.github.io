@@ -1,6 +1,6 @@
 // Pobiera ogłoszenie z linku, czyści je z menu i reklam oraz wybiera najważniejsze informacje.
 import { fold } from '../zamazywarka/dane.js';
-import { sekcja } from './dopasuj.js?v=10';
+import { sekcja } from './dopasuj.js?v=11';
 export class BladLinku extends Error {}
 
 // ---------- pobieranie przez odizolowaną ramkę ----------

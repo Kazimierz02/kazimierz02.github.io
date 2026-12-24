@@ -1,4 +1,6 @@
-# Filtr CV
+# Młodszy specjalista HR (Filtr CV)
+
+Adres: https://kazimierz02.github.io/mlodszy-specjalista-hr/. Stary adres `/filtr-cv/` przekierowuje tutaj. Imię do powitania dopisz na końcu linku, np. `#Natalia` (`powitanie.js`): ta część adresu nie jest wysyłana na serwer.
 
 Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dopasowania i zamazuje dane kandydatów. Działa w całości w przeglądarce, bez serwera i bez wysyłania plików.
 
@@ -10,6 +12,8 @@ Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dop
 6. Feedback do każdego CV: skąd ten score (straty zawsze sumują się do wyniku), gdzie kandydat nie dowozi i dlaczego, gdzie dowozi. Każde wymaganie ma wykres liniowy.
 
 7. Raport końcowy (`zestawienie.js`, `raport.js`, `raport-pdf.js`): rekomendacja, lista telefonów, macierz wymagań i umiejętności, wykresy, różnice między miejscami, karta każdej osoby i pytania na call. PDF powstaje w przeglądarce. Imiona i telefony (`kontakt.js`) można wyłączyć jednym polem.
+
+**Bezpieczeństwo:** CV nie opuszczają przeglądarki, a CSP w `index.html` blokuje połączenia z innymi serwerami. Do Jina Reader idzie tylko adres oferty, z odizolowanej ramki `pobierz.html`. Nigdy nie dodawaj do repo prawdziwych CV ani raportów: jest publiczne, a historia zostaje.
 
 **Jak liczy:** szuka słów i ich synonimów (`dopasuj.js`), poziomu języka, wykształcenia, prawa jazdy i lat pracy z dat. Konieczne wymaganie waży 3, mile widziane 1. Cechy miękkie nie wpływają na wynik. Wymagania dotyczące wieku, płci itp. są pomijane.
 

@@ -1,5 +1,5 @@
 // Raport końcowy na ekranie. Dane bierze z zestaw() (zestawienie.js), ten sam zestaw trafia do PDF.
-import { wykres } from './wykres.js?v=10';
+import { wykres } from './wykres.js?v=11';
 const el = (tag, wl = {}, ...dz) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(wl)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...dz.flat(Infinity).filter(d => d != null)); return e; };
 const kr = (t, n = 90) => t.length > n ? t.slice(0, n - 2) + '…' : t;
 const znak = (v, opis) => el('span', { className: 'znak ' + (v >= 1 ? 'pelny' : v > 0 ? 'pol' : 'pusty'), role: 'img', 'aria-label': opis });
