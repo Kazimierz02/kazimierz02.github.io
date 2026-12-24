@@ -1,9 +1,9 @@
-import { otworz, zapiszPdf, Blad } from './czytaj.js?v=7';
-import { wymagania, rozloz, przygotuj, ranking, uzasadnij } from './dopasuj.js?v=7';
-import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=7';
-import { wykres } from './wykres.js?v=7';
-import { znajdzDane } from '../zamazywarka/dane.js?v=7';
-import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=7';
+import { otworz, zapiszPdf, Blad } from './czytaj.js?v=8';
+import { wymagania, rozloz, przygotuj, ranking, uzasadnij } from './dopasuj.js?v=8';
+import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=8';
+import { wykres } from './wykres.js?v=8';
+import { znajdzDane } from '../zamazywarka/dane.js?v=8';
+import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=8';
 const $ = id => document.getElementById(id);
 const el = (tag, wl = {}, ...dz) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(wl)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...dz.filter(d => d != null)); return e; };
 const spokojnie = () => matchMedia('(prefers-reduced-motion: reduce)').matches, czekaj = ms => new Promise(r => setTimeout(r, ms));
@@ -102,9 +102,9 @@ addEventListener('drop', e => { e.preventDefault(); wczytajPliki([...e.dataTrans
 const klisza = $('klisza'), stanSceny = (t, praca) => { $('scena-stan').textContent = t; $('scena-stan').className = praca ? 'praca' : ''; };
 function pokazCzytanie(c) { klisza.width = c.width; klisza.height = c.height; klisza.getContext('2d').drawImage(c, 0, 0); if (klisza.parentElement.classList.toggle('czyta', true) && $('scena').getBoundingClientRect().top > 40) requestAnimationFrame(() => doWidoku($('scena'))); stanSceny('Czytam zdjęcie…', true); }
 const miejsc = n => `${n} ${n === 1 ? 'miejsce' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'miejsca' : 'miejsc'}`;
-async function dodajTwarze(k, nr, src) { if (k.twarze?.[nr]) return true; try { k.pola[nr].push(...await szukajTwarzy(src)); (k.twarze ??= [])[nr] = true; return true; } catch (e) { console.error(e); return false; } }
+async function dodajTwarze(k, nr, src) { if (k.twarze?.[nr] || !k.dok.strony[nr].zdjecia) return true; try { k.pola[nr].push(...await szukajTwarzy(src)); (k.twarze ??= [])[nr] = true; return true; } catch (e) { console.error(e); return false; } }
 async function animujZamazanie(k, s) {
-  const src = await k.dok.rysuj(0); if (s !== sesja) return; pokazCzytanie(src); stanSceny('Szukam twarzy i danych…', true);
+  const src = await k.dok.rysuj(0); if (s !== sesja) return; pokazCzytanie(src); stanSceny('Szukam danych…', true); await czekaj(60);
   const ok = await dodajTwarze(k, 0, src); if (s !== sesja) return;
   const pola = k.pola[0].filter(p => p.w > 0 && p.h > 0).sort((a, b) => a.y - b.y), gotowe = document.createElement('canvas'), g = klisza.getContext('2d'); gotowe.width = src.width; gotowe.height = src.height;
   const gg = gotowe.getContext('2d'); gg.drawImage(src, 0, 0); pola.forEach(p => zamaz(gg, src, p)); klisza.parentElement.classList.remove('czyta');
@@ -127,6 +127,7 @@ async function animujZamazanie(k, s) {
 const wyniki = () => ranking(wym, kand.filter(k => !k.blad)), nazwa = k => k.jawny ? k.plik.name : k.nazwa;
 let rysowanyDla = null;
 function odswiez(druk) {
+  if (czeka) return;                       // raport wychodzi dopiero, gdy wszystkie CV są gotowe
   const wyn = wyniki(), zle = kand.filter(k => k.blad), sa = wyn.length && wyn[0].wynik !== null;
   if (!wyn.some(r => r.k === otwarty)) otwarty = wyn[0]?.k || null;
   $('zle').hidden = !zle.length; $('zle').replaceChildren(...zle.map(k => el('li', {}, el('strong', { textContent: k.plik.name + ': ' }), k.blad)));
@@ -213,6 +214,6 @@ $('pobierz').addEventListener('click', async () => {
 function odNowa() { sesja++; proba++; czeka = partia = 0; kand = []; wym = []; otwarty = null; licznik = 0; zrodloOgl = null; $('ogloszenie').value = $('link').value = ''; $('scena').hidden = true; $('tresc-ogl').open = $('wymagania-sekcja').open = false; analizuj(); }
 $('wyczysc').addEventListener('click', () => { odNowa(); scrollTo(0, 0); });
 $('przyklad').addEventListener('click', async () => {
-  odNowa(); const p = await import('./przyklad.js?v=7'); $('ogloszenie').value = p.OGLOSZENIE; analizuj(); pokazowy = true;
+  odNowa(); const p = await import('./przyklad.js?v=8'); $('ogloszenie').value = p.OGLOSZENIE; analizuj(); pokazowy = true;
   wczytajPliki(p.CV.map((t, i) => new File([t], `przyklad-${i + 1}.txt`, { type: 'text/plain' })));
 });

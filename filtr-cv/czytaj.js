@@ -35,7 +35,10 @@ async function pdf(plik, naObraz) {
       if (linie.reduce((a, l) => a + l.words.length, 0) < 15) {          // skan bez warstwy tekstowej
         const c = await rysujZ(dok, i); if (!i) naObraz?.(c); const o = await czytajTekst(c); if (o.length > linie.length) linie = o; c.width = 0;
       }
-      strony.push({ linie, w: Math.round(v.width), h: Math.round(v.height) });
+      // twarzy szukamy tylko na stronach, na których jest jakieś zdjęcie
+      const O = pdfjs.OPS, obr = new Set([O.paintImageXObject, O.paintInlineImageXObject, O.paintImageXObjectRepeat, O.paintImageMaskXObject].filter(x => x !== undefined));
+      const zdjecia = await s.getOperatorList().then(l => l.fnArray.some(f => obr.has(f))).catch(() => true);
+      strony.push({ linie, zdjecia, w: Math.round(v.width), h: Math.round(v.height) });
     }
   } finally { await dok.loadingTask.destroy(); }
   return { strony, uwaga: dok.numPages > n ? `Sprawdzono pierwsze ${n} stron.` : '', rysuj: async nr => { const d = await otw(); try { return await rysujZ(d, nr); } finally { await d.loadingTask.destroy(); } } };
@@ -109,7 +112,7 @@ async function obraz(plik, naObraz) {
     const s = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = plotno(img.naturalWidth * s, img.naturalHeight * s);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
   };
-  const c = await rysuj(); naObraz?.(c); const linie = await czytajTekst(c), s = { linie, w: c.width, h: c.height }; c.width = 0;
+  const c = await rysuj(); naObraz?.(c); const linie = await czytajTekst(c), s = { linie, zdjecia: true, w: c.width, h: c.height }; c.width = 0;
   return { strony: [s], uwaga: '', rysuj };
 }
 
