@@ -10,7 +10,7 @@
 
   const plotno = $('plotno'), g = plotno.getContext('2d'), spokojnie = matchMedia('(prefers-reduced-motion: reduce)').matches, film = { s: -1, puls: 0, lampy: LAMPY, ekrany: EKRANY, wejscie: PERKUSJA };
   let W = 0, H = 0, start = null, ramka = null, naEkranie = false, przywitane = false;
-  let gra = false, czas = 0, kiedy = 0, slyszy = false;      // ostatni czas piosenki z odtwarzacza i moment, w którym go podał
+  let awaria = false, gra = false, czas = 0, kiedy = 0, slyszy = false;      // ostatni czas piosenki z odtwarzacza i moment, w którym go podał
   const DROGA = 4.9;
   const czasPiosenki = teraz => gra ? czas + (teraz - kiedy) / 1000 : czas;
   function klatka(teraz) {
@@ -32,8 +32,8 @@
   const wyslij = d => ramka?.contentWindow?.postMessage(JSON.stringify(d), YT), polec = f => wyslij({ event: 'command', func: f, args: [] });
   addEventListener('message', e => {
     if (e.origin !== YT || e.source !== ramka?.contentWindow) return; let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
-    slyszy = true; const teraz = performance.now(), i = d?.info;
-    if (d?.event === 'onError') { $('wskazowka').textContent = 'Odtwarzacz nie działa. Wejdź od razu do porównywarki.'; return; }
+    slyszy = true; if (awaria) return; const teraz = performance.now(), i = d?.info;
+    if (d?.event === 'onError') { awaria = true; $('wskazowka').textContent = 'Muzyka się nie wczytała. Uruchamiam biuro bez niej…'; setTimeout(() => { gra = true; czas = 0; kiedy = performance.now(); }, Math.max(0, start + DROGA * 1000 + 600 - performance.now())); return; }
     const stan = d?.event === 'onStateChange' ? i : i?.playerState; if (typeof stan === 'number') { if (gra && stan !== 1) czas = czasPiosenki(teraz); gra = stan === 1; kiedy = teraz; }
     if (typeof i?.currentTime === 'number') { czas = i.currentTime; kiedy = teraz; }
     if (gra && !przywitane) $('wskazowka').textContent = 'Uruchamiam biuro…';
