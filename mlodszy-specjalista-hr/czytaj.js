@@ -17,23 +17,38 @@ export async function otworz(plik, naObraz) {
 
 // ---------- PDF ----------
 let pdfjs;
-async function pdf(plik, naObraz) {
+async function otworzPdf(plik) {
   if (!pdfjs) { pdfjs = await import('./vendor/pdf/pdf.min.js'); pdfjs.GlobalWorkerOptions.workerSrc = V + 'pdf/pdf.worker.min.js'; }
-  const otw = async () => {
-    try { return await pdfjs.getDocument({ data: await plik.arrayBuffer(), standardFontDataUrl: V + 'pdf/fonty/', wasmUrl: V + 'pdf/wasm/', isEvalSupported: false, enableXfa: false }).promise; }
-    catch (e) { throw new Blad(e.name === 'PasswordException' ? 'PDF jest zabezpieczony hasłem.' : 'Nie udało się otworzyć tego PDF.'); }
-  };
-  const rysujZ = async (dok, nr) => {
-    const s = await dok.getPage(nr + 1), v0 = s.getViewport({ scale: 1 }), v = s.getViewport({ scale: SZER / v0.width }), c = plotno(v.width, v.height);
-    await s.render({ canvas: c, viewport: v }).promise; s.cleanup(); return c;
-  };
-  const dok = await otw(), strony = [], n = Math.min(dok.numPages, MAX_STRON);
+  try { return await pdfjs.getDocument({ data: await plik.arrayBuffer(), standardFontDataUrl: V + 'pdf/fonty/', wasmUrl: V + 'pdf/wasm/', isEvalSupported: false, enableXfa: false }).promise; }
+  catch (e) { throw new Blad(e.name === 'PasswordException' ? 'PDF jest zabezpieczony hasłem.' : 'Nie udało się otworzyć tego PDF.'); }
+}
+async function stronaPdf(dok, nr) {
+  const s = await dok.getPage(nr + 1), v0 = s.getViewport({ scale: 1 }), v = s.getViewport({ scale: SZER / v0.width }), c = plotno(v.width, v.height);
+  await s.render({ canvas: c, viewport: v }).promise; s.cleanup(); return c;
+}
+const RYSUJ = {
+  pdf: plik => async nr => { const d = await otworzPdf(plik); try { return await stronaPdf(d, nr); } finally { await d.loadingTask.destroy(); } },
+  tekst: (_, strony) => async nr => {
+    const s = strony[nr], c = plotno(s.w, s.h), k = c.getContext('2d'); k.fillStyle = '#fff'; k.fillRect(0, 0, s.w, s.h); k.fillStyle = '#1b1f1d'; k.font = PISMO; k.textBaseline = 'top';
+    for (const l of s.linie) for (const w of l.words) k.fillText(w.text, w.x, w.y + 2); return c;
+  },
+  obraz: plik => async () => {
+    const url = URL.createObjectURL(plik), img = new Image(); img.src = url;
+    try { await img.decode(); } catch { throw new Blad('Nie udało się otworzyć pliku. Użyj PDF, DOCX, JPG lub PNG.'); } finally { URL.revokeObjectURL(url); }
+    const s = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = plotno(img.naturalWidth * s, img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+  }
+};
+/** Dokument z odczytanymi wcześniej stronami, np. z zapisanej rekrutacji: bez ponownego czytania tekstu. */
+export const odtworz = (plik, { typ, strony, uwaga = '' }) => { if (!RYSUJ[typ]) throw new Blad('Nieznany rodzaj dokumentu w zapisie.'); return { typ, strony, uwaga, rysuj: RYSUJ[typ](plik, strony) }; };
+async function pdf(plik, naObraz) {
+  const dok = await otworzPdf(plik), strony = [], n = Math.min(dok.numPages, MAX_STRON);
   try {
     for (let i = 0; i < n; i++) {
       const s = await dok.getPage(i + 1), v0 = s.getViewport({ scale: 1 }), v = s.getViewport({ scale: SZER / v0.width });
       let linie = zPdf((await s.getTextContent()).items, v);
       if (linie.reduce((a, l) => a + l.words.length, 0) < 15) {          // skan bez warstwy tekstowej
-        const c = await rysujZ(dok, i); if (!i) naObraz?.(c); const o = await czytajTekst(c); if (o.length > linie.length) linie = o; c.width = 0;
+        const c = await stronaPdf(dok, i); if (!i) naObraz?.(c); const o = await czytajTekst(c); if (o.length > linie.length) linie = o; c.width = 0;
       }
       // twarzy szukamy tylko na stronach, na których jest jakieś zdjęcie
       const O = pdfjs.OPS, obr = new Set([O.paintImageXObject, O.paintInlineImageXObject, O.paintImageXObjectRepeat, O.paintImageMaskXObject].filter(x => x !== undefined));
@@ -41,7 +56,7 @@ async function pdf(plik, naObraz) {
       strony.push({ linie, zdjecia, w: Math.round(v.width), h: Math.round(v.height) });
     }
   } finally { await dok.loadingTask.destroy(); }
-  return { strony, uwaga: dok.numPages > n ? `Sprawdzono pierwsze ${n} stron.` : '', rysuj: async nr => { const d = await otw(); try { return await rysujZ(d, nr); } finally { await d.loadingTask.destroy(); } } };
+  return odtworz(plik, { typ: 'pdf', strony, uwaga: dok.numPages > n ? `Sprawdzono pierwsze ${n} stron.` : '' });
 }
 const miara = plotno(1, 1).getContext('2d'); miara.font = '20px Arial, sans-serif';
 function zPdf(items, v) {
@@ -85,9 +100,10 @@ async function docx(plik) {
 }
 
 // ---------- sam tekst: układamy go na stronach, żeby dało się go zamazać tak samo jak obraz ----------
+const F = 25, PISMO = `${F}px Arial, sans-serif`;
 function zTekstu(wiersze) {
-  const M = 90, F = 25, LH = 38, W = SZER, H = 1754, font = `${F}px Arial, sans-serif`, strony = [{ linie: [], w: W, h: H }]; let y = M;
-  const g = plotno(1, 1).getContext('2d'); g.font = font; const sp = g.measureText(' ').width;
+  const M = 90, LH = 38, W = SZER, H = 1754, strony = [{ linie: [], w: W, h: H }]; let y = M;
+  const g = plotno(1, 1).getContext('2d'); g.font = PISMO; const sp = g.measureText(' ').width;
   for (const t of wiersze) {
     const sl = t.trim().split(/\s+/).filter(Boolean); if (!sl.length) { y += LH * .5; continue; }
     let x = M; const words = []; if (y > H - M - LH) { strony.push({ linie: [], w: W, h: H }); y = M; }
@@ -98,22 +114,13 @@ function zTekstu(wiersze) {
     }
     if (words.length) strony.at(-1).linie.push({ words }); y += LH;
   }
-  return { strony, uwaga: '', rysuj: async nr => {
-    const s = strony[nr], c = plotno(s.w, s.h), k = c.getContext('2d'); k.fillStyle = '#fff'; k.fillRect(0, 0, s.w, s.h); k.fillStyle = '#1b1f1d'; k.font = font; k.textBaseline = 'top';
-    for (const l of s.linie) for (const w of l.words) k.fillText(w.text, w.x, w.y + 2); return c;
-  } };
+  return odtworz(null, { typ: 'tekst', strony });
 }
 
 // ---------- zdjęcie ----------
 async function obraz(plik, naObraz) {
-  const rysuj = async () => {
-    const url = URL.createObjectURL(plik), img = new Image(); img.src = url;
-    try { await img.decode(); } catch { throw new Blad('Nie udało się otworzyć pliku. Użyj PDF, DOCX, JPG lub PNG.'); } finally { URL.revokeObjectURL(url); }
-    const s = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = plotno(img.naturalWidth * s, img.naturalHeight * s);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
-  };
-  const c = await rysuj(); naObraz?.(c); const linie = await czytajTekst(c), s = { linie, zdjecia: true, w: c.width, h: c.height }; c.width = 0;
-  return { strony: [s], uwaga: '', rysuj };
+  const c = await RYSUJ.obraz(plik)(); naObraz?.(c); const linie = await czytajTekst(c), s = { linie, zdjecia: true, w: c.width, h: c.height }; c.width = 0;
+  return odtworz(plik, { typ: 'obraz', strony: [s] });
 }
 
 // ---------- zapis zamazanych stron jako PDF z samych obrazów (pod zamazaniem nie ma tekstu) ----------

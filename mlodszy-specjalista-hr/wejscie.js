@@ -9,7 +9,8 @@
   const MIETA = [226, 240, 234], NIEB = '#1c4fc4', MARKER = '#ffe68a', CIEMNY = '#12322c', NAGL = 'Nagl,system-ui,sans-serif', TEKST = 'Tekst,system-ui,sans-serif';
   const los = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
-  function rysuj(c, W, H, t, imie = '', film = null) {
+  // napisy: własny tekst na dużym ekranie, używa go finał rekrutacji (final.js)
+  function rysuj(c, W, H, t, imie = '', film = null, napisy = null) {
     const s0 = film ? film.s : t, lampy = film?.lampy || LAMPY, takt0 = film?.wejscie ?? RIFF;
     const f0 = Math.min(1.27 * W, 1.22 * H), start = f0 * 1.5 / (H * .57 - Math.min(132, H * .2));  // próg drzwi tuż nad przyciskiem
     const droga = film ? 4.4 : 7.7, idz = plyn((t - .45) / droga), zz = film ? 0 : plyn((t - ZOOM) / .95) ** 1.15, cz = film ? mix(-start, 5.9, idz) : mix(mix(-start, 4.75, idz) + .22 * plyn((t - 7.8) / 2.4), GL - .75, zz), krok = Math.sin(Math.PI * ogr((t - .45) / droga)) * (1 - zz);
@@ -70,10 +71,10 @@
       kratka(Q, R); const g = t - FINAL, w = [[0, .8], [.13, .68], [.24, .74], [.38, .47], [.5, .55], [.66, .26], [.8, .33], [1, .1]], f = ogr((t - RIFF - .1) / (FINAL - RIFF - .35)), blad = g > 0 ? .16 + .84 * (1 - ogr(g / .25)) : 1;
       c.globalAlpha = blad; c.strokeStyle = NIEB; c.lineWidth = 3.4; c.lineJoin = c.lineCap = 'round'; c.beginPath(); let kon = [0, .8]; w.forEach(([x, y], i) => { if (!i) return c.moveTo(x * Q, y * R); const [x0, y0] = w[i - 1]; if (x0 >= f) return; const q = ogr((f - x0) / (x - x0)); kon = [mix(x0, x, q), mix(y0, y, q)]; c.lineTo(kon[0] * Q, kon[1] * R); }); c.stroke();
       c.fillStyle = NIEB; c.beginPath(); c.arc(kon[0] * Q, kon[1] * R, 5, 0, 7); c.fill(); c.globalAlpha = 1;
-      if (g <= 0) { const n = Math.floor(ogr((t - RIFF) / (FINAL - RIFF)) * 100); napis(n + '%', 14, 34, 25, CIEMNY, 750, 'left'); napis('Uruchamiam biuro', 14, 49, 10, '#3d5a52', 500, 'left', TEKST); return; }
-      const l1 = imie ? 'Cześć,' : 'Cześć!', l2 = imie ? imie + '!' : '', skok = 1 + .16 * (1 - wyj(g / .3)); let r = l2 ? 47 : 62; c.font = `700 ${r}px ${NAGL}`; const sz = Math.max(c.measureText(l1).width, c.measureText(l2).width); if (sz > Q * .86) r *= Q * .86 / sz;
+      if (g <= 0) { const n = Math.floor(ogr((t - RIFF) / (FINAL - RIFF)) * 100); napis(n + '%', 14, 34, 25, CIEMNY, 750, 'left'); napis(napisy?.start || 'Uruchamiam biuro', 14, 49, 10, '#3d5a52', 500, 'left', TEKST); return; }
+      const l1 = napisy ? napisy.l1 : imie ? 'Cześć,' : 'Cześć!', l2 = napisy ? napisy.l2 : imie ? imie + '!' : '', skok = 1 + .16 * (1 - wyj(g / .3)); let r = l2 ? 47 : 62; c.font = `700 ${r}px ${NAGL}`; const sz = Math.max(c.measureText(l1).width, c.measureText(l2).width); if (sz > Q * .86) r *= Q * .86 / sz;
       c.save(); c.translate(Q / 2, R * .5); c.scale(skok, skok); c.font = `700 ${r}px ${NAGL}`; if (l2) { const s2 = c.measureText(l2).width + r * .22; c.fillStyle = MARKER; c.fillRect(-s2 / 2, r * .07, s2 * plyn((g - .18) / .4), r * .84); napis(l1, 0, -r * .12, r); napis(l2, 0, r * .76, r); } else napis(l1, 0, r * .3, r); c.restore();
-      if (g > .5) { c.globalAlpha = ogr((g - .5) / .3); napis('Wszystko gotowe do pracy', Q / 2, R - 11, 10.5, '#3d5a52', 600, 'center', TEKST); c.globalAlpha = 1; }
+      if (g > .5) { c.globalAlpha = ogr((g - .5) / .3); napis(napisy?.pod || 'Wszystko gotowe do pracy', Q / 2, R - 11, 10.5, '#3d5a52', 600, 'center', TEKST); c.globalAlpha = 1; }
     });
     // odbicie dużego ekranu na podłodze
     if (film || t > RIFF) { const o = (film ? .55 + .45 * film.puls : plyn((t - RIFF) / .5)) * (1 - zz), [ax, ay] = P(-1.5, 0, GL), [bx] = P(1.5, 0, GL), dol = P(0, 0, Math.max(przy + 1.2, cz + 1.6))[1], gr = c.createLinearGradient(0, ay, 0, dol); gr.addColorStop(0, `rgba(205,232,255,${.2 * o})`); gr.addColorStop(1, 'rgba(205,232,255,0)'); const r = (bx - ax) * .35; pole(gr, [ax, ay], [bx, ay], [bx + r, dol], [ax - r, dol]); }

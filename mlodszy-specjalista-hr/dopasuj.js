@@ -133,7 +133,7 @@ function wzor(t) {
 const ma = (terminy, surowy, zlozony) => terminy.some(t => t.re.test(t.dokl ? surowy : zlozony));
 
 const MIEKKIE = /komunikatywn|prac\w+ w zespol|zespolow|samodzieln|zaangazowan|motywac|kreatywn|odporn|organizac\w* (?:pracy|czasu|wlasn)|skrupulatn|dokladnosc|punktualn|sumienn|rzeteln|nastawieni|kultur\w* osobist|chec\w*|gotowosc|dyspozycyj|odpowiedzialn|myslen|proaktywn|inicjatyw|team player|communication skills|zdolnosci interpersonaln|latwosc/;
-const CHRONIONE = /\bw wieku\b|\bwiek\b|\bdo \d+ (?:lat|roku) zycia|mlod(?:a|y|ego|ej) (?:osob|kobiet|mezczyzn)|\bkobiet|\bmezczyzn|stan\w* cywiln|bezdzietn|narodowosc|wyznani|orientacj\w* seksualn|niepelnosprawn|ciaz/;
+export const CHRONIONE = /\bw wieku\b|\bwiek\b|\bdo \d+ (?:lat|roku) zycia|mlod(?:a|y|ego|ej) (?:osob|kobiet|mezczyzn)|\bkobiet|\bmezczyzn|stan\w* cywiln|bezdzietn|narodowosc|wyznani|orientacj\w* seksualn|niepelnosprawn|ciaz/;
 const WYPELNIACZ = /^(?:znajom|umiejet|doswiadcz|minim|najmn|praca|pracy|oraz|bardz|dobr|mile|widzian|podstaw|stanowisk|podobn|branz|obszar|zakres|zwiazan|lat|rok|roczn|letni|wymag|posiad|biegl|wiedz|poziom|stopni|tym|jako|przy|dla|lub|albo|itp|itd|inn|np|min|co|w|z|i|na|do|o|a|od|ze|we|the|and|of|in|with|or|experience|knowledge|year|years|strong|good|ability|skills|atut|dodatkow|plus|swobod|praktycz|obslug|kandydat|osob|zawodow|jest|bedzie|sie|jezyk|innych|srodowisk|narzedz|program|system|rozumien|zasad|problem|typow|uzytkownik|podstawow|proces|management|swoj|wlasn|firmow|rozwiazyw|przygotow|codzien|aktual|wazn|uprawnien)/;
 const rdzen = s => s.length > 7 ? s.slice(0, -3) : s.length > 5 ? s.slice(0, -2) : s.length > 3 ? s.slice(0, -1) : s;
 
@@ -306,7 +306,9 @@ export function kategoria(tekst) {
   if (ma1('prawko') || /certyfik|\buprawnieni[ae]\b(?! uzytk)|ksiazeczk/.test(f) || el.some(e => ['UDT', 'SEP', 'HACCP'].includes(e.nazwa))) return 'Uprawnienia';
   return /doswiadcz|experience|praktyk[ai]\b/.test(f) ? 'Doświadczenie' : 'Umiejętności i narzędzia';
 }
-const waga = o => o.w.rodzaj === 'musi' ? 3 : 1;
+/** Waga wymagania: z suwaka (1-5) albo domyślna, must have 3 i nice to have 1. */
+export const wagaDomyslna = w => w.rodzaj === 'musi' ? 3 : 1;
+export const waga = o => o.w.waga || wagaDomyslna(o.w);
 const srednia = l => { const s = l.reduce((a, o) => a + waga(o), 0); return s ? Math.round(100 * l.reduce((a, o) => a + waga(o) * o.v, 0) / s) : null; };
 /** Ogólna ocena na podstawie samego CV. Podpowiedź dla rekrutera, nie decyzja. */
 export function werdykt(r) {

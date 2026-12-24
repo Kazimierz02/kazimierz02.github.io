@@ -1,15 +1,22 @@
-import { otworz, zapiszPdf, Blad } from './czytaj.js?v=16';
-import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj } from './dopasuj.js?v=16';
-import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=16';
-import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=16';
-import { odpowiedz } from './czat.js?v=16';
-import { rysujOferte } from './podglad.js?v=16';
-import { RODZAJE, domyslna, wiadomosc } from './wiadomosci.js?v=16';
-import { znajdzKontakt } from './kontakt.js?v=16';
-import { zestaw } from './zestawienie.js?v=16';
-import { pokazZestawienie } from './raport.js?v=16';
-import { znajdzDane } from '../zamazywarka/dane.js?v=16';
-import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=16';
+import { otworz, odtworz, zapiszPdf, Blad } from './czytaj.js?v=17';
+import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj, waga, wagaDomyslna } from './dopasuj.js?v=17';
+import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=17';
+import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=17';
+import { odpowiedz } from './czat.js?v=17';
+import { rysujOferte } from './podglad.js?v=17';
+import { RODZAJE, domyslna, wiadomosc } from './wiadomosci.js?v=17';
+import { znajdzKontakt } from './kontakt.js?v=17';
+import { zestaw, pytania } from './zestawienie.js?v=17';
+import { pokazZestawienie } from './raport.js?v=17';
+import { rysujRozmowy, ics, statusTekst, terminTekst, pustaRozmowa } from './rozmowy.js?v=17';
+import { zaszyfruj, odszyfruj, czyZapis, BladZapisu, MIN_HASLO, KONCOWKA } from './zapis.js?v=17';
+import { sprawdzOferte } from './kontrola.js?v=17';
+import { excel } from './excel.js?v=17';
+import { pokazMenedzerowi } from './menedzer.js?v=17';
+import { final } from './final.js?v=17';
+import { kr } from './dom.js?v=17';
+import { znajdzDane } from '../zamazywarka/dane.js?v=17';
+import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=17';
 const $ = id => document.getElementById(id);
 const el = (tag, wl = {}, ...dz) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(wl)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...dz.filter(d => d != null)); return e; };
 const spokojnie = () => matchMedia('(prefers-reduced-motion: reduce)').matches, czekaj = ms => new Promise(r => setTimeout(r, ms));
@@ -45,7 +52,15 @@ function analizuj() {
   oferta = p; adresOferty = p && zrodloOgl?.adres || '';
   stanOferty(!jest ? '' : wym.length ? `Znalazłem wymagania: ${wym.filter(w => w.rodzaj !== 'pomin').length}.${kand.length ? '' : ' Teraz wrzuć CV.'}` : 'Nie widzę tu wymagań. Dodaj je ręcznie albo sprawdź, czy to jedna oferta.', jest && !wym.length ? 'blad' : 'szary');
   if (jest && !wym.length) $('wymagania-sekcja').open = true;
+  pokazKontrole();
   odswiez(true);
+}
+// ---------- kontrola oferty ----------
+function pokazKontrole() {
+  const l = sprawdzOferte({ tekst: $('ogloszenie').value, oferta, wym }), wazne = l.filter(x => x.waga === 'wazne').length; $('kontrola').hidden = !oferta || $('ogloszenie').value.trim().length < 60;
+  $('kontrola-tyt').textContent = l.length ? `Kontrola oferty: ${l.length} ${l.length === 1 ? 'uwaga' : l.length < 5 ? 'uwagi' : 'uwag'}` : 'Kontrola oferty: bez uwag'; $('kontrola').classList.toggle('wazne', wazne > 0);
+  $('kontrola-lista').replaceChildren(...l.map(x => el('li', { className: x.waga }, el('strong', { textContent: x.tytul }), x.cytat ? el('q', { textContent: x.cytat }) : null, el('p', { textContent: x.opis }))));
+  $('kontrola-nota').textContent = l.length ? 'To podpowiedzi na podstawie treści oferty, nie porada prawna.' : 'Nie widzę typowych braków. To nie jest porada prawna.';
 }
 // ---------- mini podgląd oferty: przy ofercie, przy wczytywaniu CV i nad scoringiem ----------
 let oferta = null, adresOferty = '';
@@ -74,7 +89,7 @@ function pokazWymagania() {
     const op = el('p', { className: 'szary', textContent: opis(w) }), pole = el('textarea', { value: w.tekst, rows: 1, 'aria-label': 'Treść wymagania' });
     pole.addEventListener('input', () => { w.tekst = pole.value; op.textContent = opis(w); wysokosci(); clearTimeout(zegar); zegar = setTimeout(odswiez, 500); });
     const wybor = el('select', { 'aria-label': 'Ważność' }, ...[['musi', 'Must have'], ['mile', 'Nice to have'], ['pomin', 'Pomiń']].map(([v, t]) => el('option', { value: v, textContent: t, selected: v === w.rodzaj })));
-    wybor.disabled = !!w.chronione; wybor.addEventListener('change', () => { w.rodzaj = wybor.value; odswiez(); });
+    wybor.disabled = !!w.chronione; wybor.addEventListener('change', () => { w.rodzaj = wybor.value; delete w.waga; odswiez(); pokazKontrole(); });
     return el('li', {}, pole, wybor, op);
   }));
   $('wymagania-sekcja').hidden = $('ogloszenie').value.trim().length <= 20 && !wym.length; $('ile-wym').textContent = wym.length; wysokosci();
@@ -167,11 +182,11 @@ function odswiez(druk) {
   if (!wyn.some(r => r.k === otwarty)) otwarty = wyn[0]?.k || null;
   $('zle').hidden = !zle.length; $('zle').replaceChildren(...zle.map(k => el('li', {}, el('strong', { textContent: k.plik.name + ': ' }), k.blad)));
   // po scoringu wyniki idą na górę, a oferta i dodawanie CV pod raport
-  document.body.classList.toggle('wyniki', !!sa); sa ? $('wiadomosci').after($('arkusze')) : $('kroki').after($('arkusze'));
+  document.body.classList.toggle('wyniki', !!sa); $('spis').hidden = $('zapis').hidden = $('rozmowy').hidden = !sa; sa ? $('wiadomosci').after($('arkusze')) : $('kroki').after($('arkusze'));
   $('board').hidden = $('druk-cale').hidden = $('wiadomosci').hidden = !sa; pokazOferte(wyn); pokazMiejsca(); $('porownanie').hidden = $('czat').hidden = !sa || wyn.length < 2; if (!sa) { rysowanyDla = null; zwinRaport(); $('raport-koncowy').hidden = true; return; }
   $('raport-koncowy').hidden = false; if (zlozony) zlozRaport(); // nowe CV lub poprawiona oferta odświeża gotowy raport
   $('scena').hidden = true; pokazKarty(wyn); if (wyn.length > 1) { pokazPorownanie(wyn); podpowiedzi(wyn); }
-  pokazRaport(wyn.find(r => r.k === otwarty)); pokazWiadomosci(wyn);
+  pokazRaport(wyn.find(r => r.k === otwarty)); pokazWiadomosci(wyn); pokazRozmowy(wyn); pokazWagi(wyn);
   if (druk) { rozkrec($('board'), spokojnie()); rozkrec($('porownanie'), spokojnie()); drukuj(); }
   if (rysowanyDla !== otwarty) { rysowanyDla = otwarty; pokazStrony(); }
 }
@@ -181,7 +196,7 @@ function pokazKarty(wyn) {
   const lider = wyn.length > 1 && wyn[0].wynik > wyn[1].wynik && wyn[0].werdykt.typ !== 'nie';
   $('karty').replaceChildren(...wyn.map((r, i) => {
     const m = 1 + wyn.filter(x => x.wynik > r.wynik).length, top = lider && !i;
-    const b = el('button', { type: 'button', className: 'papier karta' }, el('span', { className: 'miejsce' + (top ? ' top' : ''), textContent: wyn.length < 2 ? '' : top ? 'Top pick' : `Miejsce ${m}` }), licznik(r.wynik, { opis: 'Scoring ' + nazwa(r.k) }), el('strong', { textContent: nazwa(r.k) }), el('span', { className: r.werdykt.typ === 'czesc' ? '' : 't-' + r.werdykt.typ, textContent: r.werdykt.tekst }));
+    const b = el('button', { type: 'button', className: 'papier karta' }, el('span', { className: 'miejsce' + (top ? ' top' : ''), textContent: wyn.length < 2 ? '' : top ? 'Top pick' : `Miejsce ${m}` }), licznik(r.wynik, { opis: 'Scoring ' + nazwa(r.k) }), el('strong', { textContent: nazwa(r.k) }), el('span', { className: r.werdykt.typ === 'czesc' ? '' : 't-' + r.werdykt.typ, textContent: r.werdykt.tekst }), r.k.rozmowa?.status ? el('span', { className: 'status', textContent: statusTekst(r.k.rozmowa.status), 'data-s': r.k.rozmowa.status }) : null);
     b.setAttribute('aria-pressed', r.k === otwarty); b.addEventListener('click', () => wybierz(r.k)); return el('li', {}, b);
   }));
 }
@@ -222,7 +237,7 @@ $('czat-form').addEventListener('submit', e => { e.preventDefault(); zapytaj($('
 let wiad = { nr: null, rodzaj: null, klucz: '' };
 function pokazWiadomosci(wyn, wymus) {
   if (!wyn.some(r => r.k.nr === wiad.nr) || (!wymus && wiad.nr !== otwarty?.nr)) wiad = { nr: otwarty?.nr ?? wyn[0].k.nr, rodzaj: null, klucz: '' };
-  const r = wyn.find(x => x.k.nr === wiad.nr), rodzaj = wiad.rodzaj || domyslna(r.werdykt.typ);
+  const r = wyn.find(x => x.k.nr === wiad.nr), rodzaj = wiad.rodzaj || domyslna(r.werdykt.typ, r.k.rozmowa?.status);
   $('wiad-kto').replaceChildren(...[...wyn].sort((a, b) => a.k.nr - b.k.nr).map(x => el('option', { value: x.k.nr, textContent: `${nazwa(x.k)}: ${x.wynik}, ${x.werdykt.tekst.toLowerCase()}`, selected: x === r })));
   $('wiad-rodzaj').replaceChildren(...RODZAJE.map(([v, t]) => { const b = el('button', { type: 'button', textContent: t }); b.setAttribute('aria-pressed', v === rodzaj); b.addEventListener('click', () => { wiad.rodzaj = v; pokazWiadomosci(wyniki(), true); }); return b; }));
   const klucz = [r.k.nr, rodzaj, r.wynik, oferta?.stanowisko].join('|'); if (klucz !== wiad.klucz) { // nie nadpisujemy tego, co ktoś już poprawił ręcznie
@@ -320,21 +335,120 @@ async function zlozRaport() {
   $('rk-tresc').replaceChildren(...pokazZestawienie(d, W)); const karty = [...$('rk-tresc').querySelectorAll('details')]; if (otwarte.length === karty.length) karty.forEach((x, i) => { x.open = otwarte[i]; });
   // PDF powstaje od razu, żeby przycisk zapisu działał bez czekania (iPhone wymaga reakcji zaraz po stuknięciu)
   stanRaportu('Składam PDF…', 'szary praca');
-  try { const { raportPdf } = await import('./raport-pdf.js?v=16'), f = await raportPdf(d); if (nr !== nrRaportu) return; plikRaportu = f; $('rk-zapisz').disabled = false; stanRaportu(d.kontakty ? 'Raport gotowy. Są w nim imiona i telefony, więc uważaj, komu go wysyłasz.' : 'Raport gotowy, bez imion i telefonów.'); }
+  try { const { raportPdf } = await import('./raport-pdf.js?v=17'), f = await raportPdf(d); if (nr !== nrRaportu) return; plikRaportu = f; $('rk-zapisz').disabled = false; stanRaportu(d.kontakty ? 'Raport gotowy. Są w nim imiona i telefony, więc uważaj, komu go wysyłasz.' : 'Raport gotowy, bez imion i telefonów.'); }
   catch (e) { if (nr !== nrRaportu) return; console.error(e); stanRaportu('Raport jest na ekranie, ale nie udało się zrobić PDF. Odśwież stronę i spróbuj ponownie.', 'blad'); }
 }
 $('rk-generuj').addEventListener('click', () => { zlozRaport(); doWidoku($('raport-koncowy')); });
 $('rk-kontakty').addEventListener('change', () => { if (zlozony) zlozRaport(); });
+$('rk-excel').addEventListener('click', () => { const t = $('ogloszenie').value.trim(), d = zestaw(wyniki(), { oferta: podsumuj({ tekst: t, tytul: zrodloOgl?.tytul, ld: zrodloOgl?.ld }), kontakty: $('rk-kontakty').checked }); zapiszPlik(new File([excel(d)], d.plik.replace(/^raport-(.*)\.pdf$/, 'kandydaci-$1.xlsx'), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); });
 $('do-raportu').addEventListener('click', () => { if (!zlozony) zlozRaport(); doWidoku($('raport-koncowy')); });
 async function zapiszPlik(plik) {
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [plik] })) try { await navigator.share({ files: [plik] }); return; } catch (e) { if (e.name === 'AbortError') return; }
-  const a = el('a', { href: URL.createObjectURL(plik), download: plik.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  pobierzPlik(plik);
 }
+function pobierzPlik(plik) { const a = el('a', { href: URL.createObjectURL(plik), download: plik.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); }
 $('rk-zapisz').addEventListener('click', () => plikRaportu && zapiszPlik(plikRaportu));
-function odNowa() { $('rk-kontakty').checked = true; sesja++; proba++; czeka = partia = 0; kand = []; wym = []; otwarty = null; licznikCv = 0; para = []; kontekst = {}; $('rozmowa').replaceChildren(); zrodloOgl = null; $('ogloszenie').value = $('link').value = ''; $('scena').hidden = true; $('tresc-ogl').open = $('wymagania-sekcja').open = false; analizuj(); infoCv(); }
-$('wyczysc').addEventListener('click', () => { odNowa(); scrollTo(0, 0); });
+
+// ---------- suwaki ważności ----------
+let kluczWag = '';
+function pokazWagi(wyn) {
+  const l = wyn[0].linia.map(o => o.w), klucz = l.map(w => w.tekst + w.rodzaj).join('|'); $('wagi').hidden = l.length < 2; if (klucz !== kluczWag || !$('wagi-lista').children.length) {
+    kluczWag = klucz; $('wagi-lista').replaceChildren(...l.map((w, i) => {
+      const s = el('input', { type: 'range', min: 1, max: 5, step: 1, id: 'waga' + i }), o = el('output', { htmlFor: s.id });
+      s.addEventListener('input', () => { w.waga = +s.value === wagaDomyslna(w) ? undefined : +s.value; const n = wyniki(); opisWag(n); pokazKarty(n); }); s.addEventListener('change', () => { brudne = true; odswiez(); });
+      const li = el('li', {}, el('label', { htmlFor: s.id, textContent: kr(w.tekst, 110) }), s, o); li.w = w; return li;
+    }));
+  }
+  [...$('wagi-lista').children].forEach((li, i) => { li.w = l[i]; }); opisWag(wyn);
+}
+function opisWag(wyn) {
+  const NAZWY = ['', 'mało ważne', 'raczej ważne', 'ważne', 'bardzo ważne', 'kluczowe'], baza = ranking(wym.map(w => ({ ...w, waga: undefined })), dobre()), m = (l, k) => 1 + l.filter(x => x.wynik > l.find(y => y.k === k).wynik).length, wlasne = wym.some(w => w.waga);
+  for (const li of $('wagi-lista').children) { const v = waga({ w: li.w }), s = li.querySelector('input'); s.value = v; s.setAttribute('aria-valuetext', NAZWY[v]); li.querySelector('output').textContent = NAZWY[v]; }
+  $('wagi-stan').replaceChildren(...wyn.map(r => { const a = m(baza, r.k), b = m(wyn, r.k), pkt = r.wynik - baza.find(x => x.k === r.k).wynik; return el('li', { className: b < a ? 'gora' : b > a ? 'dol' : '' }, el('span', { textContent: `${b}. ${r.k.nazwa}` }), el('b', { textContent: r.wynik }), el('small', { textContent: !wlasne ? '' : a !== b ? `${b < a ? 'awans' : 'spadek'} z miejsca ${a}` : pkt ? `${pkt > 0 ? '+' : '−'}${Math.abs(pkt)} pkt` : 'bez zmian' })); }));
+  $('wagi-reset').disabled = !wlasne;
+}
+$('wagi-reset').addEventListener('click', () => { wym.forEach(w => delete w.waga); brudne = true; odswiez(); });
+
+// ---------- rozmowy ----------
+let brudne = false;
+function pokazRozmowy(wyn) {
+  const otwarte = new Set([...$('rozmowy-lista').querySelectorAll('details[data-nr]')].filter(d => d.open).map(d => +d.dataset.nr));
+  $('rozmowy-lista').replaceChildren(...rysujRozmowy(wyn, { otwarte, pytania: r => pytania(uzasadnij(r)), zmiana: zmianaRozmowy, kalendarz: k => {
+    const r = wyniki().find(x => x.k === k), m = k.rozmowa, ko = k.kontakt || {}, opis = [ko.tel && `Telefon: ${ko.tel}`, ko.mail && `E-mail: ${ko.mail}`, `Score: ${r.wynik} na 100`, '', 'O co zapytać:', ...pytania(uzasadnij(r)).map(t => '- ' + t)].filter(t => t !== undefined && t !== false && t !== null).join('\n');
+    const plik = new File([ics({ start: m.termin, min: m.min, tytul: `Rozmowa: ${ko.imie || k.nazwa}${oferta?.stanowisko ? ', ' + oferta.stanowisko : ''}`, opis })], `rozmowa-kandydat-${k.nr}.ics`, { type: 'text/calendar' }); navigator.standalone ? zapiszPlik(plik) : pobierzPlik(plik);
+  } })); pokazFinal(wyn);
+}
+let zegarNotatki;
+function zmianaRozmowy(k, co) {
+  brudne = true; if (co === 'pisze') return; const wyn = wyniki();
+  if (co !== 'notatka') { pokazKarty(wyn); pokazFinal(wyn); if (co === 'status' || co === 'termin') { const li = $('rozmowy-lista').querySelector(`details[data-nr="${k.nr}"]`), z = li.querySelector('.status'); z.textContent = statusTekst(k.rozmowa.status); z.dataset.s = k.rozmowa.status; li.querySelector('select').value = k.rozmowa.status; if (co === 'termin') { const p = li.querySelector('.termin + p'); p.className = 'szary'; p.textContent = `Umówione: ${terminTekst(k.rozmowa.termin)}. Otwórz pobrany plik, żeby dodać termin do kalendarza.`; } wiad.klucz = ''; pokazWiadomosci(wyn, true); } }
+  if (zlozony) { clearTimeout(zegarNotatki); zegarNotatki = setTimeout(zlozRaport, 600); }
+}
+const wybrani = wyn => wyn.filter(r => r.k.rozmowa?.status === 'wybrana');
+function pokazFinal(wyn) { const l = wybrani(wyn); $('final-pasek').hidden = !l.length; $('final-kto').textContent = l.length === 1 ? `Wybrana osoba: ${l[0].k.kontakt?.imie || l[0].k.nazwa}` : `Wybrane osoby: ${l.length}`; }
+let scenaFinalu = null;
+$('final-start').addEventListener('click', () => {
+  const wyn = wyniki(), l = wybrani(wyn), imie = r => r.k.kontakt?.imie?.split(' ')[0] || r.k.nazwa, reszta = wyn.filter(r => r.k.rozmowa?.status !== 'wybrana'); let hr = ''; try { hr = localStorage.getItem('imie-powitania') || ''; } catch { /* tryb prywatny */ }
+  $('final-tyt').textContent = `Mamy to! ${l.length < 3 ? l.map(r => r.k.kontakt?.imie || r.k.nazwa).join(' i ') : `Wybrane osoby: ${l.length}`}`; $('final-info').textContent = reszta.length ? `Zostało: odpisać pozostałym (${reszta.length}), zapisać raport i usunąć dane.` : 'Zostało: zapisać raport i usunąć dane.'; $('final-odpisz').hidden = !reszta.length;
+  scenaFinalu = final($('final'), { osoba: l.length < 3 ? l.map(imie).join(' i ') : `${l.length} osób`, imieHr: hr, dzwiek: $('final-dzwiek').checked ? $('pow-muzyka') : null, spokojnie: spokojnie(), koniec: () => $('final-zamknij').focus() });
+});
+$('final').querySelector('canvas').addEventListener('click', () => scenaFinalu?.pomin()); $('final-pomin').addEventListener('click', () => scenaFinalu?.pomin());
+const zamknijFinal = cel => { $('final').close(); if (cel) doWidoku($(cel)); };
+$('final-zamknij').addEventListener('click', () => zamknijFinal()); $('final-raport').addEventListener('click', () => { zlozRaport(); zamknijFinal('raport-koncowy'); });
+$('final-odpisz').addEventListener('click', () => { const r = wyniki().find(x => x.k.rozmowa?.status !== 'wybrana'); if (r) { wiad = { nr: r.k.nr, rodzaj: 'odmowa', klucz: '' }; pokazWiadomosci(wyniki(), true); } zamknijFinal('wiadomosci'); });
+
+// ---------- ekran dla hiring managera ----------
+let rysujMen = null;
+$('men-start').addEventListener('click', () => { rysujMen = pokazMenedzerowi($('menedzer'), wyniki(), { oferta, spokojnie: spokojnie() }); });
+$('men-zamknij').addEventListener('click', () => $('menedzer').close()); $('menedzer').addEventListener('close', () => { rysujMen = null; }); addEventListener('resize', () => rysujMen?.());
+$('men-pelny').hidden = !document.documentElement.requestFullscreen; $('men-pelny').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : $('menedzer').requestFullscreen()).catch(() => {}));
+
+// ---------- zapis i wczytanie rekrutacji ----------
+const stanZapisu = (t, k = 'szary') => { $('zapis-stan').textContent = t; $('zapis-stan').className = k; };
+$('zapis-pokaz').addEventListener('change', () => { for (const id of ['haslo1', 'haslo2']) $(id).type = $('zapis-pokaz').checked ? 'text' : 'password'; });
+$('zapis-form').addEventListener('submit', async e => {
+  e.preventDefault(); const h = $('haslo1').value; if (h.length < MIN_HASLO) return stanZapisu(`Hasło musi mieć co najmniej ${MIN_HASLO} znaków.`, 'blad'); if (h !== $('haslo2').value) return stanZapisu('Hasła się różnią. Wpisz je jeszcze raz.', 'blad');
+  if (czeka) return stanZapisu('Poczekaj, aż wszystkie CV się wczytają.', 'blad'); stanZapisu('Szyfruję…', 'szary praca'); $('zapis-zapisz').disabled = true;
+  try {
+    const l = dobre(), stan = { wersja: 1, kiedy: new Date().toISOString(), licznikCv, oferta: { tekst: $('ogloszenie').value, link: $('link').value, zrodlo: zrodloOgl && { tytul: zrodloOgl.tytul, ld: zrodloOgl.ld, adres: zrodloOgl.adres } }, wym,
+      kand: l.map(k => ({ nr: k.nr, nazwa: k.nazwa, plik: { name: k.plik.name, type: k.plik.type }, kontakt: k.kontakt, linie: k.cv.linie.map(x => x.t), pola: k.pola, twarze: k.twarze, rozmowa: k.rozmowa, dok: { typ: k.dok.typ, uwaga: k.dok.uwaga, strony: k.dok.strony.map(s => k.dok.typ === 'tekst' ? s : { w: s.w, h: s.h, zdjecia: s.zdjecia }) } })) };
+    const b = await zaszyfruj(stan, l.map(k => k.plik), h), d = new Date(), plik = new File([b], `rekrutacja-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}${KONCOWKA}`, { type: 'application/octet-stream' });
+    await zapiszPlik(plik); brudne = false; $('zapis-form').reset(); $('zapis-pokaz').dispatchEvent(new Event('change')); stanZapisu('Plik gotowy. Zapamiętaj hasło: bez niego nikt go nie otworzy.');
+  } catch (x) { console.error(x); stanZapisu('Nie udało się przygotować zapisu. Spróbuj ponownie.', 'blad'); }
+  $('zapis-zapisz').disabled = false;
+});
+let doOtwarcia = null;
+$('wczytaj-zapis').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return; doOtwarcia = new Uint8Array(await f.arrayBuffer()); const ok = czyZapis(doOtwarcia); $('haslo-form').hidden = !ok; $('haslo-stan').className = ok ? 'szary' : 'blad'; $('haslo-stan').textContent = ok ? (kand.length ? 'Zapis zastąpi to, co jest teraz na ekranie.' : '') : `To nie jest zapis rekrutacji. Wybierz plik z końcówką ${KONCOWKA}.`; $('haslo-okno').showModal(); if (ok) $('haslo3').focus();
+});
+const zamknijHaslo = () => $('haslo-okno').close(); $('haslo-anuluj').addEventListener('click', zamknijHaslo); $('haslo-okno').addEventListener('close', () => { $('haslo3').value = ''; doOtwarcia = null; });
+$('haslo-form').addEventListener('submit', async e => {
+  e.preventDefault(); $('haslo-otworz').disabled = true; $('haslo-stan').className = 'szary praca'; $('haslo-stan').textContent = 'Otwieram…';
+  try { const z = await odszyfruj(doOtwarcia, $('haslo3').value); wczytajStan(z); zamknijHaslo(); }
+  catch (x) { if (!(x instanceof BladZapisu)) console.error(x); $('haslo-stan').className = 'blad'; $('haslo-stan').textContent = x instanceof BladZapisu ? x.message : 'Nie udało się wczytać tego zapisu.'; }
+  $('haslo-otworz').disabled = false;
+});
+function wczytajStan({ stan: s, pliki }) {
+  const nowi = s.kand.map((k, i) => { const plik = new File([pliki[i]], k.plik.name, { type: k.plik.type }); return { nr: k.nr, nazwa: k.nazwa, plik, kontakt: k.kontakt, cv: przygotuj(k.linie), pola: k.pola, twarze: k.twarze || undefined, rozmowa: { ...pustaRozmowa(), ...k.rozmowa }, dok: odtworz(plik, k.dok) }; });
+  odNowa(); zrodloOgl = s.oferta.zrodlo; $('link').value = s.oferta.link || ''; $('ogloszenie').value = s.oferta.tekst; analizuj(); wym = s.wym; licznikCv = s.licznikCv; kand = nowi; pokazWymagania(); pokazKontrole(); infoCv(); odswiez(true); brudne = false;
+  stanOferty(`Wczytany zapis z ${new Date(s.kiedy).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}.`); if (kand.length) doWidoku($('board'));
+}
+// otwarcie poczty lub telefonu to nie wyjście ze strony
+let doPoczty = 0; addEventListener('click', e => { if (e.target.closest?.('a[href^="mailto:"],a[href^="tel:"],#wiad-mail')) doPoczty = Date.now(); }, true);
+addEventListener('beforeunload', e => { if (brudne && Date.now() - doPoczty > 1500) e.preventDefault(); });
+
+// ---------- spis treści i ikona na telefonie ----------
+$('spis').addEventListener('click', e => { const b = e.target.closest('button'); if (b) doWidoku($(b.dataset.do)); });
+$('ikona').hidden = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let instalator = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalator = e; $('ikona-dodaj').hidden = false; }); $('ikona-dodaj').addEventListener('click', async () => { await instalator?.prompt(); $('ikona-dodaj').hidden = true; });
+
+function odNowa() { $('rk-kontakty').checked = true; sesja++; proba++; czeka = partia = 0; kand = []; wym = []; otwarty = null; licznikCv = 0; para = []; kontekst = {}; $('rozmowa').replaceChildren(); zrodloOgl = null; $('ogloszenie').value = $('link').value = ''; $('scena').hidden = true; brudne = false; stanZapisu(''); $('zapis-form').reset(); $('tresc-ogl').open = $('wymagania-sekcja').open = false; kluczWag = ''; wiad = { nr: null, rodzaj: null, klucz: '' }; $('wiad-temat').value = $('wiad-tresc').value = '';
+  for (const id of ['karty', 'rozmowy-lista', 'wagi-lista', 'wagi-stan', 'tresc-raportu', 'strony', 'por-tresc', 'wiad-kto']) $(id).replaceChildren(); $('menedzer').querySelector('.men-tresc').replaceChildren(); klisza.width = klisza.height = 0; $('final-kto').textContent = $('final-tyt').textContent = ''; // z ekranu znikają też dane, nie tylko sekcje
+  analizuj(); infoCv(); }
+$('wyczysc').addEventListener('click', () => { if (brudne && !confirm('Usunąć tę rekrutację? Niezapisane statusy i notatki znikną.')) return; odNowa(); scrollTo(0, 0); });
 $('przyklad').addEventListener('click', async () => {
-  odNowa(); const p = await import('./przyklad.js?v=16'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
+  if (brudne && !confirm('Zastąpić tę rekrutację przykładem? Niezapisane statusy i notatki znikną.')) return;
+  odNowa(); const p = await import('./przyklad.js?v=17'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
   wczytajPliki(p.CV.map((t, i) => new File([t], `przyklad-${i + 1}.txt`, { type: 'text/plain' })));
 });
 infoCv(); pokazKroki();

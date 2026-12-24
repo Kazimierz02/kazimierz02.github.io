@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { przygotuj, wymagania, ranking, skille } from '../dopasuj.js?v=16';
+import { przygotuj, wymagania, ranking, skille } from '../dopasuj.js?v=17';
 import { zestaw } from '../zestawienie.js';
 import { znajdzKontakt } from '../kontakt.js';
 import { znajdzDane } from '../../zamazywarka/dane.js';

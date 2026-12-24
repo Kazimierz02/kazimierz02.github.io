@@ -12,7 +12,8 @@
 <meta name="theme-color" content="#e2f0ea">
 <meta name="description" content="Screening do 10 CV pod jedną ofertę: zamazane dane, scoring, porównanie kandydatów i feedback.">
 <meta name="apple-mobile-web-app-title" content="Specjalista HR">
-<link rel="apple-touch-icon" href="ikona.png"><link rel="icon" href="ikona.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="aplikacja.webmanifest"><link rel="apple-touch-icon" href="ikona-180.png"><link rel="icon" href="ikona-192.png">
 <style>
 @font-face{font-family:Nagl;src:url(fonty/nagl-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 @font-face{font-family:Nagl;src:url(fonty/nagl.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
@@ -119,6 +120,27 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
 #strony{display:grid;gap:14px}#strony canvas{width:100%;height:auto;display:block;border:1px solid var(--linia);background:#fff}.edycja canvas{touch-action:none;cursor:crosshair}
 .zle{display:grid;gap:8px}.zle li{padding:12px 14px;border:1.5px dashed var(--kreska);overflow-wrap:anywhere}
 .tarcza{list-style:disc;padding-left:20px;display:grid;gap:8px}footer{color:var(--przyg);font-size:16px;display:grid;gap:6px;max-width:64ch}footer a,footer button{color:var(--jasny);margin-right:20px;font-weight:600}
+/* spis sekcji, statusy, rozmowy */
+#spis{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,env(safe-area-inset-right))) 0 calc(-1*max(16px,env(safe-area-inset-left)));padding:max(6px,env(safe-area-inset-top)) 12px 6px;background:var(--mata);border-bottom:1.5px solid var(--kreska)}#spis::-webkit-scrollbar{display:none}#spis button{flex:none;border:0;min-height:44px;padding:0 11px;font-weight:600}@media(hover:hover){#spis button:hover{text-decoration:underline;text-underline-offset:4px}}
+.wyniki .blok,.wyniki #druk{scroll-margin-top:calc(72px + env(safe-area-inset-top))}
+.start{gap:0 22px}.start .link{font-weight:650}
+.status{display:inline-block;font-size:15px;font-weight:650;line-height:1.3;padding:2px 8px;border-radius:3px;background:#e3ebe8;color:var(--atrament)}.status:empty{display:none}.status[data-s=umowiona],.status[data-s=po]{background:#d9e4fb}.status[data-s=wybrana]{background:var(--marker)}.status[data-s=odpada]{background:#f8dcd7}.karta .status{margin-top:5px}
+#rozmowy-lista>li>details>summary{justify-content:flex-start}#rozmowy-lista>li>details>summary .kto{flex:none}#rozmowy-lista>li>details>summary b{margin-left:auto}#rozmowy-lista>li>details>summary .status{text-decoration:none;font-family:Tekst,system-ui,sans-serif}#rozmowy-lista .sciaga{border:0;padding:0}#rozmowy-lista .sciaga summary{font:650 17px/1.4 Tekst,system-ui,sans-serif;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}#rozmowy-lista .sciaga[open]{padding-bottom:6px}#rozmowy-lista .kontakt strong{width:100%;font-size:19px}
+.pole textarea,.pole select,.pole input{font-weight:400}.pole select{width:100%}.oceny{display:grid;grid-template-columns:repeat(5,minmax(44px,64px));gap:8px}.oceny button{padding:0}.termin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.termin input{min-width:0;-webkit-appearance:none;appearance:none}.termin select{width:auto}.termin button{grid-column:1/-1}@media(min-width:760px){.termin{grid-template-columns:minmax(0,1fr) auto auto}.termin button{grid-column:auto}}.pole p{font-weight:400}.notatka{white-space:pre-wrap;overflow-wrap:anywhere}
+#final-pasek{display:grid;gap:12px;border-top:3px solid var(--atrament);padding-top:16px}#final-kto{font:700 22px/1.2 Nagl,system-ui,sans-serif}
+#zapis-form,#haslo-form{display:grid;gap:14px;max-width:460px}#zapis-stan:empty,#haslo-stan:empty{display:none}
+/* suwaki ważności */
+#wagi{padding:4px 18px}#wagi[open]{padding-bottom:20px}#wagi>div{gap:18px}#wagi-lista{display:grid;gap:18px}#wagi-lista li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center}#wagi-lista label{grid-column:1/-1;line-height:1.35}#wagi-lista output{min-width:7.2em;font-weight:650}#wagi input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--dlugopis);cursor:pointer;touch-action:pan-y}
+#wagi-stan{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 18px;position:sticky;top:calc(57px + env(safe-area-inset-top));background:var(--papier);z-index:2;padding:6px 0;border-bottom:1px solid var(--linia)}#wagi-stan li{display:grid;grid-template-columns:minmax(0,1fr) auto;line-height:1.3;padding:3px 0;font-size:16px}#wagi-stan small{grid-column:1/-1;font-size:14px;color:var(--szary);min-height:1.3em}#wagi-stan .gora small{color:var(--zielony);font-weight:650}#wagi-stan .dol small{color:var(--czerwony);font-weight:650}#wagi-reset{justify-self:start}
+/* kontrola oferty */
+#kontrola.wazne summary{color:var(--czerwony)}#kontrola-lista{display:grid;gap:16px}#kontrola-lista li{display:grid;gap:3px;border-left:4px solid var(--kreska);padding-left:12px}#kontrola-lista .wazne{border-left-color:var(--czerwony)}#kontrola-lista q{color:var(--szary);overflow-wrap:anywhere;quotes:"„" "”"}
+.lista-kroki{list-style:decimal;padding-left:22px;display:grid;gap:6px}
+/* okna */
+dialog{border:0;padding:0;color:var(--atrament)}dialog::backdrop{background:rgba(6,17,14,.6)}#haslo-okno{width:min(420px,calc(100vw - 32px));padding:22px 20px;border-radius:3px}#haslo-okno[open]{display:grid;gap:16px}
+#menedzer,#final{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0}
+#menedzer{background:var(--mata);color:var(--jasny);overflow-y:auto}.men-pasek{position:sticky;top:0;display:flex;justify-content:flex-end;gap:8px;padding:max(10px,env(safe-area-inset-top)) 16px 10px;background:var(--mata);z-index:1}.men-pasek button{background:#fff}.men-tresc{display:grid;gap:26px;max-width:1400px;margin:auto;padding:4px max(16px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}.men-tresc header{padding:0;gap:6px}.men-tresc h2{font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:-.035em}.men-tresc header p{font-size:19px}
+.men-lista{display:grid;gap:18px;align-items:start}@media(min-width:980px){.men-lista{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.men-tresc{padding-left:34px;padding-right:34px}}.men-lista>li{padding:20px 18px;display:grid;gap:12px;align-content:start}.men-lista>li>*{min-width:0}.men-gora{display:grid;grid-template-columns:minmax(0,1fr) 136px;gap:10px;align-items:center}.men-gora h3{font-size:27px;margin:4px 0}.men-gora .miejsce{color:var(--szary)}.men-gora .top{justify-self:start;display:inline-block;background:var(--marker);color:var(--atrament);padding:1px 7px;font-weight:650}.men-lista h4{margin:4px 0 0;font:700 18px Nagl,system-ui,sans-serif}.men-lista ul{list-style:disc;padding-left:19px;display:grid;gap:5px;line-height:1.4}.plusy li::marker{color:var(--zielony)}.minusy li::marker{color:var(--czerwony)}.men-ocena{font-weight:650}.men-nota{color:var(--przyg)}
+#final{background:#06110e;overflow:hidden}#final canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#final-pomin{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));background:rgba(6,17,14,.62);color:#fff}#final.po #final-pomin{display:none}.final-dol{position:absolute;left:0;right:0;bottom:0;display:none;gap:12px;justify-items:center;text-align:center;color:#fff;background:rgba(6,17,14,.86);padding:18px 18px max(18px,env(safe-area-inset-bottom))}#final.po .final-dol{display:grid}.final-dol .obok{justify-content:center}@media(max-width:560px){.final-dol .obok{display:grid;width:100%}}
 @media(prefers-reduced-motion:reduce){#kroki li::after,#miejsca li{animation:none!important}.drukuj #raport,.drukuj .linia,.klisza.czyta::after{animation:none}.klisza.czyta::after{display:none}}
 </style>
 </head>
@@ -131,13 +153,13 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
     <button id="pow-cicho" class="link" type="button">Wejdź bez dźwięku</button>
   </div>
   <button id="pow-pomin" type="button">Pomiń</button>
-  <audio id="pow-muzyka" src="dzwiek/wejscie.mp3?v=16" preload="auto"></audio>
+  <audio id="pow-muzyka" src="dzwiek/wejscie.mp3?v=17" preload="auto"></audio>
 </section>
 <div class="strona">
   <header>
     <h1>Kto dowozi, a kto nie?</h1>
     <p>Wrzuć ofertę i do 10 CV. Dostaniesz scoring, feedback do każdego wymagania i shortlistę na call z hiring managerem.</p>
-    <button id="przyklad" class="link" type="button">Zobacz na przykładzie</button>
+    <div class="obok start"><button id="przyklad" class="link" type="button">Zobacz na przykładzie</button><label class="btn link">Wczytaj zapisaną rekrutację<input id="wczytaj-zapis" type="file"></label></div>
   </header>
   <ol id="kroki" aria-label="Postęp"><li>Oferta</li><li>CV</li><li>Scoring</li></ol>
   <div class="arkusze" id="arkusze">
@@ -149,6 +171,7 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
       </form>
       <p id="ogl-stan" class="szary" role="status" hidden></p>
       <div id="mini-oferta" class="mini-gniazdo"></div>
+      <details id="kontrola" hidden><summary><span id="kontrola-tyt">Kontrola oferty</span></summary><div><ul id="kontrola-lista"></ul><p id="kontrola-nota" class="szary"></p></div></details>
       <details id="tresc-ogl"><summary>Nie masz linku? Wklej treść</summary><div>
         <textarea id="ogloszenie" aria-label="Treść oferty" placeholder="Wklej treść oferty"></textarea>
         <label class="btn">Wczytaj z pliku lub zdjęcia<input id="ogl-plik" type="file" accept="image/*,.pdf,.docx,.txt"></label>
@@ -172,10 +195,25 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
     <p id="scena-stan" role="status"></p>
   </section>
   <ul id="zle" class="zle" hidden></ul>
+  <nav id="spis" aria-label="Sekcje wyników" hidden><button type="button" data-do="board">Scoring</button><button type="button" data-do="rozmowy">Rozmowy</button><button type="button" data-do="porownanie">Head to head</button><button type="button" data-do="czat">Czat</button><button type="button" data-do="druk-cale">Feedback</button><button type="button" data-do="wiadomosci">Wiadomości</button><button type="button" data-do="zapis">Zapis</button><button type="button" data-do="raport-koncowy">Raport</button></nav>
   <section id="board" class="blok" hidden aria-labelledby="t-board">
-    <div class="glowa"><h2 id="t-board">Scoring kandydatów</h2><div class="obok"><label for="cv" class="btn" id="dorzuc">Dorzuć CV</label><button id="do-raportu" type="button">Generuj raport</button></div></div>
+    <div class="glowa"><h2 id="t-board">Scoring kandydatów</h2><div class="obok"><label for="cv" class="btn" id="dorzuc">Dorzuć CV</label><button id="men-start" type="button">Pokaż managerowi</button><button id="do-raportu" type="button">Generuj raport</button></div></div>
     <div id="mini-wyniki" class="mini-gniazdo"></div>
     <ol id="karty"></ol>
+    <details id="wagi" class="papier"><summary>Ustaw, co jest najważniejsze</summary><div>
+      <p>Przesuń suwak, a scoring przeliczy się od razu.</p>
+      <ol id="wagi-stan" aria-label="Kolejność przy tych ustawieniach"></ol>
+      <ul id="wagi-lista"></ul>
+      <button id="wagi-reset" type="button">Przywróć ustawienia domyślne</button>
+    </div></details>
+  </section>
+  <section id="rozmowy" class="blok" hidden aria-labelledby="t-roz">
+    <h2 id="t-roz">Rozmowy</h2>
+    <div class="papier arkusz2">
+      <p>Status, notatki i terminy. Trafią też do raportu. Żeby nie zniknęły po zamknięciu karty, zapisz rekrutację.</p>
+      <ol id="rozmowy-lista" class="profile"></ol>
+      <div id="final-pasek" hidden><p id="final-kto"></p><button id="final-start" type="button" class="glowny duzy">Zakończ rekrutację</button><label class="wybor"><input id="final-dzwiek" type="checkbox" checked><span>Z muzyką</span></label></div>
+    </div>
   </section>
   <section id="porownanie" class="blok" hidden aria-labelledby="t-por">
     <h2 id="t-por">Head to head</h2>
@@ -223,6 +261,19 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
       <div class="akcje"><button id="wiad-kopiuj" type="button" class="glowny">Kopiuj treść</button><button id="wiad-mail" type="button">Otwórz w poczcie</button></div>
     </div>
   </section>
+  <section id="zapis" class="blok" hidden aria-labelledby="t-zap">
+    <h2 id="t-zap">Zapisz na później</h2>
+    <div class="papier arkusz2">
+      <p>Cała rekrutacja w jednym pliku na hasło: oferta, CV, wyniki, statusy i notatki. Plik zostaje u Ciebie.</p>
+      <form id="zapis-form">
+        <label class="pole"><span>Hasło, co najmniej 8 znaków</span><input id="haslo1" type="password" autocomplete="new-password"></label>
+        <label class="pole"><span>Powtórz hasło</span><input id="haslo2" type="password" autocomplete="new-password"></label>
+        <label class="wybor"><input id="zapis-pokaz" type="checkbox"><span>Pokaż hasło</span></label>
+        <button id="zapis-zapisz" class="glowny" type="submit">Zapisz rekrutację</button>
+      </form>
+      <p id="zapis-stan" class="szary" role="status"></p>
+    </div>
+  </section>
   <section id="raport-koncowy" class="blok" hidden aria-labelledby="t-rk">
     <h2 id="t-rk">Raport końcowy</h2>
     <div class="papier arkusz2">
@@ -230,6 +281,7 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
       <label class="wybor"><input id="rk-kontakty" type="checkbox" checked><span>Pokaż imiona, telefony i e-maile</span></label>
       <button id="rk-generuj" type="button" class="glowny duzy">Generuj raport</button>
       <button id="rk-zapisz" type="button" class="glowny" hidden>Zapisz raport PDF</button>
+      <button id="rk-excel" type="button">Zapisz tabelę do Excela</button>
       <p id="rk-stan" role="status"></p>
     </div>
     <article id="rk-arkusz" class="papier" hidden><div id="rk-tresc" style="display:contents"></div></article>
@@ -242,16 +294,36 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
         <li>Na GitHubie leży sam kod strony. Nie ma tam CV, wyników ani raportów.</li>
         <li>Strona ma wbudowaną blokadę połączeń: przeglądarka zatrzyma próbę wysłania danych na obcy serwer.</li>
         <li>Na zewnątrz idzie tylko link do oferty, bo otwiera go usługa Jina Reader. Gdy wkleisz treść oferty zamiast linku, nie idzie nic.</li>
-        <li>CV i wyniki znikają po zamknięciu karty. Zapisane pliki PDF zostają na urządzeniu, więc usuń je po rekrutacji.</li>
+        <li>CV i wyniki znikają po zamknięciu karty, chyba że zapiszesz rekrutację do pliku. Ten plik jest zaszyfrowany hasłem, a strona hasła nie zapamiętuje.</li>
+        <li>Raport PDF i tabela Excel nie mają hasła, a wydarzenie w kalendarzu zawiera imię i telefon. Usuń je po rekrutacji.</li>
       </ul>
+    </div></details>
+    <details id="ikona"><summary>Dodaj ikonę na telefon</summary><div>
+      <ol class="lista-kroki"><li>Otwórz tę stronę w Safari i stuknij Udostępnij.</li><li>Wybierz „Do ekranu początkowego”.</li><li>Stuknij Dodaj. Strona otworzy się potem jak aplikacja.</li></ol>
+      <button id="ikona-dodaj" type="button" hidden>Zainstaluj</button>
     </div></details>
     <p><button id="wyczysc" class="link" type="button">Zacznij od nowa</button><a href="../zamazywarka/">Zamazywarka zdjęć</a></p>
     <p>Muzyka na wejściu: Ragnar Random, „Downtown Destruction”, CC0.</p>
   </footer>
 </div>
-<script src="wejscie.js?v=16"></script>
-<script src="powitanie.js?v=16"></script>
-<script type="module" src="app.js?v=16"></script>
+<dialog id="haslo-okno" aria-labelledby="haslo-tyt">
+  <h2 id="haslo-tyt">Wczytaj rekrutację</h2>
+  <form id="haslo-form"><label class="pole"><span>Hasło do zapisu</span><input id="haslo3" type="password" autocomplete="current-password"></label><button id="haslo-otworz" class="glowny" type="submit">Otwórz</button></form>
+  <p id="haslo-stan" class="szary" role="status"></p>
+  <button id="haslo-anuluj" type="button">Anuluj</button>
+</dialog>
+<dialog id="menedzer" aria-labelledby="men-tyt">
+  <div class="men-pasek"><button id="men-pelny" type="button">Pełny ekran</button><button id="men-zamknij" type="button">Zamknij</button></div>
+  <div class="men-tresc"></div>
+</dialog>
+<dialog id="final" aria-labelledby="final-tyt">
+  <canvas aria-hidden="true"></canvas>
+  <button id="final-pomin" type="button">Pomiń</button>
+  <div class="final-dol"><h2 id="final-tyt" class="ukryty"></h2><p id="final-info"></p><div class="obok"><button id="final-odpisz" type="button">Odpisz pozostałym</button><button id="final-raport" type="button">Generuj raport</button><button id="final-zamknij" type="button" class="glowny">Wróć do wyników</button></div></div>
+</dialog>
+<script src="wejscie.js?v=17"></script>
+<script src="powitanie.js?v=17"></script>
+<script type="module" src="app.js?v=17"></script>
 <noscript><style>#powitanie{display:none}</style><p style="padding:20px">Włącz JavaScript, żeby korzystać z tej strony.</p></noscript>
 </body>
 </html>

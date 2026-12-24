@@ -1,6 +1,6 @@
 // Czat o kandydatach. Bez AI: rozpoznaje kilka rodzajów pytań i odpowiada tylko z tego, co jest w CV i w scoringu.
 import { fold } from '../zamazywarka/dane.js';
-import { ocen, rozloz, uzasadnij, porownaj } from './dopasuj.js?v=16';
+import { ocen, rozloz, uzasadnij, porownaj } from './dopasuj.js?v=17';
 
 const lista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' i ' + l.at(-1) : l[0] || '', bk = t => t.length > 90 ? t.slice(0, 88) + '…' : t;
 const lat = x => { const n = Math.round(x * 10) / 10; return `ok. ${String(n).replace('.', ',')} ${n === 1 ? 'rok' : n % 1 ? 'roku' : n > 1 && n < 5 ? 'lata' : 'lat'}`; };

@@ -1,7 +1,7 @@
 // Gotowe wiadomości do kandydatów. Same szablony wypełnione danymi z oceny, nic nie jest wysyłane ze strony.
 const lista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' i ' + l.at(-1) : l[0] || '';
 export const RODZAJE = [['zaproszenie', 'Zaproszenie'], ['dopytanie', 'Prośba o uzupełnienie'], ['odmowa', 'Odmowa']];
-export const domyslna = typ => typ === 'tak' ? 'zaproszenie' : typ === 'czesc' ? 'dopytanie' : 'odmowa';
+export const domyslna = (typ, status) => status === 'odpada' ? 'odmowa' : status === 'wybrana' ? 'zaproszenie' : typ === 'tak' ? 'zaproszenie' : typ === 'czesc' ? 'dopytanie' : 'odmowa';
 const PYT = { jezyk: x => `jaki jest poziom języka: ${x.pelna.split(' ')[0]}`, edukacja: x => x.v ? 'kiedy planowane jest ukończenie studiów' : 'jakie są ukończone szkoły, kursy lub certyfikaty z tej dziedziny', prawko: x => `czy jest ${x.pelna.replace(/ (\w)$/, ' kat. $1')}`, lata: () => 'ile trwa łączne doświadczenie na podobnym stanowisku', branza: x => `czy była praca w branży: ${x.pelna.replace('branża: ', '')}`, slownik: x => `czy jest doświadczenie z: ${x.nazwa}` };
 
 /** u: uzasadnij(), oferta: { stanowisko, pola } -> { temat, tresc } */

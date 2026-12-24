@@ -1,6 +1,6 @@
 // Raport końcowy jako PDF z prawdziwym tekstem i klikalnymi telefonami. Powstaje w przeglądarce, nic nie jest wysyłane.
-import { SCENARIUSZ, NIE_PYTAJ } from './zestawienie.js?v=16';
-const TU = new URL('./', import.meta.url).href, V = '?v=16';
+import { SCENARIUSZ, NIE_PYTAJ } from './zestawienie.js?v=17';
+const TU = new URL('./', import.meta.url).href, V = '?v=17';
 const K = { tekst: '#15211e', szary: '#566762', linia: '#d3dcd8', krata: '#e4ece9', nieb: '#1c4fc4', czer: '#c22a17', ziel: '#0a7044', marker: '#ffe68a' };
 let biblio;
 const wczytaj = () => biblio ??= (async () => {
@@ -64,13 +64,16 @@ export async function raportPdf(d) {
     y = y0 + 52; kreska(y); y += 8;
   }
 
+  const rozm = d.osoby.filter(o => o.rozmowa);
+  if (rozm.length) { h2('Rozmowy', 60); for (const o of rozm) { const r = o.rozmowa; miejsce(40); tekst(`${o.nazwa}: ${[r.status, r.ocena && `ocena ${r.ocena} na 5`].filter(Boolean).join(', ') || 'notatka'}`, { r: 11, gr: 1, odst: 1 }); if (r.termin) tekst(`Termin: ${r.termin}.`, { r: 9.5, kol: K.szary, odst: 1 }); if (r.notatka) tekst(r.notatka, { r: 10.5, odst: 1 }); y += 3; kreska(y); y += 7; } }
+
   // ---------- porównanie ----------
   if (wiele) {
   if (d.liczby.length) {
       h2('Pula w liczbach', 80); const kw = W / 4; miejsce(84); d.liczby.forEach(([k, v], i) => { const x = M + (i % 4) * kw, yy = y + Math.floor(i / 4) * 46; pismo(15, 1); p.text(cz(v), x, yy + 14); pismo(8.5, 0, K.szary); lam(k, kw - 10).forEach((t, j) => p.text(t, x, yy + 26 + j * 10)); }); y += 46 * Math.ceil(d.liczby.length / 4);
     }
     h2('Wymagania z oferty', 150); tekst(`Kolumny są ułożone od najwyższego score: ${d.osoby.map(o => `nr ${o.nr}${o.imie ? ' ' + o.imie : ''}`).join(', ')}.`, { r: 9.5, kol: K.szary });
-    tabela(['Wymaganie', ...nr], [...d.wymagania.map((w, i) => [`${i + 1}. ${w.tekst} (${w.rodzaj === 'musi' ? 'must have' : 'nice to have'})`, ...w.v.map(v => v >= 1 ? { t: proc(v), gr: 1, tlo: K.marker } : { t: proc(v), kol: v ? K.tekst : K.czer })]), [{ t: 'Score', gr: 1 }, ...d.osoby.map(o => ({ t: o.wynik, gr: 1 }))]], sz);
+    tabela(['Wymaganie', ...nr], [...d.wymagania.map((w, i) => [`${i + 1}. ${w.tekst} (${w.rodzaj === 'musi' ? 'must have' : 'nice to have'}${d.wlasneWagi ? ', ważność ' + w.waga : ''})`, ...w.v.map(v => v >= 1 ? { t: proc(v), gr: 1, tlo: K.marker } : { t: proc(v), kol: v ? K.tekst : K.czer })]), [{ t: 'Score', gr: 1 }, ...d.osoby.map(o => ({ t: o.wynik, gr: 1 }))]], sz);
     h2('Najtrudniejsze wymagania w tej puli', 150); tekst('Odsetek osób, które spełniają wymaganie w całości. Numery jak w tabeli wyżej.', { r: 9.5, kol: K.szary }); if (d.wymagania.length > 1) wykres(d.wymagania.map((w, i) => ({ v: 100 * w.pelne / d.n, podpis: `${i + 1}`, zly: w.pelne < d.n / 2 })), { wys: 60 });
     if (d.zadania.length) { h2('Obowiązki z oferty', 120); tekst('Kto ma w CV ślad podobnych zadań. Pełne kółko: wyraźny, jasne: częściowy, puste: brak. To wskazówka, nie wpływa na score.', { r: 9.5, kol: K.szary }); tabela(['Obowiązek', ...nr], d.zadania.map(z => [z.tekst.length > 150 ? z.tekst.slice(0, 148) + '…' : z.tekst, ...z.v.map(v => ({ znak: v }))]), sz); }
     const wier = l => l.map(s => [s.nazwa, ...s.ma.map(m => ({ znak: m }))]), zO = d.umiej.filter(s => s.zOferty), wsp = d.umiej.filter(s => !s.zOferty && s.ile > 1);
@@ -86,7 +89,7 @@ export async function raportPdf(d) {
 
   const opis = () => {
   h2('Scenariusz calla na 20 minut', 120); pary(SCENARIUSZ); tekst(NIE_PYTAJ, { r: 9.5, kol: K.szary });
-    h2('Jak czytać ten raport'); tekst('Score powstał z samego tekstu CV: must have waży 3, nice to have 1. Umiejętność, której ktoś nie wpisał, wygląda tu jak brak, dlatego przy każdej osobie są pytania na call. Decyzję podejmuje człowiek.');
+    h2('Jak czytać ten raport'); tekst(`Score powstał z samego tekstu CV: ${d.opisWag}. ` + 'Umiejętność, której ktoś nie wpisał, wygląda tu jak brak, dlatego przy każdej osobie są pytania na call. Decyzję podejmuje człowiek.');
     if (d.kontakty) tekst('Raport zawiera imiona i telefony. Udostępniaj go tylko osobom z tej rekrutacji i usuń po jej zakończeniu.');
   };
   if (wiele) opis();
