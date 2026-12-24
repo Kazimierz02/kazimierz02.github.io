@@ -4,7 +4,7 @@ Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dop
 
 1. Wklej link do ogłoszenia albo jego treść. Strona pokaże najważniejsze informacje, wypisze wymagania i podzieli je na konieczne i mile widziane. Możesz je poprawić.
 2. Dodaj CV: PDF, DOCX, TXT, zdjęcie lub skan.
-3. Porównaj kandydatów: każdy ma ogólną ocenę i wykres liniowy, na którym jeden punkt to jedno wymaganie.
+3. Porównaj kandydatów: każdy ma ogólną ocenę i wykres liniowy kategorii. Po otwarciu kandydata każda kategoria ma własny wykres liniowy, na którym jeden punkt to jedno wymaganie.
 4. Otwórz kandydata, żeby zobaczyć, na podstawie którego zdania z CV uznano wymaganie za spełnione.
 
 **Jak liczy:** szuka słów i ich synonimów (`dopasuj.js`), poziomu języka, wykształcenia, prawa jazdy i lat pracy z dat. Konieczne wymaganie waży 3, mile widziane 1. Cechy miękkie nie wpływają na wynik. Wymagania dotyczące wieku, płci itp. są pomijane.
