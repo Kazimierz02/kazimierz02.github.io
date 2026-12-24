@@ -4,7 +4,7 @@ Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dop
 
 1. Wklej link do ogłoszenia albo jego treść. Strona pokaże najważniejsze informacje, wypisze wymagania i podzieli je na konieczne i mile widziane. Możesz je poprawić.
 2. Dodaj CV: PDF, DOCX, TXT, zdjęcie lub skan.
-3. Porównaj kandydatów na wykresach w kategoriach: doświadczenie, umiejętności, języki, wykształcenie, uprawnienia.
+3. Porównaj kandydatów: każdy ma ogólną ocenę i wykres liniowy, na którym jeden punkt to jedno wymaganie.
 4. Otwórz kandydata, żeby zobaczyć, na podstawie którego zdania z CV uznano wymaganie za spełnione.
 
 **Jak liczy:** szuka słów i ich synonimów (`dopasuj.js`), poziomu języka, wykształcenia, prawa jazdy i lat pracy z dat. Konieczne wymaganie waży 3, mile widziane 1. Cechy miękkie nie wpływają na wynik. Wymagania dotyczące wieku, płci itp. są pomijane.
@@ -16,3 +16,5 @@ Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dop
 Zamazywanie pochodzi z [Zamazywarki](../zamazywarka/). Testy: `node test/dopasuj.test.mjs`. Uruchom lokalnie z głównego folderu repo: `python3 -m http.server`.
 
 Biblioteki: [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [fflate](https://github.com/101arrowz/fflate) (MIT). Licencje w `vendor/`.
+
+Po zmianie plików `.js` podbij numer `?v=` w importach i w `index.html`, żeby przeglądarki nie mieszały wersji.

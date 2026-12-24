@@ -7,12 +7,12 @@
      Ogłoszenia z linku pobiera osobna, odizolowana ramka (pobierz.html), która nie widzi CV. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <title>Filtr CV</title>
+<meta name="theme-color" content="#1b1e28">
 <meta name="description" content="Porównuje CV z wymaganiami ogłoszenia i zamazuje dane kandydatów. Działa w przeglądarce, bez wysyłania plików.">
 <meta name="apple-mobile-web-app-title" content="Filtr CV">
 <link rel="apple-touch-icon" href="ikona.png"><link rel="icon" href="ikona.png">
 <style>
-:root{color-scheme:light dark;--tlo:#f4f5f3;--karta:#fff;--tekst:#171b19;--cichy:#59625d;--linia:#d5dad6;--akcent:#0b6b4b;--na:#fff;--blad:#b3261e;--uwaga:#8a5a00}
-@media(prefers-color-scheme:dark){:root{--tlo:#101312;--karta:#1c211f;--tekst:#eef2ef;--cichy:#a3ada7;--linia:#353d39;--akcent:#5fd3a5;--na:#062218;--blad:#ff9d94;--uwaga:#f0c060}}
+:root{color-scheme:dark;--tlo:#1b1e28;--karta:#262a37;--tekst:#eef0f6;--cichy:#aab0c2;--linia:#3c4254;--akcent:#f4c95d;--na:#231c07;--blad:#ff9b8f;--dobrze:#7fd6a4;--uwaga:#f4c95d}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--tlo);color:var(--tekst);font:17px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
@@ -40,8 +40,8 @@ select{min-height:44px;padding:0 10px;border-radius:9px;justify-self:start;max-w
 .praca::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.5em;border:2px solid var(--linia);border-top-color:var(--akcent);border-radius:50%;vertical-align:-.08em;animation:o .8s linear infinite}@keyframes o{to{transform:rotate(1turn)}}
 .glowa{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #ranking h3:first-child{margin-top:0}#ranking ol,#ranking ul{display:grid;gap:8px}
-.kand{width:100%;display:grid;grid-template-columns:4.1rem minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:14px;font-weight:400}
-.proc{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kto{display:grid;gap:2px;overflow-wrap:anywhere}
+.kand{--spod:var(--karta);width:100%;display:grid;gap:8px;text-align:left;padding:14px 16px;font-weight:400;overflow-wrap:anywhere}.kand .cichy{line-height:1.4}
+.gora{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px}.proc{font-weight:700;font-variant-numeric:tabular-nums}
 .zly{display:grid;padding:12px 14px;border:1px dashed var(--linia);border-radius:12px;overflow-wrap:anywhere}
 #pusto{padding:28px 0;color:var(--cichy)}
 footer{border-top:1px solid var(--linia);padding-top:18px;padding-bottom:max(28px,env(safe-area-inset-bottom));display:grid;gap:8px}footer a{color:inherit}
@@ -54,17 +54,19 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #pod-stan{font-weight:700;font-size:19px;line-height:1.3;text-wrap:balance}
 dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:16px}dt{color:var(--cichy)}dd{margin:0;overflow-wrap:anywhere}
 #pod-listy{display:grid;gap:14px;font-size:16px}#pod-listy h3{margin:0 0 4px}#pod-listy ul{list-style:disc;padding-left:20px;display:grid;gap:3px}
-/* wykresy: jedna barwa, długość = wynik, liczba zawsze obok */
-.tor{height:10px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--akcent) 15%,var(--karta));overflow:hidden}.tor i{display:block;height:100%;background:var(--akcent);border-radius:0 4px 4px 0}
-.licz{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
-#wykresy{display:grid;gap:26px;margin-top:6px}@media(min-width:1050px){#wykresy{grid-template-columns:1fr 1fr;gap:28px 36px}}
-#wykresy h3{margin:0 0 4px}#wykresy .slup{width:100%;display:grid;grid-template-columns:6.4rem minmax(0,1fr) 3.1rem;gap:10px;align-items:center;min-height:44px;padding:0 6px;margin:0 -6px;width:calc(100% + 12px);background:none;border:0;border-radius:8px;font-weight:400;font-size:15px;text-align:left}
-@media(hover:hover){#wykresy .slup:hover{background:color-mix(in srgb,var(--akcent) 8%,transparent)}}
-#werdykt{display:flex;gap:10px;align-items:baseline;font-size:20px;font-weight:700}
-.kat{display:grid;gap:12px;padding-top:18px;border-top:1px solid var(--linia)}.kat .slup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.kat h3{margin:0;font-size:18px}.kat .tor{grid-column:1/-1}
-#oceny{display:grid;gap:22px}#oceny ul{display:grid;gap:14px}#oceny li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}#oceny li div{display:grid;gap:3px;overflow-wrap:anywhere}
-.znak{font-weight:700;font-size:20px;line-height:1.2;text-align:center}.s-tak .znak,.w-tak{color:var(--akcent)}.s-nie .znak,.w-nie{color:var(--blad)}.s-czesc .znak,.s-sprawdz .znak,.w-czesc{color:var(--uwaga)}
-q{quotes:"„" "”";font-size:15px;color:var(--cichy);border-left:2px solid var(--linia);padding-left:10px}
+::placeholder{color:var(--cichy);opacity:1}
+/* wykres liniowy */
+.lin{display:block;max-width:100%;height:auto}.lin text{fill:var(--cichy);font-size:13px;font-variant-numeric:tabular-nums}.lin .tu{fill:var(--tekst);font-weight:700}
+.siatka{stroke:var(--linia)}.granica{stroke:var(--cichy);stroke-width:1.5;stroke-dasharray:6 4}.kursor{stroke:var(--cichy)}
+.linia{fill:none;stroke:var(--akcent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pkt{fill:var(--akcent);stroke:var(--spod);stroke-width:2}.pusty{fill:var(--spod);stroke:var(--akcent)}
+#wykres{--spod:var(--tlo)}#wykres .lin{touch-action:pan-y;cursor:pointer;border-radius:6px}#wykres .lin:focus-visible{outline:3px solid var(--akcent);outline-offset:2px}
+#odczyt{display:grid;gap:2px;min-height:5.6em;align-content:start;padding:12px 14px;background:var(--karta);border-radius:10px;overflow-wrap:anywhere}
+#werdykt{display:flex;gap:12px;align-items:baseline;font-size:29px;line-height:1.15;font-weight:700;letter-spacing:-.02em}#werdykt .proc{margin-left:auto}
+.w-tak,.s-tak .znak{color:var(--dobrze)}.w-czesc,.s-czesc .znak,.s-sprawdz .znak{color:var(--uwaga)}.w-nie,.s-nie .znak{color:var(--blad)}
+#oceny{display:grid;gap:8px}#oceny ul{display:grid}#oceny li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px;padding:14px 0;border-top:1px solid var(--linia)}#oceny li>div{display:grid;gap:4px;overflow-wrap:anywhere}
+.nr{color:var(--cichy);font-variant-numeric:tabular-nums}.stan{color:var(--cichy);font-size:15px}.znak{font-weight:700;margin-right:7px}
+.dowod{font-size:15px;line-height:1.65}mark{background:rgba(244,201,93,.24);color:var(--tekst);padding:2px 5px;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .akcje{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #strony{display:grid;gap:12px}#strony canvas{width:100%;height:auto;display:block;border:1px solid var(--linia);border-radius:4px;background:#fff}.edycja canvas{touch-action:none;cursor:crosshair}
 @media(prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
@@ -115,11 +117,6 @@ q{quotes:"„" "”";font-size:15px;color:var(--cichy);border-left:2px solid var
     <p id="pusto"></p>
     <div id="ranking"></div>
   </section>
-  <section id="porownanie" hidden>
-    <h2>Porównanie w kategoriach</h2>
-    <p class="cichy">Ile z wymagań danej kategorii znaleziono w CV. Stuknij kandydata, aby zobaczyć szczegóły.</p>
-    <div id="wykresy"></div>
-  </section>
   </div>
 </main>
 <footer class="cichy">
@@ -129,10 +126,21 @@ q{quotes:"„" "”";font-size:15px;color:var(--cichy);border-left:2px solid var
   <p>Samo zdjęcie do zamazania? <a href="../zamazywarka/">Zamazywarka</a></p>
 </footer>
 <dialog id="okno" aria-labelledby="ok-nazwa">
-  <div class="pasek"><div><h2 id="ok-nazwa"></h2><p id="ok-wynik" class="cichy"></p></div><button id="zamknij" type="button">Zamknij</button></div>
+  <div class="pasek"><div><h2 id="ok-nazwa"></h2></div><button id="zamknij" type="button">Zamknij</button></div>
   <div class="tresc">
-    <div id="werdykt"></div>
-    <div id="oceny"></div>
+    <section id="ocena" aria-label="Ogólna ocena">
+      <p id="werdykt"></p>
+      <p id="zdanie"></p>
+      <dl id="skrot"></dl>
+      <p class="cichy">Ocena powstała z samego CV. Decyzja należy do Ciebie.</p>
+    </section>
+    <section id="analiza">
+      <h2>Każde wymaganie na wykresie</h2>
+      <div id="wykres"></div>
+      <div id="odczyt" role="status"></div>
+      <div id="oceny"></div>
+    </section>
+    <h2>CV kandydata</h2>
     <div class="akcje">
       <button id="pobierz" type="button" class="glowny">Zapisz zamazane CV</button>
       <button id="edytuj" type="button" aria-pressed="false">Popraw zamazanie</button>
@@ -144,6 +152,6 @@ q{quotes:"„" "”";font-size:15px;color:var(--cichy);border-left:2px solid var
     <div id="strony"></div>
   </div>
 </dialog>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>

@@ -293,19 +293,28 @@ export function kategoria(tekst) {
 }
 const waga = o => o.w.rodzaj === 'musi' ? 3 : 1;
 const srednia = l => { const s = l.reduce((a, o) => a + waga(o), 0); return s ? Math.round(100 * l.reduce((a, o) => a + waga(o) * o.v, 0) / s) : null; };
-/** Słowny wynik. To opis zgodności tekstu, nie decyzja. */
+/** Ogólna ocena na podstawie samego CV. Podpowiedź dla rekrutera, nie decyzja. */
 export function werdykt(r) {
   if (r.wynik === null) return null;
-  if (r.musi ? r.musiOk === r.musi : r.wynik >= 75) return { typ: 'tak', tekst: 'Pasuje do ogłoszenia' };
-  return r.wynik >= 50 ? { typ: 'czesc', tekst: 'Pasuje częściowo' } : { typ: 'nie', tekst: 'Mało zgodności z ogłoszeniem' };
+  if (r.musi ? r.musiOk === r.musi : r.wynik >= 75) return { typ: 'tak', tekst: 'Nadaje się' };
+  return r.wynik >= 50 ? { typ: 'czesc', tekst: 'Może się nadawać' } : { typ: 'nie', tekst: 'Raczej się nie nadaje' };
+}
+
+/** Podsumowanie kandydata: co ma, czego brakuje, o co dopytać. */
+export function podsumujKandydata(r) {
+  const nazwy = o => { const n = rozloz(o.w.tekst).el.filter(e => e.typ !== 'slowa').map(e => e.nazwa); return n.length ? n : [o.w.tekst]; }, uniq = l => [...new Set(l)].slice(0, 6).join(', ');
+  const st = (...s) => r.linia.filter(o => s.includes(o.status)), mile = r.linia.filter(o => o.w.rodzaj !== 'musi');
+  return { zdanie: [r.musi ? `Spełnia ${r.musiOk} z ${r.musi} wymagań koniecznych` : '', mile.length ? `${r.musi ? '' : 'Spełnia '}${mile.filter(o => o.status === 'tak').length} z ${mile.length} mile widzianych` : ''].filter(Boolean).join(' i ') + '.',
+    ma: uniq(st('tak').flatMap(nazwy)), brak: uniq(st('nie').flatMap(nazwy)), dopytaj: uniq(st('czesc', 'sprawdz').map(o => o.brakuje?.length && o.status === 'czesc' ? o.brakuje.join(', ') : o.w.tekst)), rozmowa: uniq(r.oceny.filter(o => o.status === 'rozmowa').map(o => o.w.tekst)) };
 }
 
 export function ranking(wym, kandydaci) {
-  const akt = wym.filter(w => w.rodzaj !== 'pomin' && w.tekst.trim()).map(w => ({ w, kat: kategoria(w.tekst) }));
+  const akt = wym.filter(w => w.rodzaj !== 'pomin' && w.tekst.trim()).map(w => ({ w, kat: kategoria(w.tekst) })).sort((a, b) => (a.w.rodzaj === 'mile') - (b.w.rodzaj === 'mile'));
   return kandydaci.map(k => {
     const oceny = akt.map(({ w, kat }) => ({ w, kat, ...ocen(w, k.cv) })).filter(o => o.status !== 'pomin'), licz = oceny.filter(o => o.v !== undefined), musi = licz.filter(o => o.w.rodzaj === 'musi');
     const kategorie = KATEGORIE.map(nazwa => { const l = oceny.filter(o => o.kat === nazwa), z = l.filter(o => o.v !== undefined); return { nazwa, oceny: l, wynik: srednia(z), ok: z.filter(o => o.status === 'tak').length, n: z.length }; }).filter(c => c.oceny.length);
     const r = { k, oceny, kategorie, wynik: srednia(licz), musi: musi.length, musiOk: musi.filter(o => o.status === 'tak').length };
+    licz.forEach((o, i) => { o.nr = i + 1; }); r.linia = licz;
     return { ...r, werdykt: werdykt(r) };
   }).sort((a, b) => b.wynik - a.wynik || b.musiOk - a.musiOk || a.k.nr - b.k.nr);
 }
