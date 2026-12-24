@@ -1,5 +1,6 @@
 // Raport końcowy jako PDF z prawdziwym tekstem i klikalnymi telefonami. Powstaje w przeglądarce, nic nie jest wysyłane.
-const TU = new URL('./', import.meta.url).href, V = '?v=14';
+import { SCENARIUSZ, NIE_PYTAJ } from './zestawienie.js?v=16';
+const TU = new URL('./', import.meta.url).href, V = '?v=16';
 const K = { tekst: '#15211e', szary: '#566762', linia: '#d3dcd8', krata: '#e4ece9', nieb: '#1c4fc4', czer: '#c22a17', ziel: '#0a7044', marker: '#ffe68a' };
 let biblio;
 const wczytaj = () => biblio ??= (async () => {
@@ -23,7 +24,7 @@ export async function raportPdf(d) {
   const h3 = (t, zapas = 40) => { y += 4; miejsce(20 + zapas); tekst(t, { r: 12, gr: 1, odst: 3 }); };
   const pary = l => { for (const [k, v] of l) { const kw = 118; pismo(10, 0); const a = lam(k, kw - 10), b = lam(v, W - kw), h = Math.max(a.length, b.length) * 14 + 4; miejsce(Math.min(h, 200)); const y0 = y; pismo(10, 0, K.szary); a.forEach((t, i) => p.text(t, M, y0 + 10 + i * 14)); pismo(10, 0); b.forEach((t, i) => p.text(t, M + kw, y0 + 10 + i * 14)); y = y0 + h; } y += 4; };
   const punkty = l => { for (const t of l) { pismo(10.5, 0); const w = lam(t, W - 14); miejsce(w.length * 15); pismo(10.5, 0); p.text('•', M + 2, y + 10.5); w.forEach((s, i) => p.text(s, M + 14, y + 10.5 + i * 15)); y += w.length * 15 + 2; } y += 3; };
-  const znak = (x, yy, v) => { p.setLineWidth(1.1); p.setDrawColor(v ? K.nieb : '#a9b8b3'); p.setFillColor(K.nieb); p.circle(x, yy, v ? 4 : 3.4, v ? 'FD' : 'S'); };
+  const znak = (x, yy, v) => { if (v === .5) { p.setLineWidth(1.1); p.setDrawColor(K.nieb); p.setFillColor('#b9cdf5'); p.circle(x, yy, 3.6, 'FD'); return; } p.setLineWidth(1.1); p.setDrawColor(v ? K.nieb : '#a9b8b3'); p.setFillColor(K.nieb); p.circle(x, yy, v ? 4 : 3.4, v ? 'FD' : 'S'); };
   // tabela z powtarzanym nagłówkiem; kom: { t, gr, kol, tlo, znak }
   const tabela = (glowa, wiersze, sz, { srodek = true } = {}) => {
     const naglowek = () => { pismo(9.5, 1); let x = M; const l = glowa.map((t, i) => lam(t, sz[i] - 8)), h = Math.max(...l.map(a => a.length)) * 12.5 + 7; l.forEach((a, i) => { a.forEach((t, j) => p.text(t, srodek && i ? x + sz[i] / 2 : x + 2, y + 10 + j * 12.5, { align: srodek && i ? 'center' : 'left' })); x += sz[i]; }); y += h; kreska(y, K.tekst, 1.2); };
@@ -65,8 +66,13 @@ export async function raportPdf(d) {
 
   // ---------- porównanie ----------
   if (wiele) {
-    p.addPage(); y = M; h2('Wymagania z oferty'); tekst(`Kolumny są ułożone od najwyższego score: ${d.osoby.map(o => `nr ${o.nr}${o.imie ? ' ' + o.imie : ''}`).join(', ')}.`, { r: 9.5, kol: K.szary });
-    tabela(['Wymaganie', ...nr], [...d.wymagania.map(w => [`${w.tekst} (${w.rodzaj === 'musi' ? 'must have' : 'nice to have'})`, ...w.v.map(v => v >= 1 ? { t: proc(v), gr: 1, tlo: K.marker } : { t: proc(v), kol: v ? K.tekst : K.czer })]), [{ t: 'Score', gr: 1 }, ...d.osoby.map(o => ({ t: o.wynik, gr: 1 }))]], sz);
+  if (d.liczby.length) {
+      h2('Pula w liczbach', 80); const kw = W / 4; miejsce(84); d.liczby.forEach(([k, v], i) => { const x = M + (i % 4) * kw, yy = y + Math.floor(i / 4) * 46; pismo(15, 1); p.text(cz(v), x, yy + 14); pismo(8.5, 0, K.szary); lam(k, kw - 10).forEach((t, j) => p.text(t, x, yy + 26 + j * 10)); }); y += 46 * Math.ceil(d.liczby.length / 4);
+    }
+    h2('Wymagania z oferty', 150); tekst(`Kolumny są ułożone od najwyższego score: ${d.osoby.map(o => `nr ${o.nr}${o.imie ? ' ' + o.imie : ''}`).join(', ')}.`, { r: 9.5, kol: K.szary });
+    tabela(['Wymaganie', ...nr], [...d.wymagania.map((w, i) => [`${i + 1}. ${w.tekst} (${w.rodzaj === 'musi' ? 'must have' : 'nice to have'})`, ...w.v.map(v => v >= 1 ? { t: proc(v), gr: 1, tlo: K.marker } : { t: proc(v), kol: v ? K.tekst : K.czer })]), [{ t: 'Score', gr: 1 }, ...d.osoby.map(o => ({ t: o.wynik, gr: 1 }))]], sz);
+    h2('Najtrudniejsze wymagania w tej puli', 150); tekst('Odsetek osób, które spełniają wymaganie w całości. Numery jak w tabeli wyżej.', { r: 9.5, kol: K.szary }); if (d.wymagania.length > 1) wykres(d.wymagania.map((w, i) => ({ v: 100 * w.pelne / d.n, podpis: `${i + 1}`, zly: w.pelne < d.n / 2 })), { wys: 60 });
+    if (d.zadania.length) { h2('Obowiązki z oferty', 120); tekst('Kto ma w CV ślad podobnych zadań. Pełne kółko: wyraźny, jasne: częściowy, puste: brak. To wskazówka, nie wpływa na score.', { r: 9.5, kol: K.szary }); tabela(['Obowiązek', ...nr], d.zadania.map(z => [z.tekst.length > 150 ? z.tekst.slice(0, 148) + '…' : z.tekst, ...z.v.map(v => ({ znak: v }))]), sz); }
     const wier = l => l.map(s => [s.nazwa, ...s.ma.map(m => ({ znak: m }))]), zO = d.umiej.filter(s => s.zOferty), wsp = d.umiej.filter(s => !s.zOferty && s.ile > 1);
     if (zO.length || wsp.length) { h2('Konkretne umiejętności'); y += 1; znak(M + 5, y + 7, true); pismo(9.5, 0, K.szary); p.text('jest w CV', M + 14, y + 10.5); znak(M + 75, y + 7, false); p.text('nie ma w CV', M + 84, y + 10.5); y += 20; }
     if (zO.length) tabela(['Z oferty', ...nr], wier(zO), sz); if (wsp.length) tabela(['Dodatkowe, u co najmniej dwóch osób', ...nr], wier(wsp), sz);
@@ -74,10 +80,12 @@ export async function raportPdf(d) {
     h2('Staż, wykształcenie, języki', 120); tabela(['Kandydat', 'Staż', 'Studia', 'Języki', 'Prawo jazdy'], d.osoby.map(o => [{ t: o.nazwa, gr: 1 }, o.fakty.staz, o.fakty.edukacja, o.fakty.jezyki.join(', ') || 'brak w CV', o.fakty.prawko ? (o.fakty.prawko === 'tak' ? 'tak' : 'kat. ' + o.fakty.prawko) : 'brak w CV']), [138, 84, 84, W - 382, 76], { srodek: false });
     h2('Score na wykresach', 170); h3('Cała oferta', 135); wykres(d.osoby.map(o => ({ v: o.wynik, podpis: 'Nr ' + o.nr, zly: o.werdykt.typ === 'nie' })), { wys: 80, jedn: '' });
     for (const c of d.kategorie) { h3(c.nazwa, 100); wykres(c.v.map((v, i) => ({ v, podpis: nr[i], zly: v < 50 })), { wys: 50 }); }
+    const zz = d.osoby.filter(o => o.zysk.length); if (zz.length) { h2('Co może zmienić jeden telefon', 70); tekst('Score, jeśli kandydat potwierdzi w rozmowie to, czego nie ma w CV.', { r: 9.5, kol: K.szary }); pary(zz.map(o => [`${o.nazwa}, dziś ${o.wynik}`, o.zysk.map(z => `${z.nazwa.length > 70 ? z.nazwa.slice(0, 68) + '…' : z.nazwa}: ${z.po} (+${z.pkt})`).join('; ')])); }
     h2('Co dzieli kolejne miejsca'); for (const r of d.roznice) { h3(r.pkt ? `${r.a.nazwa} i ${r.b.nazwa}: różnica ${r.pkt} pkt` : `${r.a.nazwa} i ${r.b.nazwa}: remis`, 60); pary([[r.a.nazwa, r.atutyA.join('; ') || 'brak przewagi'], [r.b.nazwa, r.atutyB.join('; ') || 'brak przewagi'], ...(r.obaBrak.length ? [['Wspólny gap', r.obaBrak.join('; ')]] : [])]); }
   }
 
   const opis = () => {
+  h2('Scenariusz calla na 20 minut', 120); pary(SCENARIUSZ); tekst(NIE_PYTAJ, { r: 9.5, kol: K.szary });
     h2('Jak czytać ten raport'); tekst('Score powstał z samego tekstu CV: must have waży 3, nice to have 1. Umiejętność, której ktoś nie wpisał, wygląda tu jak brak, dlatego przy każdej osobie są pytania na call. Decyzję podejmuje człowiek.');
     if (d.kontakty) tekst('Raport zawiera imiona i telefony. Udostępniaj go tylko osobom z tej rekrutacji i usuń po jej zakończeniu.');
   };
@@ -89,13 +97,17 @@ export async function raportPdf(d) {
     tekst(o.imie ? `Karta kandydata nr ${o.nr}` : 'Karta kandydata', { kol: K.szary, odst: 0 }); tekst(o.nazwa, { r: 21, gr: 1, w: W - 90, odst: 1 }); tekst(`${o.werdykt.tekst}. ${o.plan}.`, { gr: 1, kol: kolW(o), odst: 2 });
     if (o.tel || o.mail) { const yy = y; tekst([o.tel && 'tel. ' + o.tel, o.mail].filter(Boolean).join(', '), { r: 11.5, gr: 1 }); if (o.telLink) p.link(M, yy, p.getTextWidth('tel. ' + o.tel), 17, { url: 'tel:' + o.telLink }); }
     y = Math.max(y, y0 + 44) + 4; tekst(o.u.wstep, { r: 11 });
-    pary([['Staż', o.fakty.staz], ['Wykształcenie', o.fakty.edukacjaZ || o.fakty.edukacja], ['Języki', o.fakty.jezyki.join(', ') || 'brak w CV'], ['Umiejętności', o.skille.map(s => s.nazwa).join(', ') || 'brak w CV']]);
+    pary([['Staż', o.fakty.staz], ['Wykształcenie', o.fakty.edukacjaZ || o.fakty.edukacja], ['Języki', o.fakty.jezyki.join(', ') || 'brak w CV'], ['Umiejętności', o.skille.map(s => s.nazwa).join(', ') || 'brak w CV'], ...(o.kursy.length ? [['Kursy i certyfikaty', o.kursy.join('; ')]] : [])]);
+    if (o.prace.length) { h3('Przebieg kariery', 30); pary(o.prace.map(q => [q.okres, `${q.opis}, ${q.ile}`])); }
     h2('Wymaganie po wymaganiu', 110); if (o.linia.length > 1) wykres(o.linia.map((x, i) => ({ v: x.v * 100, podpis: String(i + 1), zly: x.v < 1 })), { wys: 56 });
     o.linia.forEach((x, i) => {
       const s = o.u.straty.find(q => q.o === x); pismo(10.5, 1); const l = lam(`${i + 1}. ${x.w.tekst}`, W - 60); miejsce(l.length * 14.5 + 30); pismo(10.5, 1, s ? K.czer : K.ziel); p.text(s ? '−' + s.pkt : 'OK', M + W, y + 11, { align: 'right' }); pismo(10.5, 1); l.forEach((q, j) => p.text(q, M, y + 11 + j * 14.5)); y += l.length * 14.5 + 2;
       if (s) tekst(s.dlaczego, { r: 10, odst: 1 }); const c = x.dowody?.[0]; if (c) tekst(`W CV: „${c.length > 180 ? c.slice(0, 178) + '…' : c.replace(/^•\s*/, '')}”`, { r: 9.5, kol: K.szary, odst: 1 }); y += 3; kreska(y); y += 6;
     });
-    h2('Pytania na call'); punkty(o.pytania);
+    h2('Pytania na call'); punkty(o.pytania); if (o.zysk.length) tekst(`Najwięcej zmieni: ${o.zysk[0].nazwa}. Po potwierdzeniu score rośnie z ${o.wynik} do ${o.zysk[0].po}.`, { gr: 1, r: 10 });
+    // arkusz do wypełnienia w trakcie rozmowy
+    const kry = [...o.linia.filter(x => x.w.rodzaj === 'musi').map(x => x.w.tekst), ...o.u.rozmowa, 'Motywacja do tej roli', 'Sposób komunikacji'].slice(0, 9);
+    h2('Arkusz oceny rozmowy', 100); tekst('Zakreśl ocenę od 1 (słabo) do 5 (bardzo dobrze).', { r: 9.5, kol: K.szary }); tabela(['Kryterium', '1', '2', '3', '4', '5'], kry.map(t => [t.length > 110 ? t.slice(0, 108) + '…' : t, ...[1, 2, 3, 4, 5].map(() => ({ znak: 0 }))]), [W - 150, 30, 30, 30, 30, 30]);
     if (DOL - y > 66) { y += 4; tekst('Notatki z rozmowy', { gr: 1, odst: 0 }); while (y + 22 < DOL + 6) { y += 22; kreska(y); } }  // tyle linii, ile zostało miejsca
   }
   if (!wiele) opis();

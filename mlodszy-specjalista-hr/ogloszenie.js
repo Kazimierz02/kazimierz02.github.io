@@ -1,6 +1,6 @@
 // Pobiera ogłoszenie z linku, czyści je z menu i reklam oraz wybiera najważniejsze informacje.
 import { fold } from '../zamazywarka/dane.js';
-import { sekcja } from './dopasuj.js?v=14';
+import { sekcja } from './dopasuj.js?v=16';
 export class BladLinku extends Error {}
 
 // ---------- pobieranie przez odizolowaną ramkę ----------
@@ -72,7 +72,8 @@ export function podsumuj({ tekst, tytul = '', ld = null }) {
   const zr = f + ' ' + fold([ld?.employmentType].flat().map(txt).join(' ')), um = UM.filter(([, r]) => r.test(zr)).map(([n]) => n), d = ld?.validThrough && new Date(ld.validThrough);
   const doKiedy = d && !isNaN(d) ? d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) + (d < new Date() ? ' (termin minął)' : '') : '';
   return { stanowisko: stan, pola: [['Firma', firma], ['Miejsce', [...new Set(gdzie)].slice(0, 3).join(', ')], ['Tryb', tryb?.[1]], ['Umowa', um.join(', ')], ['Stawka', placa], ['Ważne do', doKiedy]].filter(([, v]) => v),
-    zadania: sekcja(tekst, 'zadania').slice(0, 4).map(t => skroc(t)), oferta: sekcja(tekst, 'oferta').slice(0, 4).map(t => skroc(t, 80)) };
+    zadania: sekcja(tekst, 'zadania').slice(0, 4).map(t => skroc(t)), oferta: sekcja(tekst, 'oferta').slice(0, 4).map(t => skroc(t, 80)),
+    zadaniaPelne: sekcja(tekst, 'zadania').slice(0, 25), ofertaPelna: [...new Set(sekcja(tekst, 'oferta'))].slice(0, 20) };
 }
 /** Gdy strona pokazała mało treści, a dane strukturalne mają pełny opis. */
 export function opisZeStruktury(ld) {

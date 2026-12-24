@@ -44,5 +44,15 @@ const slaby = ranking(w, [{ nr: 1, cv: cv('Doświadczenie', '2023 – 2023 Kelne
 assert.equal(uz.straty.reduce((a, x) => a + x.pkt, 0) + slaby.wynik, 100);
 assert.ok(uz.straty.every(x => x.dlaczego.length > 10 && !/undefined/.test(x.dlaczego)));
 assert.equal(uz.straty.length + uz.plusy.length, slaby.linia.length);
+// branża i opisowy poziom języka
+const { slad, kursy, okresy } = await import('../dopasuj.js');
+assert.deepEqual(n('doświadczenie w księgowości w branży nieruchomości'), ['branża: nieruchomości', 'Księgowość']);
+assert.equal(o('doświadczenie w księgowości w branży nieruchomości', cv('Księgowa w hurtowni')).v, .5);
+assert.equal(o('doświadczenie w księgowości w branży nieruchomości', cv('Księgowa', 'Biurowce sp. z o.o. (nieruchomości)')).v, 1);
+assert.equal(o('angielski pozwalający na swobodną komunikację w środowisku biznesowym', cv('Angielski A2')).v, .5);
+assert.equal(o('angielski pozwalający na swobodną komunikację w środowisku biznesowym', cv('Angielski C1')).v, 1);
+assert.equal(slad('Kalkulacja odsetek oraz różnic kursowych', cv('Różnice kursowe i odsetki')), 1); assert.equal(slad('Kalkulacja odsetek oraz różnic kursowych', cv('Obsługa kasy')), 0);
+assert.deepEqual(kursy(cv('Kursy', 'Kurs Excela, 2024', 'Różnice kursowe')), ['Kurs Excela, 2024']);
+assert.deepEqual(okresy(cv('Doświadczenie', '01.2020 – 12.2021: Księgowa').linie, t).prace, [{ okres: '01.2020 – 12.2021', opis: 'Księgowa', n: 24 }]);
 console.log(uz.wstep); uz.straty.forEach(x => console.log(-x.pkt, x.nazwa, '|', x.dlaczego));
 console.log('OK');

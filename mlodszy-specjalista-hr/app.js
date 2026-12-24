@@ -1,13 +1,15 @@
-import { otworz, zapiszPdf, Blad } from './czytaj.js?v=14';
-import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj } from './dopasuj.js?v=14';
-import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=14';
-import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=14';
-import { odpowiedz } from './czat.js?v=14';
-import { znajdzKontakt } from './kontakt.js?v=14';
-import { zestaw } from './zestawienie.js?v=14';
-import { pokazZestawienie } from './raport.js?v=14';
-import { znajdzDane } from '../zamazywarka/dane.js?v=14';
-import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=14';
+import { otworz, zapiszPdf, Blad } from './czytaj.js?v=16';
+import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj } from './dopasuj.js?v=16';
+import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=16';
+import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=16';
+import { odpowiedz } from './czat.js?v=16';
+import { rysujOferte } from './podglad.js?v=16';
+import { RODZAJE, domyslna, wiadomosc } from './wiadomosci.js?v=16';
+import { znajdzKontakt } from './kontakt.js?v=16';
+import { zestaw } from './zestawienie.js?v=16';
+import { pokazZestawienie } from './raport.js?v=16';
+import { znajdzDane } from '../zamazywarka/dane.js?v=16';
+import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=16';
 const $ = id => document.getElementById(id);
 const el = (tag, wl = {}, ...dz) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(wl)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...dz.filter(d => d != null)); return e; };
 const spokojnie = () => matchMedia('(prefers-reduced-motion: reduce)').matches, czekaj = ms => new Promise(r => setTimeout(r, ms));
@@ -29,7 +31,7 @@ async function zLinku() {
     const d = await pobierz($('link').value); if (nr !== proba) return;
     const op = opisZeStruktury(d.ld); if (op.length > 200 && !wymagania(d.tekst).length) d.tekst = op;
     if (d.tekst.length < 150) throw new BladLinku('Pod tym linkiem nie ma treści oferty. Skopiuj ją i wklej niżej.');
-    zrodloOgl = d; $('ogloszenie').value = d.tekst; $('tresc-ogl').open = false; analizuj();
+    d.adres = adresZ($('link').value) || ''; zrodloOgl = d; $('ogloszenie').value = d.tekst; $('tresc-ogl').open = false; analizuj();
   } catch (e) { if (nr !== proba) return; console.error(e); $('tresc-ogl').open = true; stanOferty(e instanceof BladLinku ? e.message : 'Nie udało się odczytać tej oferty. Wklej jej treść.', 'blad'); }
 }
 $('ogl-plik').addEventListener('change', async e => {
@@ -39,11 +41,30 @@ $('ogl-plik').addEventListener('change', async e => {
 });
 function analizuj() {
   const tekst = $('ogloszenie').value.trim(); wym = wymagania(tekst); pokazWymagania();
-  const jest = tekst.length > 20, p = jest ? podsumuj({ tekst, tytul: zrodloOgl?.tytul, ld: zrodloOgl?.ld }) : null, pola = p ? [['Stanowisko', p.stanowisko], ...p.pola].filter(([, v]) => v) : [];
-  $('pod-pola').replaceChildren(...pola.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])); $('pod-pola').hidden = !pola.length;
+  const jest = tekst.length > 20, p = jest ? podsumuj({ tekst, tytul: zrodloOgl?.tytul, ld: zrodloOgl?.ld }) : null;
+  oferta = p; adresOferty = p && zrodloOgl?.adres || '';
   stanOferty(!jest ? '' : wym.length ? `Znalazłem wymagania: ${wym.filter(w => w.rodzaj !== 'pomin').length}.${kand.length ? '' : ' Teraz wrzuć CV.'}` : 'Nie widzę tu wymagań. Dodaj je ręcznie albo sprawdź, czy to jedna oferta.', jest && !wym.length ? 'blad' : 'szary');
   if (jest && !wym.length) $('wymagania-sekcja').open = true;
   odswiez(true);
+}
+// ---------- mini podgląd oferty: przy ofercie, przy wczytywaniu CV i nad scoringiem ----------
+let oferta = null, adresOferty = '';
+function pokazOferte(wyn) {
+  const jestWyn = document.body.classList.contains('wyniki'), box = $(jestWyn ? 'mini-wyniki' : czeka ? 'mini-scena' : 'mini-oferta'), stary = document.querySelector('.mini'), byl = stary?.parentElement === box ? stary.open : null;
+  document.querySelectorAll('.mini').forEach(x => x.remove()); if (!oferta || !(oferta.stanowisko || oferta.pola.length || wym.length)) return;
+  const pokrycie = jestWyn && wyn?.length > 1 ? new Map(wyn[0].linia.map((o, i) => [o.w.tekst, [wyn.filter(r => r.linia[i].v >= 1).length, wyn.length]])) : null;
+  box.append(rysujOferte(oferta, wym, { pokrycie, adres: adresOferty, otwarta: byl ?? !jestWyn }));
+}
+/** Droga: oferta, CV, scoring. */
+function pokazKroki() { const k = [wym.length > 0, dobre().length > 0 && !czeka, false], teraz = k.indexOf(false); [...$('kroki').children].forEach((li, i) => { li.className = k[i] ? 'zrobione' : i === teraz ? 'teraz' : ''; i === teraz ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); }); }
+/** Dziesięć miejsc na CV: wczytane, czytane i wolne. */
+function pokazMiejsca() {
+  const l = [...kand].sort((a, b) => a.nr - b.nr).map(k => ({ k })), ile = Math.max(0, LIMIT - dobre().length); for (let i = 0; i < Math.min(czeka, ile); i++) l.push({ czyta: true }); while (l.filter(x => !x.k?.blad).length < LIMIT) l.push({});
+  $('miejsca').replaceChildren(...l.map(({ k, czyta }) => {
+    if (!k) return el('li', { className: czyta ? 'czyta' : '' });
+    if (k.blad) return el('li', { className: 'zly', textContent: '!', title: k.blad });
+    const b = el('button', { type: 'button', textContent: k.nr, 'aria-label': `Pokaż ${k.nazwa}` }); b.disabled = !document.body.classList.contains('wyniki'); b.addEventListener('click', () => wybierz(k)); return el('li', { className: 'jest' }, b);
+  }));
 }
 const opis = w => { const r = rozloz(w.tekst); return r.chronione ? 'Pominięte: tego nie wolno brać pod uwagę w rekrutacji.' : r.miekkie ? 'Do oceny na rozmowie, nie wpływa na wynik.' : 'Szukam: ' + [...r.el.filter(e => e.typ !== 'slownik').map(e => e.nazwa), r.el.filter(e => e.typ === 'slownik').map(e => e.nazwa).join(r.albo ? ' lub ' : ', ')].filter(Boolean).join(', '); };
 const wysokosci = () => $('wymagania').querySelectorAll('textarea').forEach(p => { p.style.height = 'auto'; p.style.height = p.scrollHeight + 3 + 'px'; });
@@ -67,14 +88,14 @@ const LIMIT = 10, dobre = () => kand.filter(k => !k.blad);
 function infoCv(pominiete = 0) {
   const n = dobre().length + czeka; $('cv-info').className = pominiete ? 'blad' : 'szary';
   $('cv-info').textContent = pominiete ? `Limit to ${LIMIT} CV naraz. Nie weszło: ${pominiete}. Usuń kogoś, żeby zwolnić miejsce.` : n ? `Wczytane CV: ${n} z ${LIMIT}.` : 'PDF, Word, zdjęcie lub skan. Pliki zostają na tym urządzeniu.';
-  $('dorzuc').textContent = n >= LIMIT ? `Komplet ${LIMIT}/${LIMIT}` : `Dorzuć CV (${n}/${LIMIT})`;
+  pokazMiejsca(); $('dorzuc').textContent = n >= LIMIT ? `Komplet ${LIMIT}/${LIMIT}` : `Dorzuć CV (${n}/${LIMIT})`;
 }
 function wczytajPliki(wszystkie) {
   if (!wszystkie.length) return; const pliki = wszystkie.slice(0, Math.max(0, LIMIT - dobre().length - czeka)), poza = wszystkie.length - pliki.length;
   if (poza) { infoCv(poza); if (!pliki.length) { $('dorzuc').textContent = `Limit ${LIMIT} CV`; return; } }
   const s = sesja; $('scena').hidden = false; if (!czeka) { stanSceny('Otwieram CV…', true); requestAnimationFrame(() => doWidoku($('scena'))); }
   for (const f of pliki) { czeka++; partia++; kolejka = kolejka.then(() => s === sesja ? wczytaj(f, s) : null); }
-  infoCv(poza);
+  infoCv(poza); pokazOferte(); pokazKroki();
 }
 async function wczytaj(plik, s) {
   const k = { nr: ++licznikCv, plik, nazwa: 'Kandydat ' + licznikCv };
@@ -99,7 +120,7 @@ async function wczytaj(plik, s) {
     await animujZamazanie(k, s);
   } catch (e) { console.error(e); k.blad = e instanceof Blad ? e.message : 'Nie udało się odczytać tego pliku. Sprawdź to CV samodzielnie.'; }
   if (s !== sesja) return;
-  kand.push(k); czeka--; $('klisza').parentElement.classList.remove('czyta');
+  kand.push(k); czeka--; pokazMiejsca(); $('klisza').parentElement.classList.remove('czyta');
   if (k.blad && !czeka && !kand.some(x => !x.blad)) $('scena').hidden = !k.dok;
   if (k.blad) stanSceny('Tego CV nie udało się ocenić.');
   // jedno CV: jego raport; kilka naraz: najlepszy kandydat
@@ -141,16 +162,16 @@ async function animujZamazanie(k, s) {
 const wyniki = () => ranking(wym, kand.filter(k => !k.blad)), nazwa = k => k.jawny ? k.plik.name : k.nazwa;
 let rysowanyDla = null;
 function odswiez(druk) {
-  if (czeka) return;                       // raport wychodzi dopiero, gdy wszystkie CV są gotowe
+  pokazKroki(); if (czeka) return;       // raport wychodzi dopiero, gdy wszystkie CV są gotowe
   const wyn = wyniki(), zle = kand.filter(k => k.blad), sa = wyn.length && wyn[0].wynik !== null;
   if (!wyn.some(r => r.k === otwarty)) otwarty = wyn[0]?.k || null;
   $('zle').hidden = !zle.length; $('zle').replaceChildren(...zle.map(k => el('li', {}, el('strong', { textContent: k.plik.name + ': ' }), k.blad)));
   // po scoringu wyniki idą na górę, a oferta i dodawanie CV pod raport
-  document.body.classList.toggle('wyniki', !!sa); sa ? $('druk-cale').after($('arkusze')) : document.querySelector('header').after($('arkusze'));
-  $('board').hidden = $('druk-cale').hidden = !sa; $('porownanie').hidden = $('czat').hidden = !sa || wyn.length < 2; if (!sa) { rysowanyDla = null; zwinRaport(); $('raport-koncowy').hidden = true; return; }
+  document.body.classList.toggle('wyniki', !!sa); sa ? $('wiadomosci').after($('arkusze')) : $('kroki').after($('arkusze'));
+  $('board').hidden = $('druk-cale').hidden = $('wiadomosci').hidden = !sa; pokazOferte(wyn); pokazMiejsca(); $('porownanie').hidden = $('czat').hidden = !sa || wyn.length < 2; if (!sa) { rysowanyDla = null; zwinRaport(); $('raport-koncowy').hidden = true; return; }
   $('raport-koncowy').hidden = false; if (zlozony) zlozRaport(); // nowe CV lub poprawiona oferta odświeża gotowy raport
   $('scena').hidden = true; pokazKarty(wyn); if (wyn.length > 1) { pokazPorownanie(wyn); podpowiedzi(wyn); }
-  pokazRaport(wyn.find(r => r.k === otwarty));
+  pokazRaport(wyn.find(r => r.k === otwarty)); pokazWiadomosci(wyn);
   if (druk) { rozkrec($('board'), spokojnie()); rozkrec($('porownanie'), spokojnie()); drukuj(); }
   if (rysowanyDla !== otwarty) { rysowanyDla = otwarty; pokazStrony(); }
 }
@@ -196,6 +217,23 @@ function zapytaj(t) {
   box.append(el('div', { className: 'ja', textContent: t }), bot); box.scrollTop = box.scrollHeight;
 }
 $('czat-form').addEventListener('submit', e => { e.preventDefault(); zapytaj($('pytanie').value); $('pytanie').value = ''; });
+
+// ---------- wiadomości do kandydatów ----------
+let wiad = { nr: null, rodzaj: null, klucz: '' };
+function pokazWiadomosci(wyn, wymus) {
+  if (!wyn.some(r => r.k.nr === wiad.nr) || (!wymus && wiad.nr !== otwarty?.nr)) wiad = { nr: otwarty?.nr ?? wyn[0].k.nr, rodzaj: null, klucz: '' };
+  const r = wyn.find(x => x.k.nr === wiad.nr), rodzaj = wiad.rodzaj || domyslna(r.werdykt.typ);
+  $('wiad-kto').replaceChildren(...[...wyn].sort((a, b) => a.k.nr - b.k.nr).map(x => el('option', { value: x.k.nr, textContent: `${nazwa(x.k)}: ${x.wynik}, ${x.werdykt.tekst.toLowerCase()}`, selected: x === r })));
+  $('wiad-rodzaj').replaceChildren(...RODZAJE.map(([v, t]) => { const b = el('button', { type: 'button', textContent: t }); b.setAttribute('aria-pressed', v === rodzaj); b.addEventListener('click', () => { wiad.rodzaj = v; pokazWiadomosci(wyniki(), true); }); return b; }));
+  const klucz = [r.k.nr, rodzaj, r.wynik, oferta?.stanowisko].join('|'); if (klucz !== wiad.klucz) { // nie nadpisujemy tego, co ktoś już poprawił ręcznie
+    wiad.klucz = klucz; const u = uzasadnij(r), atuty = [...new Set(u.plusy.flatMap(o => rozloz(o.w.tekst).el.filter(e => e.typ === 'slownik' || e.typ === 'jezyk').map(e => e.typ === 'jezyk' ? 'język ' + e.nazwa.split(' ')[0] : /^(?:Księg|Obsług|Sprzeda|Rekrut|Faktur|Kadry|Negocj|Magaz|Logist|Zakup|Produk|Raport|Zarządz|Admin|Analiz|Konta|Ewid|Drukar|Archiw|Naucz|Opieka|System|Sprzęt|Sieci|Wózki|Kasa)/.test(e.nazwa) ? e.nazwa[0].toLowerCase() + e.nazwa.slice(1) : e.nazwa)))], m = wiadomosc(rodzaj, { u, atuty, oferta: oferta || {} });
+    $('wiad-temat').value = m.temat; $('wiad-tresc').value = m.tresc;
+  }
+  $('wiad-tresc').style.height = 'auto'; $('wiad-tresc').style.height = $('wiad-tresc').scrollHeight + 4 + 'px'; $('wiad-mail').textContent = r.k.kontakt?.mail ? 'Otwórz w poczcie' : 'Otwórz w poczcie (bez adresu)';
+}
+$('wiad-kto').addEventListener('change', () => { wiad = { nr: +$('wiad-kto').value, rodzaj: null, klucz: '' }; pokazWiadomosci(wyniki(), true); });
+$('wiad-kopiuj').addEventListener('click', async () => { const b = $('wiad-kopiuj'); try { await navigator.clipboard.writeText($('wiad-tresc').value); b.textContent = 'Skopiowano'; } catch { b.textContent = 'Nie udało się'; } setTimeout(() => b.textContent = 'Kopiuj treść', 2000); });
+$('wiad-mail').addEventListener('click', () => { const k = kand.find(x => x.nr === wiad.nr); location.href = `mailto:${encodeURIComponent(k?.kontakt?.mail || '').replace('%40', '@')}?subject=${encodeURIComponent($('wiad-temat').value)}&body=${encodeURIComponent($('wiad-tresc').value.replace(/\n/g, '\r\n'))}`; });
 
 const punktyWym = o => [{ v: 100, podpis: 'Oferta' }, ...(o.skladowe.length > 1 && o.skladowe.length < 4 && !o.albo ? o.skladowe : [{ nazwa: 'W CV', v: o.v }]).map(x => ({ v: x.v * 100, podpis: x.nazwa, zly: x.v < 1 }))];
 const rodzaj = o => o.w.rodzaj === 'musi' ? 'Must have' : 'Nice to have';
@@ -275,14 +313,14 @@ let zlozony = false, plikRaportu = null, nrRaportu = 0;
 const stanRaportu = (t, k = 'szary') => { $('rk-stan').textContent = t; $('rk-stan').className = k; };
 function zwinRaport() { zlozony = false; plikRaportu = null; nrRaportu++; $('rk-tresc').replaceChildren(); $('rk-arkusz').hidden = true; $('rk-zapisz').hidden = true; $('rk-generuj').hidden = false; stanRaportu(''); }
 async function zlozRaport() {
-  const nr = ++nrRaportu, wyn = wyniki(), tekst = $('ogloszenie').value.trim(), oferta = podsumuj({ tekst, tytul: zrodloOgl?.tytul, ld: zrodloOgl?.ld });
-  const d = zestaw(wyn, { oferta, kontakty: $('rk-kontakty').checked }); zlozony = true; plikRaportu = null;
+  const nr = ++nrRaportu, wyn = wyniki(), tekst = $('ogloszenie').value.trim(), dane = podsumuj({ tekst, tytul: zrodloOgl?.tytul, ld: zrodloOgl?.ld });
+  const d = zestaw(wyn, { oferta: dane, kontakty: $('rk-kontakty').checked }); zlozony = true; plikRaportu = null;
   $('rk-arkusz').hidden = false; $('rk-generuj').hidden = true; $('rk-zapisz').hidden = false; $('rk-zapisz').disabled = true;
   const cs = getComputedStyle($('rk-arkusz')), W = $('rk-arkusz').clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), otwarte = [...$('rk-tresc').querySelectorAll('details')].map(x => x.open);
   $('rk-tresc').replaceChildren(...pokazZestawienie(d, W)); const karty = [...$('rk-tresc').querySelectorAll('details')]; if (otwarte.length === karty.length) karty.forEach((x, i) => { x.open = otwarte[i]; });
   // PDF powstaje od razu, żeby przycisk zapisu działał bez czekania (iPhone wymaga reakcji zaraz po stuknięciu)
   stanRaportu('Składam PDF…', 'szary praca');
-  try { const { raportPdf } = await import('./raport-pdf.js?v=14'), f = await raportPdf(d); if (nr !== nrRaportu) return; plikRaportu = f; $('rk-zapisz').disabled = false; stanRaportu(d.kontakty ? 'Raport gotowy. Są w nim imiona i telefony, więc uważaj, komu go wysyłasz.' : 'Raport gotowy, bez imion i telefonów.'); }
+  try { const { raportPdf } = await import('./raport-pdf.js?v=16'), f = await raportPdf(d); if (nr !== nrRaportu) return; plikRaportu = f; $('rk-zapisz').disabled = false; stanRaportu(d.kontakty ? 'Raport gotowy. Są w nim imiona i telefony, więc uważaj, komu go wysyłasz.' : 'Raport gotowy, bez imion i telefonów.'); }
   catch (e) { if (nr !== nrRaportu) return; console.error(e); stanRaportu('Raport jest na ekranie, ale nie udało się zrobić PDF. Odśwież stronę i spróbuj ponownie.', 'blad'); }
 }
 $('rk-generuj').addEventListener('click', () => { zlozRaport(); doWidoku($('raport-koncowy')); });
@@ -296,6 +334,7 @@ $('rk-zapisz').addEventListener('click', () => plikRaportu && zapiszPlik(plikRap
 function odNowa() { $('rk-kontakty').checked = true; sesja++; proba++; czeka = partia = 0; kand = []; wym = []; otwarty = null; licznikCv = 0; para = []; kontekst = {}; $('rozmowa').replaceChildren(); zrodloOgl = null; $('ogloszenie').value = $('link').value = ''; $('scena').hidden = true; $('tresc-ogl').open = $('wymagania-sekcja').open = false; analizuj(); infoCv(); }
 $('wyczysc').addEventListener('click', () => { odNowa(); scrollTo(0, 0); });
 $('przyklad').addEventListener('click', async () => {
-  odNowa(); const p = await import('./przyklad.js?v=14'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
+  odNowa(); const p = await import('./przyklad.js?v=16'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
   wczytajPliki(p.CV.map((t, i) => new File([t], `przyklad-${i + 1}.txt`, { type: 'text/plain' })));
 });
+infoCv(); pokazKroki();

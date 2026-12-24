@@ -52,6 +52,22 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:
 #powitanie.znika{opacity:0;transition:opacity .42s;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.wskaz{animation:pow-pole 1.1s .5s 4 ease-in-out}@keyframes pow-pole{50%{background:var(--marker);border-color:var(--dlugopis)}}}
 @media(prefers-reduced-motion:reduce){.wskaz{background:var(--marker)!important}}
+/* droga: linia z trzema punktami */
+#kroki{display:grid;grid-template-columns:repeat(3,1fr);position:relative;font-weight:600}#kroki li{display:grid;justify-items:center;gap:7px;position:relative;color:var(--przyg)}#kroki li::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--mata);border:3px solid var(--kreska);z-index:1;transition:background .3s,border-color .3s}#kroki li+li::after{content:"";position:absolute;right:50%;top:7.5px;width:100%;height:3px;background:var(--kreska);transform-origin:left}#kroki .zrobione,#kroki .teraz{color:var(--jasny)}#kroki .zrobione::before{background:var(--dlugopis);border-color:var(--dlugopis)}#kroki .teraz::before{border-color:var(--dlugopis);background:#fff}#kroki .zrobione+li::after{background:var(--dlugopis);animation:pociag .5s ease-out}@keyframes pociag{from{transform:scaleX(0)}}
+.wyniki #kroki{display:none}
+/* mini podgląd oferty */
+.mini-gniazdo:empty{display:none}.mini{display:block;background:#fff;color:var(--atrament);border:1.5px solid var(--dlugopis);border-radius:3px;overflow:hidden}#mini-scena{width:min(100%,520px)}#mini-wyniki .mini{box-shadow:0 1px 2px rgba(18,50,44,.18)}
+.mini summary{background:var(--dlugopis);color:#fff;text-decoration:none;gap:12px;padding:11px 14px;min-height:62px}.mini-logo{flex:none;width:40px;height:40px;display:grid;place-items:center;background:#fff;color:var(--dlugopis);font:750 17px Nagl,system-ui,sans-serif;border-radius:3px}.mini-tyt{display:grid;line-height:1.25;min-width:0;flex:1;font-weight:400}.mini-tyt strong{font:700 18px/1.2 Nagl,system-ui,sans-serif;overflow-wrap:anywhere}.mini-tyt span{font-size:15px;overflow-wrap:anywhere}
+.mini-strz{flex:none;width:11px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s;margin:0 5px}.mini[open] .mini-strz{transform:translateY(3px) rotate(225deg)}
+.mini .mini-tresc{padding:14px;gap:16px;max-height:340px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:34px;-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}#mini-scena .mini-tresc{max-height:190px}.mini h4{margin:0 0 6px;font:700 16px Nagl,system-ui,sans-serif}.mini-fakty{display:flex;flex-wrap:wrap;gap:8px 20px}.mini-fakty li{display:grid;line-height:1.3}.mini-fakty span{font-size:14px;color:var(--szary)}.mini-fakty b{font-weight:650;font-size:16px}
+.mini-wym{display:grid;gap:6px}.mini-wym li{display:flex;justify-content:space-between;gap:12px;font-size:16px;line-height:1.35;padding-left:12px;border-left:4px solid var(--dlugopis)}.mini-wym li.mile{border-left-color:var(--kreska)}.mini-wym b{white-space:nowrap;font-variant-numeric:tabular-nums}.mini-lista{list-style:disc;padding-left:19px;display:grid;gap:4px;font-size:16px;line-height:1.4}.mini a{color:var(--dlugopis);font-weight:650;min-height:44px;display:inline-flex;align-items:center}
+@media(min-width:860px){#scena:has(.mini){grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:26px}#scena:has(.mini) #scena-stan{grid-column:2}#mini-scena{grid-row:1/3;width:100%}#mini-scena .mini-tresc{max-height:46vh}}
+/* dziesięć miejsc na CV */
+#miejsca{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}#miejsca li{aspect-ratio:5/7;border:1.5px dashed #a9b8b3;border-radius:2px;display:grid;place-items:center;font-weight:700}#miejsca .jest{border:1.5px solid var(--dlugopis);background:linear-gradient(var(--dlugopis),var(--dlugopis)) no-repeat 0 0/100% 5px #fff;color:var(--dlugopis);animation:pow-skok .3s ease-out}#miejsca .zly{border:1.5px solid var(--czerwony);color:var(--czerwony)}#miejsca button{min-height:0;width:100%;height:100%;border:0;padding:0;font-size:15px;opacity:1;color:inherit}#miejsca .czyta{border-style:solid;border-color:var(--dlugopis);animation:miga 1s ease-in-out infinite alternate}@keyframes miga{to{background:#cddcfb}}@keyframes pow-skok{from{transform:translateY(-8px);opacity:0}}
+/* wiadomości */
+#wiad-kto{width:100%;font-weight:650}#wiad-rodzaj{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}#wiad-rodzaj button{padding:6px 10px;line-height:1.2}.pole{display:grid;gap:6px;font-weight:650}.pole input{background:#fff;border:1.5px solid #94a5a0;border-radius:3px;min-height:48px;padding:10px 12px;width:100%}.pole input,.pole textarea{font-weight:400}#wiad-tresc{min-height:260px;line-height:1.5}
+/* podrasowanie */
+button,.btn{transition:transform .08s,background-color .15s}button:active,.btn:active{transform:translateY(1px)}#karty .karta:has(.top){background:linear-gradient(var(--marker),var(--marker)) no-repeat 0 0/100% 7px var(--papier)}@media(hover:hover){.karta:hover{border-color:var(--kreska)}.karta[aria-pressed=true]:hover{border-color:var(--dlugopis)}.glowny:hover{background:#163f9f}}
 /* podgląd zamazywania */
 #scena{display:grid;gap:14px;justify-items:center;scroll-margin-top:14px}#scena h2{justify-self:start}
 .klisza{position:relative;overflow:hidden;line-height:0}.klisza canvas{max-width:100%;max-height:58vh;width:auto;height:auto;display:block}
@@ -79,6 +95,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;p
 .znak{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #94a5a0;vertical-align:-1px}.znak.pelny{background:var(--dlugopis);border-color:var(--dlugopis)}.legenda2{font-size:16px;color:var(--szary)}.legenda2 .znak+.znak{margin-left:14px}
 @media(max-width:560px){.szeroka th,.szeroka td{padding:10px 1px;font-size:15px}.szeroka th:first-child{min-width:114px}.szeroka td,.szeroka thead th+th{min-width:40px}.szeroka td.lepszy span{padding:1px 3px}.pary{grid-template-columns:1fr;gap:0}.pary dd{margin-bottom:10px}}
 .profile{display:grid}.profile details{border-bottom:1px solid var(--linia);padding:4px 0}.profile details[open]{padding-bottom:22px}.profile summary{justify-content:space-between;gap:14px;text-decoration:none;font:650 20px/1.25 Nagl,system-ui,sans-serif;min-height:54px}.profile summary b{font-size:25px}.profile summary span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.profile details>div{gap:16px}.profile details>div>*{min-width:0}
+.liczby{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:18px 14px}.liczby div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px}.liczby dd{font:750 28px/1.1 Nagl,system-ui,sans-serif;letter-spacing:-.03em}.liczby dt{line-height:1.3}.znak.pol{background:linear-gradient(90deg,var(--dlugopis) 50%,transparent 50%);border-color:var(--dlugopis)}.kariera{display:grid;gap:10px;border-left:3px solid var(--dlugopis);padding-left:14px}.kariera li{display:grid;line-height:1.35}
 .ocena{display:grid;gap:14px}.ocena li{display:grid;gap:4px}.ocena .tyt span{font-weight:600}.pytania{list-style:disc;padding-left:20px;display:grid;gap:6px}
 /* raport */
 .szczelina{height:14px;border-radius:8px;background:#12322c;box-shadow:inset 0 3px 5px rgba(0,0,0,.5)}
@@ -102,7 +119,7 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
 #strony{display:grid;gap:14px}#strony canvas{width:100%;height:auto;display:block;border:1px solid var(--linia);background:#fff}.edycja canvas{touch-action:none;cursor:crosshair}
 .zle{display:grid;gap:8px}.zle li{padding:12px 14px;border:1.5px dashed var(--kreska);overflow-wrap:anywhere}
 .tarcza{list-style:disc;padding-left:20px;display:grid;gap:8px}footer{color:var(--przyg);font-size:16px;display:grid;gap:6px;max-width:64ch}footer a,footer button{color:var(--jasny);margin-right:20px;font-weight:600}
-@media(prefers-reduced-motion:reduce){.drukuj #raport,.drukuj .linia,.klisza.czyta::after{animation:none}.klisza.czyta::after{display:none}}
+@media(prefers-reduced-motion:reduce){#kroki li::after,#miejsca li{animation:none!important}.drukuj #raport,.drukuj .linia,.klisza.czyta::after{animation:none}.klisza.czyta::after{display:none}}
 </style>
 </head>
 <body>
@@ -114,7 +131,7 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
     <button id="pow-cicho" class="link" type="button">Wejdź bez dźwięku</button>
   </div>
   <button id="pow-pomin" type="button">Pomiń</button>
-  <audio id="pow-muzyka" src="dzwiek/wejscie.mp3?v=14" preload="auto"></audio>
+  <audio id="pow-muzyka" src="dzwiek/wejscie.mp3?v=16" preload="auto"></audio>
 </section>
 <div class="strona">
   <header>
@@ -122,6 +139,7 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
     <p>Wrzuć ofertę i do 10 CV. Dostaniesz scoring, feedback do każdego wymagania i shortlistę na call z hiring managerem.</p>
     <button id="przyklad" class="link" type="button">Zobacz na przykładzie</button>
   </header>
+  <ol id="kroki" aria-label="Postęp"><li>Oferta</li><li>CV</li><li>Scoring</li></ol>
   <div class="arkusze" id="arkusze">
     <section class="papier arkusz" aria-labelledby="t-oferta">
       <h2 id="t-oferta">Oferta</h2>
@@ -130,7 +148,7 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
         <button class="glowny" type="submit">Wczytaj ofertę</button>
       </form>
       <p id="ogl-stan" class="szary" role="status" hidden></p>
-      <dl id="pod-pola" hidden></dl>
+      <div id="mini-oferta" class="mini-gniazdo"></div>
       <details id="tresc-ogl"><summary>Nie masz linku? Wklej treść</summary><div>
         <textarea id="ogloszenie" aria-label="Treść oferty" placeholder="Wklej treść oferty"></textarea>
         <label class="btn">Wczytaj z pliku lub zdjęcia<input id="ogl-plik" type="file" accept="image/*,.pdf,.docx,.txt"></label>
@@ -144,16 +162,19 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
       <h2 id="t-cv">CV kandydatów</h2>
       <label class="btn glowny duzy">Wrzuć do 10 CV<input id="cv" type="file" multiple accept="image/*,.pdf,.docx,.txt"></label>
       <label class="btn">Zrób zdjęcie CV<input id="zdjecie" type="file" accept="image/*" capture="environment"></label>
+      <ol id="miejsca" aria-label="Miejsca na CV"></ol>
       <p id="cv-info" class="szary" role="status">PDF, Word, zdjęcie lub skan. Pliki zostają na tym urządzeniu.</p>
     </section>
   </div>
   <section id="scena" hidden aria-label="Podgląd zamazywania">
+    <div id="mini-scena" class="mini-gniazdo"></div>
     <div class="papier klisza"><canvas id="klisza"></canvas></div>
     <p id="scena-stan" role="status"></p>
   </section>
   <ul id="zle" class="zle" hidden></ul>
   <section id="board" class="blok" hidden aria-labelledby="t-board">
     <div class="glowa"><h2 id="t-board">Scoring kandydatów</h2><div class="obok"><label for="cv" class="btn" id="dorzuc">Dorzuć CV</label><button id="do-raportu" type="button">Generuj raport</button></div></div>
+    <div id="mini-wyniki" class="mini-gniazdo"></div>
     <ol id="karty"></ol>
   </section>
   <section id="porownanie" class="blok" hidden aria-labelledby="t-por">
@@ -191,10 +212,21 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
       </section>
     </article></div>
   </div>
+  <section id="wiadomosci" class="blok" hidden aria-labelledby="t-wiad">
+    <h2 id="t-wiad">Wiadomości do kandydatów</h2>
+    <div class="papier arkusz2">
+      <p>Gotowy tekst dopasowany do wyniku. Popraw go po swojemu, zanim wyślesz.</p>
+      <select id="wiad-kto" aria-label="Kandydat"></select>
+      <div id="wiad-rodzaj" role="group" aria-label="Rodzaj wiadomości"></div>
+      <label class="pole"><span>Temat</span><input id="wiad-temat" type="text" autocomplete="off"></label>
+      <label class="pole"><span>Treść</span><textarea id="wiad-tresc"></textarea></label>
+      <div class="akcje"><button id="wiad-kopiuj" type="button" class="glowny">Kopiuj treść</button><button id="wiad-mail" type="button">Otwórz w poczcie</button></div>
+    </div>
+  </section>
   <section id="raport-koncowy" class="blok" hidden aria-labelledby="t-rk">
     <h2 id="t-rk">Raport końcowy</h2>
     <div class="papier arkusz2">
-      <p>Wszyscy kandydaci w jednym dokumencie: rekomendacja, lista telefonów, porównanie wymagań i umiejętności, karta każdej osoby i pytania na call.</p>
+      <p>Wszyscy kandydaci w jednym dokumencie: rekomendacja, lista telefonów, pula w liczbach, porównanie wymagań, obowiązków i umiejętności, przebieg kariery, pytania na call i arkusz oceny rozmowy.</p>
       <label class="wybor"><input id="rk-kontakty" type="checkbox" checked><span>Pokaż imiona, telefony i e-maile</span></label>
       <button id="rk-generuj" type="button" class="glowny duzy">Generuj raport</button>
       <button id="rk-zapisz" type="button" class="glowny" hidden>Zapisz raport PDF</button>
@@ -217,9 +249,9 @@ mark{background:var(--marker);color:inherit;padding:2px 4px;box-decoration-break
     <p>Muzyka na wejściu: Ragnar Random, „Downtown Destruction”, CC0.</p>
   </footer>
 </div>
-<script src="wejscie.js?v=14"></script>
-<script src="powitanie.js?v=14"></script>
-<script type="module" src="app.js?v=14"></script>
+<script src="wejscie.js?v=16"></script>
+<script src="powitanie.js?v=16"></script>
+<script type="module" src="app.js?v=16"></script>
 <noscript><style>#powitanie{display:none}</style><p style="padding:20px">Włącz JavaScript, żeby korzystać z tej strony.</p></noscript>
 </body>
 </html>
