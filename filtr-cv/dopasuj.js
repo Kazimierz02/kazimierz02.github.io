@@ -240,8 +240,15 @@ export function staz(linie, teraz = new Date()) {
 // ---------- ocena ----------
 /** linie: [{t: tekst bez danych osobowych, z: to samo po fold()}] */
 export function przygotuj(teksty) { const linie = teksty.map(t => ({ t, z: fold(t) })); return { linie, lata: staz(linie), znaki: teksty.join('').length }; }
-const lat = x => { const n = Math.round(x * 10) / 10; return `${String(n).replace('.', ',')} ${n === 1 ? 'rok' : n % 1 || (n > 1 && n < 5) ? 'roku' : 'lat'}`.replace(/^([234]) roku/, '$1 lata'); };
+export const lat = x => { const n = Math.round(x * 10) / 10; return `${String(n).replace('.', ',')} ${n === 1 ? 'rok' : n % 1 || (n > 1 && n < 5) ? 'roku' : 'lat'}`.replace(/^([234]) roku/, '$1 lata'); };
 
+/** Najwyższy poziom języka w CV i wiersz, z którego go odczytano. */
+function jezykWCv(re, cv) {
+  const wsz = cv.linie.map((l, i) => ({ l, i })).filter(({ l }) => re.test(l.z)); if (!wsz.length) return null;
+  let naj = 0, dow = wsz[0].l;
+  for (const { l, i } of wsz) { const po = l.z.slice(l.z.search(re)), nast = cv.linie[i + 1]?.z || ''; const p = poziom(po.split(/[,;|]\s*(?=\p{L}{5})/u)[0]) || (nast.length < 25 ? poziom(nast) : 0); if (p > naj) { naj = p; dow = l; } }
+  return { naj, dow };
+}
 function element(e, cv) {
   const szukaj = f => cv.linie.find(f), jest = (l, uwaga) => ({ v: 1, dowod: l.t, uwaga }), brak = { v: 0 };
   if (e.typ === 'slownik') { const l = szukaj(l => ma(e.terminy, l.t, l.z)); return l ? jest(l) : brak; }
@@ -250,9 +257,7 @@ function element(e, cv) {
     return tr.length ? { v: v >= .75 ? 1 : v, dowod: tr[0].t } : brak;
   }
   if (e.typ === 'jezyk') {
-    const wsz = cv.linie.map((l, i) => ({ l, i })).filter(({ l }) => e.re.test(l.z)); if (!wsz.length) return brak;
-    let naj = 0, dow = wsz[0].l;
-    for (const { l, i } of wsz) { const po = l.z.slice(l.z.search(e.re)), nast = cv.linie[i + 1]?.z || ''; const p = poziom(po.split(/[,;|]\s*(?=\p{L}{5})/u)[0]) || (nast.length < 25 ? poziom(nast) : 0); if (p > naj) { naj = p; dow = l; } }
+    const p = jezykWCv(e.re, cv); if (!p) return brak; const { naj, dow } = p;
     if (!e.poziom || naj >= e.poziom) return jest(dow);
     return { v: .5, dowod: dow.t, uwaga: naj ? `w CV ok. ${CEFR[naj]}, wymagane ${CEFR[e.poziom]}` : 'poziom niepodany w CV' };
   }
@@ -352,4 +357,45 @@ export function ranking(wym, kandydaci) {
     licz.forEach((o, i) => { o.nr = i + 1; }); r.linia = licz;
     return { ...r, werdykt: werdykt(r) };
   }).sort((a, b) => b.wynik - a.wynik || b.musiOk - a.musiOk || a.k.nr - b.k.nr);
+}
+
+// ---------- fakty o kandydacie do raportu końcowego (nie zmieniają scoringu) ----------
+const TYLKO_RAPORT = `
+Yardi
+CIT|podatk* dochodow* od osob prawn*
+PIT
+Księga główna|ksieg* glown*|general ledger
+Rozrachunki|rozrachunk*
+Zamknięcie miesiąca|zamkniec* miesiac*|month end
+Zamknięcie roku|zamkniec* rok*|zamyk* rok*|year end
+Sprawozdania finansowe|sprawozda* finansow*|financial statement*
+Cash flow|przeplyw* pieniezn*
+Środki trwałe|srodk* trwal*|amortyzacj*
+Podatek odroczony|podat* odroczon*|deferred tax
+Różnice kursowe|roznic* kursow*
+MSSF|IFRS|MSR
+Audyt|audyt*
+Sprawozdania do GUS i NBP|GUS|NBP
+Nieruchomości|nieruchomosc*|real estate
+Tabele przestawne|tabel* przestawn*|pivot*
+Power Query
+Reklamacje|reklamacj*`.trim().split('\n').map(l => { const t = l.split('|'); return { nazwa: t[0], terminy: t.map(wzor) }; });
+// słowa, które w CV zwykle opisują branżę firmy albo zwykłe zdanie, a nie skill: pokazujemy je tylko, gdy oferta o nie pyta
+const OGOLNE = new Set(['Zakupy', 'Produkcja', 'Opieka', 'Mechanika', 'Elektryka', 'Logistyka', 'Magazyn', 'Nauczanie', 'Raportowanie', 'Marketing', 'Sprzedaż', 'ERP', 'Spawanie']);
+const FIRMA = /\bsp\.? ?z ?o|\bs\. ?a\.|\bspolk|\bhurtowni|\bsklep\b|\bmarket\b/;
+/** Konkretne umiejętności z CV: [{ nazwa, dowod, zOferty }] */
+export function skille(cv, wym = []) {
+  const zOferty = new Set(wym.filter(w => w.rodzaj !== 'pomin').flatMap(w => rozloz(w.tekst).el.filter(e => e.typ === 'slownik').map(e => e.nazwa))), out = [];
+  for (const s of [...SLOWNIK, ...TYLKO_RAPORT]) {
+    const o = zOferty.has(s.nazwa); if (OGOLNE.has(s.nazwa) && !o) continue;
+    const l = cv.linie.find(l => (o || !FIRMA.test(l.z)) && ma(s.terminy, l.t, l.z)); if (l) out.push({ nazwa: s.nazwa, dowod: l.t, zOferty: o });
+  }
+  return out;
+}
+/** Staż, wykształcenie, języki i prawo jazdy jednym zdaniem każde. */
+export function fakty(cv) {
+  const wyz = element({ typ: 'edukacja', min: 3 }, cv), sr = element({ typ: 'edukacja', min: 1 }, cv), pj = element({ typ: 'prawko' }, cv);
+  return { staz: cv.lata ? `ok. ${lat(cv.lata)}` : 'brak czytelnych dat', edukacja: wyz.v === 1 ? 'wyższe' : wyz.v ? 'studia w toku' : sr.v ? 'średnie' : 'brak w CV', edukacjaZ: (wyz.v ? wyz : sr).dowod || '',
+    jezyki: Object.entries(JEZYKI).filter(([n]) => n !== 'polski').map(([n, re]) => { const p = jezykWCv(re, cv); return p && `${n}${p.naj ? ' ' + CEFR[p.naj] : ''}`; }).filter(Boolean),
+    prawko: pj.v ? (pj.dowod.match(/kat\w*\.?\s*([A-E]\b(?:\s*[,i]\s*[A-E]\b)*)/) || [])[1] || 'tak' : '' };
 }

@@ -48,7 +48,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:
 #scena-stan{font-weight:600;text-align:center;min-height:1.5em}
 /* scoring */
 .wyniki .strona>header{padding-top:0;gap:4px}.wyniki h1{font-size:30px;max-width:none}.wyniki .strona>header p{display:none}
-.blok{display:grid;gap:18px;scroll-margin-top:14px}.blok>*{min-width:0}.blok>h2,.glowa h2{font-size:clamp(28px,7.6vw,40px);letter-spacing:-.03em}.glowa{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.glowa .btn{background:var(--papier)}
+.blok{display:grid;gap:18px;scroll-margin-top:14px}.blok>*{min-width:0}.blok>h2,.glowa h2{font-size:clamp(28px,7.6vw,40px);letter-spacing:-.03em}.glowa{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.glowa .btn,.glowa button{background:var(--papier)}.obok{display:flex;gap:8px;flex-wrap:wrap}
 #karty{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}#karty li{display:grid}
 .karta{display:grid;gap:3px;justify-items:center;align-content:start;padding:14px 12px 16px;border:2px solid transparent;font-weight:400;line-height:1.3}.karta[aria-pressed=true]{background:var(--papier);color:var(--atrament);border-color:var(--dlugopis)}.karta strong{font-family:Nagl,system-ui,sans-serif;font-size:19px;overflow-wrap:anywhere}.karta .miejsce{justify-self:start;color:var(--szary);font-size:15px;min-height:1.6em}.karta .miejsce.top{background:var(--marker);color:var(--atrament);padding:1px 7px;font-weight:650}
 .licznik{width:100%;max-width:190px;height:auto;display:block}.luk,.wypelnienie{fill:none;stroke-width:9}.luk{stroke:#e3ebe8}.wypelnienie{stroke:var(--dlugopis)}.licznik.b .wypelnienie{stroke:var(--drugi)}.kreski{stroke:#9fb3ac;stroke-width:1}.licznik text{font:750 25px Nagl,system-ui,sans-serif;letter-spacing:-.04em;fill:var(--atrament);font-variant-numeric:tabular-nums}
@@ -59,6 +59,16 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;p
 #rozmowa{display:grid;gap:12px;max-height:60vh;overflow-y:auto;overscroll-behavior:contain;padding:2px}#rozmowa:empty{display:none}#rozmowa>div{display:grid;gap:6px;max-width:92%;overflow-wrap:anywhere}#rozmowa .ja{justify-self:end;background:var(--dlugopis);color:#fff;padding:9px 14px;border-radius:14px 14px 3px 14px}#rozmowa .bot{justify-self:start;background:#eef4f1;padding:12px 15px;border-radius:14px 14px 14px 3px}#rozmowa ul{list-style:disc;padding-left:19px;display:grid;gap:4px}
 #podpowiedzi{display:flex;flex-wrap:wrap;gap:8px}#podpowiedzi button{min-height:44px;padding:0 14px;border-width:1px;font-weight:500;font-size:16px;border-radius:22px}
 #czat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#czat-form input{width:100%;background:#fff;border:1.5px solid #94a5a0;border-radius:3px;min-height:48px;padding:10px 12px}
+/* raport końcowy */
+.wybor{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.wybor input{width:24px;height:24px;flex:none;accent-color:var(--dlugopis)}#rk-stan:empty{display:none}
+#rk-arkusz{padding:30px 18px 34px;display:grid;gap:40px;min-width:0}#rk-arkusz section,#rk-arkusz header{display:grid;gap:14px;padding:0;justify-items:stretch}#rk-arkusz section>*{min-width:0}#rk-arkusz section>h2{border-top:3px solid var(--atrament);padding-top:12px}#rk-arkusz header h2{font-size:clamp(30px,8vw,46px)}
+@media(min-width:760px){#rk-arkusz{padding:44px 48px 52px}}
+.telefony{display:grid}.telefony li{display:grid;gap:5px;padding:16px 0;border-bottom:1px solid var(--linia)}.telefony li:first-child{padding-top:0}.telefony .tyt b{font:750 27px/1 Nagl,system-ui,sans-serif}.kontakt{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding-top:6px}.kontakt a{overflow-wrap:anywhere}.kontakt .btn{text-decoration:none;font-variant-numeric:tabular-nums}.kontakt a:not(.btn){min-height:44px;display:flex;align-items:center;color:var(--dlugopis)}
+.szeroka{overflow-x:auto;-webkit-overflow-scrolling:touch}.szeroka table{width:100%}.szeroka th:first-child{position:sticky;left:0;background:var(--papier);min-width:126px;max-width:340px;font-size:15px;overflow-wrap:break-word;hyphens:auto}.szeroka th small{display:block;color:var(--szary);font-size:14px}.szeroka td,.szeroka thead th+th{text-align:center;width:auto;min-width:43px;white-space:nowrap}.szeroka th,.szeroka td{padding:10px 3px}.szeroka td.lepszy span{padding:1px 4px}.szeroka tfoot *{font-weight:750;border-bottom:0}.szeroka .grupa th{font-weight:650;color:var(--szary);padding-top:18px;max-width:none}.szeroka .fakty td{padding-right:12px;text-align:left;white-space:normal;min-width:104px}.szeroka .fakty th{font-weight:650}.szeroka:has(.fakty) thead th{text-align:left}
+.znak{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #94a5a0;vertical-align:-1px}.znak.pelny{background:var(--dlugopis);border-color:var(--dlugopis)}.legenda2{font-size:16px;color:var(--szary)}.legenda2 .znak+.znak{margin-left:14px}
+@media(max-width:560px){.szeroka th,.szeroka td{padding:10px 1px;font-size:15px}.szeroka th:first-child{min-width:114px}.szeroka td,.szeroka thead th+th{min-width:40px}.szeroka td.lepszy span{padding:1px 3px}.pary{grid-template-columns:1fr;gap:0}.pary dd{margin-bottom:10px}}
+.profile{display:grid}.profile details{border-bottom:1px solid var(--linia);padding:4px 0}.profile details[open]{padding-bottom:22px}.profile summary{justify-content:space-between;gap:14px;text-decoration:none;font:650 20px/1.25 Nagl,system-ui,sans-serif;min-height:54px}.profile summary b{font-size:25px}.profile summary span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.profile details>div{gap:16px}.profile details>div>*{min-width:0}
+.ocena{display:grid;gap:14px}.ocena li{display:grid;gap:4px}.ocena .tyt span{font-weight:600}.pytania{list-style:disc;padding-left:20px;display:grid;gap:6px}
 /* raport */
 .szczelina{height:14px;border-radius:8px;background:#12322c;box-shadow:inset 0 3px 5px rgba(0,0,0,.5)}
 #druk{padding:0 10px;margin-top:-37px;scroll-margin-top:20px}#raport{padding:30px 18px 34px;display:grid;gap:36px;border-radius:0 0 3px 3px}
@@ -122,7 +132,7 @@ footer{color:var(--przyg);font-size:16px;display:grid;gap:6px;max-width:64ch}foo
   </section>
   <ul id="zle" class="zle" hidden></ul>
   <section id="board" class="blok" hidden aria-labelledby="t-board">
-    <div class="glowa"><h2 id="t-board">Scoring kandydatów</h2><label for="cv" class="btn" id="dorzuc">Dorzuć CV</label></div>
+    <div class="glowa"><h2 id="t-board">Scoring kandydatów</h2><div class="obok"><label for="cv" class="btn" id="dorzuc">Dorzuć CV</label><button id="do-raportu" type="button">Generuj raport</button></div></div>
     <ol id="karty"></ol>
   </section>
   <section id="porownanie" class="blok" hidden aria-labelledby="t-por">
@@ -160,12 +170,23 @@ footer{color:var(--przyg);font-size:16px;display:grid;gap:6px;max-width:64ch}foo
       </section>
     </article></div>
   </div>
+  <section id="raport-koncowy" class="blok" hidden aria-labelledby="t-rk">
+    <h2 id="t-rk">Raport końcowy</h2>
+    <div class="papier arkusz2">
+      <p>Wszyscy kandydaci w jednym dokumencie: rekomendacja, lista telefonów, porównanie wymagań i umiejętności, karta każdej osoby i pytania na call.</p>
+      <label class="wybor"><input id="rk-kontakty" type="checkbox" checked><span>Pokaż imiona, telefony i e-maile</span></label>
+      <button id="rk-generuj" type="button" class="glowny duzy">Generuj raport</button>
+      <button id="rk-zapisz" type="button" class="glowny" hidden>Zapisz raport PDF</button>
+      <p id="rk-stan" role="status"></p>
+    </div>
+    <article id="rk-arkusz" class="papier" hidden><div id="rk-tresc" style="display:contents"></div></article>
+  </section>
   <footer>
     <p>Scoring powstaje z samego tekstu CV: strona szuka słów z oferty i ich zamienników. Finalny call należy do człowieka.</p>
     <p>Link do oferty otwiera usługa Jina Reader. CV nie są nigdzie wysyłane i znikają po zamknięciu karty.</p>
     <p><button id="wyczysc" class="link" type="button">Zacznij od nowa</button><a href="../zamazywarka/">Zamazywarka zdjęć</a></p>
   </footer>
 </div>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

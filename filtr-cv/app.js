@@ -1,10 +1,13 @@
-import { otworz, zapiszPdf, Blad } from './czytaj.js?v=9';
-import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj } from './dopasuj.js?v=9';
-import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=9';
-import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=9';
-import { odpowiedz } from './czat.js?v=9';
-import { znajdzDane } from '../zamazywarka/dane.js?v=9';
-import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=9';
+import { otworz, zapiszPdf, Blad } from './czytaj.js?v=10';
+import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj } from './dopasuj.js?v=10';
+import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=10';
+import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=10';
+import { odpowiedz } from './czat.js?v=10';
+import { znajdzKontakt } from './kontakt.js?v=10';
+import { zestaw } from './zestawienie.js?v=10';
+import { pokazZestawienie } from './raport.js?v=10';
+import { znajdzDane } from '../zamazywarka/dane.js?v=10';
+import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=10';
 const $ = id => document.getElementById(id);
 const el = (tag, wl = {}, ...dz) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(wl)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...dz.filter(d => d != null)); return e; };
 const spokojnie = () => matchMedia('(prefers-reduced-motion: reduce)').matches, czekaj = ms => new Promise(r => setTimeout(r, ms));
@@ -80,6 +83,7 @@ async function wczytaj(plik, s) {
     k.dok = await otworz(plik, c => pokazCzytanie(c));
     const linie = k.dok.strony.flatMap((s, nr) => s.linie.map(l => ({ nr, words: l.words.map(w => ({ ...w, y: w.y + nr * KROK })) })));
     const traf = znajdzDane(linie, { cv: true });
+    k.kontakt = znajdzKontakt(linie, traf);
     k.cv = przygotuj(linie.map(l => l.words.filter(w => !traf.has(w)).map(w => w.text).join(' ')).filter(t => t.trim()));
     k.pola = k.dok.strony.map((s, nr) => linie.filter(l => l.nr === nr).flatMap(l => {
       const out = [];                      // sąsiednie słowa w jednym polu, żeby odstępy nie zdradzały ich długości
@@ -143,7 +147,8 @@ function odswiez(druk) {
   $('zle').hidden = !zle.length; $('zle').replaceChildren(...zle.map(k => el('li', {}, el('strong', { textContent: k.plik.name + ': ' }), k.blad)));
   // po scoringu wyniki idą na górę, a oferta i dodawanie CV pod raport
   document.body.classList.toggle('wyniki', !!sa); sa ? $('druk-cale').after($('arkusze')) : document.querySelector('header').after($('arkusze'));
-  $('board').hidden = $('druk-cale').hidden = !sa; $('porownanie').hidden = $('czat').hidden = !sa || wyn.length < 2; if (!sa) { rysowanyDla = null; return; }
+  $('board').hidden = $('druk-cale').hidden = !sa; $('porownanie').hidden = $('czat').hidden = !sa || wyn.length < 2; if (!sa) { rysowanyDla = null; zwinRaport(); $('raport-koncowy').hidden = true; return; }
+  $('raport-koncowy').hidden = false; if (zlozony) zlozRaport(); // nowe CV lub poprawiona oferta odświeża gotowy raport
   $('scena').hidden = true; pokazKarty(wyn); if (wyn.length > 1) { pokazPorownanie(wyn); podpowiedzi(wyn); }
   pokazRaport(wyn.find(r => r.k === otwarty));
   if (druk) { rozkrec($('board'), spokojnie()); rozkrec($('porownanie'), spokojnie()); drukuj(); }
@@ -263,12 +268,34 @@ $('usun').addEventListener('click', () => { kand = kand.filter(k => k !== otwart
 $('pobierz').addEventListener('click', async () => {
   if (edycja()) $('edytuj').click();
   const k = otwarty, blob = await zapiszPdf([...$('strony').children]), plik = new File([blob], `kandydat-${k.nr}-zamazane.pdf`, { type: 'application/pdf' });
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [plik] })) try { await navigator.share({ files: [plik] }); return; } catch (e) { if (e.name === 'AbortError') return; }
-  const a = el('a', { href: URL.createObjectURL(blob), download: plik.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  zapiszPlik(plik);
 });
-function odNowa() { sesja++; proba++; czeka = partia = 0; kand = []; wym = []; otwarty = null; licznikCv = 0; para = []; kontekst = {}; $('rozmowa').replaceChildren(); zrodloOgl = null; $('ogloszenie').value = $('link').value = ''; $('scena').hidden = true; $('tresc-ogl').open = $('wymagania-sekcja').open = false; analizuj(); infoCv(); }
+// ---------- raport końcowy ----------
+let zlozony = false, plikRaportu = null, nrRaportu = 0;
+const stanRaportu = (t, k = 'szary') => { $('rk-stan').textContent = t; $('rk-stan').className = k; };
+function zwinRaport() { zlozony = false; plikRaportu = null; nrRaportu++; $('rk-tresc').replaceChildren(); $('rk-arkusz').hidden = true; $('rk-zapisz').hidden = true; $('rk-generuj').hidden = false; stanRaportu(''); }
+async function zlozRaport() {
+  const nr = ++nrRaportu, wyn = wyniki(), tekst = $('ogloszenie').value.trim(), oferta = podsumuj({ tekst, tytul: zrodloOgl?.tytul, ld: zrodloOgl?.ld });
+  const d = zestaw(wyn, { oferta, kontakty: $('rk-kontakty').checked }); zlozony = true; plikRaportu = null;
+  $('rk-arkusz').hidden = false; $('rk-generuj').hidden = true; $('rk-zapisz').hidden = false; $('rk-zapisz').disabled = true;
+  const cs = getComputedStyle($('rk-arkusz')), W = $('rk-arkusz').clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), otwarte = [...$('rk-tresc').querySelectorAll('details')].map(x => x.open);
+  $('rk-tresc').replaceChildren(...pokazZestawienie(d, W)); const karty = [...$('rk-tresc').querySelectorAll('details')]; if (otwarte.length === karty.length) karty.forEach((x, i) => { x.open = otwarte[i]; });
+  // PDF powstaje od razu, żeby przycisk zapisu działał bez czekania (iPhone wymaga reakcji zaraz po stuknięciu)
+  stanRaportu('Składam PDF…', 'szary praca');
+  try { const { raportPdf } = await import('./raport-pdf.js?v=10'), f = await raportPdf(d); if (nr !== nrRaportu) return; plikRaportu = f; $('rk-zapisz').disabled = false; stanRaportu(d.kontakty ? 'Raport gotowy. Są w nim imiona i telefony, więc uważaj, komu go wysyłasz.' : 'Raport gotowy, bez imion i telefonów.'); }
+  catch (e) { if (nr !== nrRaportu) return; console.error(e); stanRaportu('Raport jest na ekranie, ale nie udało się zrobić PDF. Odśwież stronę i spróbuj ponownie.', 'blad'); }
+}
+$('rk-generuj').addEventListener('click', () => { zlozRaport(); doWidoku($('raport-koncowy')); });
+$('rk-kontakty').addEventListener('change', () => { if (zlozony) zlozRaport(); });
+$('do-raportu').addEventListener('click', () => { if (!zlozony) zlozRaport(); doWidoku($('raport-koncowy')); });
+async function zapiszPlik(plik) {
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [plik] })) try { await navigator.share({ files: [plik] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  const a = el('a', { href: URL.createObjectURL(plik), download: plik.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$('rk-zapisz').addEventListener('click', () => plikRaportu && zapiszPlik(plikRaportu));
+function odNowa() { $('rk-kontakty').checked = true; sesja++; proba++; czeka = partia = 0; kand = []; wym = []; otwarty = null; licznikCv = 0; para = []; kontekst = {}; $('rozmowa').replaceChildren(); zrodloOgl = null; $('ogloszenie').value = $('link').value = ''; $('scena').hidden = true; $('tresc-ogl').open = $('wymagania-sekcja').open = false; analizuj(); infoCv(); }
 $('wyczysc').addEventListener('click', () => { odNowa(); scrollTo(0, 0); });
 $('przyklad').addEventListener('click', async () => {
-  odNowa(); const p = await import('./przyklad.js?v=9'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
+  odNowa(); const p = await import('./przyklad.js?v=10'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
   wczytajPliki(p.CV.map((t, i) => new File([t], `przyklad-${i + 1}.txt`, { type: 'text/plain' })));
 });

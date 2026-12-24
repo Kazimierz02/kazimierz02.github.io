@@ -9,13 +9,15 @@ Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dop
 5. Czat o kandydatach (`czat.js`): porównania, gapy, staż, „kto zna Excela”, pytania na call. Działa bez AI, rozpoznaje kilka rodzajów pytań i odpowiada tylko z CV i scoringu.
 6. Feedback do każdego CV: skąd ten score (straty zawsze sumują się do wyniku), gdzie kandydat nie dowozi i dlaczego, gdzie dowozi. Każde wymaganie ma wykres liniowy.
 
+7. Raport końcowy (`zestawienie.js`, `raport.js`, `raport-pdf.js`): rekomendacja, lista telefonów, macierz wymagań i umiejętności, wykresy, różnice między miejscami, karta każdej osoby i pytania na call. PDF powstaje w przeglądarce. Imiona i telefony (`kontakt.js`) można wyłączyć jednym polem.
+
 **Jak liczy:** szuka słów i ich synonimów (`dopasuj.js`), poziomu języka, wykształcenia, prawa jazdy i lat pracy z dat. Konieczne wymaganie waży 3, mile widziane 1. Cechy miękkie nie wpływają na wynik. Wymagania dotyczące wieku, płci itp. są pomijane.
 
 **Ograniczenia:** nie rozumie sensu tekstu, tylko szuka słów, więc może pominąć dobrego kandydata, który opisał doświadczenie inaczej. Staż to suma wszystkich prac, nie tylko tych w branży. Decyzję podejmuje człowiek.
 
 **Link do ogłoszenia:** strona na GitHub Pages nie może sama otworzyć innej witryny, więc robi to [Jina Reader](https://jina.ai/reader). Dostaje tylko adres ogłoszenia, z odizolowanej ramki `pobierz.html`, która nie ma dostępu do CV. Bez klucza jest limit zapytań na minutę, a część portali blokuje odczyt. Wtedy trzeba wkleić treść.
 
-Zamazywanie pochodzi z [Zamazywarki](../zamazywarka/). Testy: `node test/dopasuj.test.mjs` i `node test/czat.test.mjs`. Uruchom lokalnie z głównego folderu repo: `python3 -m http.server`.
+Zamazywanie pochodzi z [Zamazywarki](../zamazywarka/). Testy: `node test/dopasuj.test.mjs`, `node test/czat.test.mjs` i `node test/raport.test.mjs`. Uruchom lokalnie z głównego folderu repo: `python3 -m http.server`.
 
 Biblioteki: [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [fflate](https://github.com/101arrowz/fflate) (MIT). Kroje: Bricolage Grotesque i Figtree (OFL), w `fonty/`. Licencje w `vendor/` i `fonty/`.
 
