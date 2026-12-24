@@ -1,38 +1,52 @@
-// Powitanie z animacją i głosem. Imię bierzemy z końcówki linku (#Natalia): ta część adresu nie jest wysyłana na serwer i nie ma jej w kodzie strony.
+// Powitanie: drzwi biura, animacja (wejscie.js), muzyka i głos. Imię bierzemy z końcówki linku (#Natalia):
+// ta część adresu nie jest wysyłana na serwer i nie ma jej w kodzie strony.
 (() => {
-  const $ = id => document.getElementById(id), box = $('powitanie'), strona = document.querySelector('.strona'), KLUCZ = 'imie-powitania';
+  const $ = id => document.getElementById(id), box = $('powitanie'), plotno = $('pow-plotno'), strona = document.querySelector('.strona'), KLUCZ = 'imie-powitania', { rysuj, FINAL, KONIEC } = globalThis.wejscie;
   const poprawne = t => { try { t = decodeURIComponent(t).normalize('NFC').trim(); } catch { return ''; } return /^\p{L}[\p{L}\- ]{1,19}$/u.test(t) ? t[0].toUpperCase() + t.slice(1) : ''; };
   let imie = poprawne(location.hash.slice(1));
   // zapamiętane tylko w tej przeglądarce, żeby powitanie działało też po wejściu bez imienia w linku
   try { if (imie) localStorage.setItem(KLUCZ, imie); else imie = poprawne(localStorage.getItem(KLUCZ) || ''); } catch { /* tryb prywatny */ }
-  if (imie) $('pow-imie').textContent = imie + '!'; else { $('pow-czesc').textContent = 'Cześć!'; $('pow-imie').hidden = true; }
+  $('pow-tyt').textContent = imie ? `Cześć, ${imie}!` : 'Cześć!';
   strona.inert = true; document.documentElement.classList.add('wita');
 
+  const g = plotno.getContext('2d'); let W = 0, H = 0, start = null, stan = 'drzwi', muzyka = null, zGlosem = false, powiedziane = false;
+  const klatka = t => { g.setTransform(plotno.width / W, 0, 0, plotno.height / H, 0, 0); rysuj(g, W, H, t, imie); };
+  function rozmiar() { W = innerWidth; H = innerHeight; const q = Math.min(2, devicePixelRatio || 1); plotno.width = W * q; plotno.height = H * q; if (stan === 'drzwi') klatka(0); }
+  rozmiar(); addEventListener('resize', rozmiar);
+  document.fonts?.load('700 40px Nagl', 'Cześć, Natalia').then(() => document.fonts.load('600 16px Tekst', 'Specjalistka')).then(() => stan === 'drzwi' && klatka(0)).catch(() => {});
+
   const mowa = window.speechSynthesis; mowa?.getVoices();   // pierwsze wywołanie tylko uruchamia ładowanie głosów
-  function powiedz() {
+  function powiedz(tekst, glosnosc = 1) {
     if (!mowa || !window.SpeechSynthesisUtterance) return;
     // tylko głos zainstalowany na urządzeniu: niektóre przeglądarki mają też głosy, które wysyłają tekst do internetu
-    const glosy = mowa.getVoices(), pl = glosy.filter(g => /^pl/i.test(g.lang) && g.localService); if (glosy.length && !pl.length) return;
-    const w = new SpeechSynthesisUtterance(`Cześć${imie ? ', ' + imie : ''}! Witamy w porównywarce kandydatów. Wklej tutaj link do oferty i wrzuć CV.`);
-    w.lang = 'pl-PL'; if (pl.length) w.voice = pl.find(g => /zosia|ewa|paulina|zofia/i.test(g.name)) || pl[0]; w.rate = 1.03; w.pitch = 1.08; mowa.cancel(); mowa.speak(w);
+    const glosy = mowa.getVoices(), pl = glosy.filter(v => /^pl/i.test(v.lang) && v.localService); if (glosy.length && !pl.length) return;
+    const w = new SpeechSynthesisUtterance(tekst); w.lang = 'pl-PL'; if (pl.length) w.voice = pl.find(v => /zosia|ewa|paulina|zofia/i.test(v.name)) || pl[0]; w.volume = glosnosc; w.pitch = 1.05; mowa.speak(w);
   }
-  function dzwonek() {                                      // trzy ciepłe dźwięki w górę, bez pliku audio
-    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    const a = new A(), t0 = a.currentTime + .03; a.resume?.();
-    [523.25, 659.25, 783.99].forEach((f, i) => [[1, .16], [2, .05]].forEach(([k, sila]) => {
-      const o = a.createOscillator(), g = a.createGain(), t = t0 + i * .13; o.type = 'sine'; o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(sila, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .9); o.connect(g).connect(a.destination); o.start(t); o.stop(t + 1);
-    }));
-    setTimeout(() => a.close().catch(() => {}), 1800);
+  function wejdz(dzwiek) {
+    if (stan !== 'drzwi') return; stan = 'gra'; zGlosem = dzwiek; box.classList.add('gra'); $('pow-pomin').focus({ preventScroll: true });
+    const rusz = () => { if (start === null && stan === 'gra') { start = performance.now(); requestAnimationFrame(petla); } };
+    if (dzwiek) {
+      try { mowa?.cancel(); powiedz('.', 0); } catch { /* bez głosu */ }  // iPhone pozwala mówić później tylko, gdy głos ruszył przy stuknięciu
+      try { muzyka = $('pow-muzyka'); muzyka.currentTime = 0; muzyka.play().then(rusz, rusz); } catch { rusz(); }
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { mow(); return zakoncz(false); }
+    setTimeout(rusz, dzwiek ? 450 : 0);
   }
-  let koniec = false;
-  function wejdz(glos) {
-    if (koniec) return; koniec = true;
-    if (glos) { try { dzwonek(); } catch { /* bez dźwięku też działa */ } try { powiedz(); } catch { /* jw. */ } }
-    strona.inert = false; document.documentElement.classList.remove('wita'); box.classList.add('znika');
+  function mow() { if (zGlosem && !powiedziane) { powiedziane = true; try { powiedz(`Cześć${imie ? ', ' + imie : ''}! Witamy w porównywarce. Wszystko gotowe do pracy. Wklej link do oferty i wrzuć CV.`); } catch { /* bez głosu */ } } }
+  function petla(teraz) {
+    if (stan !== 'gra') return; const t = Math.max(0, (teraz - start) / 1000);
+    klatka(t); if (t >= FINAL + .55) mow(); t >= KONIEC ? zakoncz(false) : requestAnimationFrame(petla);
+  }
+  function zakoncz(pominiete) {
+    if (stan === 'koniec') return; stan = 'koniec';
+    if (pominiete) { mowa?.cancel(); if (muzyka) { const m = muzyka, z = setInterval(() => { try { m.volume = Math.max(0, m.volume - .12); } catch { m.volume = 0; } if (m.volume <= 0 || iosGlosnosc(m)) { m.pause(); clearInterval(z); } }, 30); } }
+    strona.inert = false; document.documentElement.classList.remove('wita'); box.classList.add('znika'); removeEventListener('resize', rozmiar);
     const link = $('link'); link.classList.add('wskaz'); link.addEventListener('input', () => link.classList.remove('wskaz'), { once: true }); setTimeout(() => link.classList.remove('wskaz'), 9000);
-    setTimeout(() => { box.remove(); if (matchMedia('(pointer: fine)').matches) link.focus({ preventScroll: true }); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700);
+    setTimeout(() => { box.hidden = true; plotno.width = plotno.height = 0; if (matchMedia('(pointer: fine)').matches) link.focus({ preventScroll: true }); }, 450);
   }
-  $('pow-start').addEventListener('click', () => wejdz(true)); $('pow-cicho').addEventListener('click', () => wejdz(false));
-  box.addEventListener('keydown', e => { if (e.key === 'Escape') wejdz(false); }); box.focus({ preventScroll: true });
-  addEventListener('pagehide', () => mowa?.cancel());
+  const iosGlosnosc = m => m.volume === 1;                  // iPhone nie pozwala zmieniać głośności ze strony, wtedy po prostu wyłączamy
+  $('pow-start').addEventListener('click', () => wejdz(true)); $('pow-cicho').addEventListener('click', () => wejdz(false)); $('pow-pomin').addEventListener('click', () => zakoncz(true));
+  plotno.addEventListener('click', () => { if (stan === 'drzwi') wejdz(true); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && stan !== 'koniec') zakoncz(true); }); box.focus({ preventScroll: true });
+  addEventListener('pagehide', () => { mowa?.cancel(); muzyka?.pause(); });
 })();

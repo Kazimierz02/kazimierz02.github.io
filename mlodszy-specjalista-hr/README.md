@@ -1,6 +1,6 @@
 # Młodszy specjalista HR (Filtr CV)
 
-Adres: https://kazimierz02.github.io/mlodszy-specjalista-hr/. Stary adres `/filtr-cv/` przekierowuje tutaj. Imię do powitania dopisz na końcu linku, np. `#Natalia` (`powitanie.js`): ta część adresu nie jest wysyłana na serwer.
+Adres: https://kazimierz02.github.io/mlodszy-specjalista-hr/. Stary adres `/filtr-cv/` przekierowuje tutaj. Imię do powitania dopisz na końcu linku, np. `#Natalia` (`powitanie.js`): ta część adresu nie jest wysyłana na serwer. Animację wejścia rysuje `wejscie.js`, a muzyka `dzwiek/wejscie.mp3` jest własna, zsyntetyzowana od zera na potrzeby tej strony.
 
 Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dopasowania i zamazuje dane kandydatów. Działa w całości w przeglądarce, bez serwera i bez wysyłania plików.
 
