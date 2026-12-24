@@ -4,7 +4,7 @@ import { fold } from '../zamazywarka/dane.js';
 
 // nazwa|synonimy; * = dowolna końcówka; WIELKIE litery do 5 znaków = dokładnie taka pisownia
 const SLOWNIK = `
-Excel|arkusz* kalkulacyjn*|google sheets|arkusz* google
+Excel|arkusz* kalkulacyjn*|Google Sheets|arkusz* google
 Microsoft Office|ms office|pakiet* office|pakiet* ms|office 365|microsoft 365|M365|O365|word
 Microsoft 365|office 365|M365|O365|exchange online
 Active Directory|AD|entra id|azure ad
@@ -29,7 +29,7 @@ Sprzęt komputerowy|sprzet* komputerow*|sprzet* it|hardware|laptop*|stacj* roboc
 Konta i uprawnienia|kont* uzytkownik*|uprawnieni* uzytkownik*|zarzadza* kont*|zarzadza* dostep*|obslug* kont*|active directory|entra id
 Ewidencja sprzętu|ewidencj* sprzet*|inwentaryz*|asset management|ewidencj* majatk*
 Drukarki|drukar*|urzadze* peryferyjn*
-Powershell
+PowerShell
 Bash
 Python|django|flask|pandas
 Java|spring boot|spring
@@ -115,7 +115,7 @@ Archiwizacja|archiwiz*
 Raportowanie|raport*|reporting
 Nauczanie|nauczyciel*|trener*|szkoleni*|korepetyc*|teaching
 Pielęgniarstwo|pielegni*
-Opieka|opiekun*|opiek* nad`.trim().split('\n').map(l => { const t = l.split('|'); return { nazwa: t[0], terminy: t.map(wzor) }; });
+Opieka|opiekun*|opiek* nad`.trim().split('\n').map(l => { const t = l.split('|'); return { nazwa: t[0], terminy: t.map(wzor), zamienniki: t.slice(1).filter(x => !x.includes('*') && fold(x) !== fold(t[0])).slice(0, 3) }; });
 
 const JEZYKI = { angielski: /angielsk|english/, niemiecki: /niemieck|german/, francuski: /francusk|french/, hiszpański: /hiszpansk|spanish/, włoski: /wlosk|italian/, rosyjski: /rosyjsk|russian/, ukraiński: /ukrainsk|ukrainian/, czeski: /czesk|czech/, polski: /jezyk\w* polsk|po polsku|polish/ };
 const POZIOMY = [[/\bc2\b|biegl|fluent|native|ojczyst|plynn/, 6], [/\bc1\b|bardzo dobr|(?<!srednio[ -]?)zaawansowan|(?<!pre-)advanced|very good/, 5], [/\bb2\b|upper|dobr|good/, 4], [/\bb1\b|komunikat|sredni|intermediate|communicative/, 3], [/\ba2\b|podstaw|basic/, 2], [/\ba1\b|poczatk|beginner/, 1]];
@@ -197,7 +197,7 @@ export function rozloz(tekst) {
   const um = SLOWNIK.filter(s => ma(s.terminy, tekst, f)), nazwy = new Set();
   // gdy jedno hasło zawiera drugie, zostawiamy to, którego nazwa stoi wprost w ogłoszeniu
   const wprost = um.filter(s => s.terminy[0].re.test(s.terminy[0].dokl ? tekst : f));
-  for (const s of wprost.length ? wprost : um.slice(0, 1)) if (!nazwy.has(s.nazwa)) { nazwy.add(s.nazwa); el.push({ typ: 'slownik', nazwa: s.nazwa, terminy: s.terminy }); }
+  for (const s of wprost.length ? wprost : um.slice(0, 1)) if (!nazwy.has(s.nazwa)) { nazwy.add(s.nazwa); el.push({ typ: 'slownik', nazwa: s.nazwa, terminy: s.terminy, zamienniki: s.zamienniki }); }
   if (!nazwy.size && !el.some(e => e.typ !== 'lata')) {
     if (MIEKKIE.test(f) || jez.length) return { el: el.length ? el : [], miekkie: !el.length };
     const slowa = [...new Set((f.match(/[a-z][a-z0-9+#.\-]*[a-z0-9+#]/g) || []).filter(s => s.length > 2 && !WYPELNIACZ.test(s)))].slice(0, 6);
@@ -280,7 +280,9 @@ export function ocen(wym, cv) {
   const cz = reszta.map(x => x.v); if (um.length) cz.push(albo ? Math.max(...um.map(x => x.v)) : um.reduce((a, x) => a + x.v, 0) / um.length);
   const v = cz.reduce((a, b) => a + b, 0) / cz.length;
   const brakuje = v < 1 ? w.filter(x => !x.v).map(x => x.e.nazwa) : [];
-  return { v, status: w.every(x => x.nieznane) ? 'sprawdz' : v > .99 ? 'tak' : v >= .3 ? 'czesc' : 'nie', dowody: [...new Set(w.filter(x => x.dowod).map(x => x.dowod))].slice(0, 2), uwagi: w.map(x => x.uwaga).filter(Boolean), brakuje };
+  const KROTKO = { lata: 'Staż', edukacja: 'Studia', prawko: 'Prawo jazdy', slowa: 'Słowa z oferty' };
+  const skladowe = w.map(({ e, v, uwaga }) => ({ typ: e.typ, nazwa: KROTKO[e.typ] || e.nazwa, pelna: e.nazwa, v, uwaga, zamienniki: e.zamienniki || [], lata: e.lata }));
+  return { v, skladowe, albo, status: w.every(x => x.nieznane) ? 'sprawdz' : v > .99 ? 'tak' : v >= .3 ? 'czesc' : 'nie', dowody: [...new Set(w.filter(x => x.dowod).map(x => x.dowod))].slice(0, 2), uwagi: w.map(x => x.uwaga).filter(Boolean), brakuje };
 }
 
 export const KATEGORIE = ['Doświadczenie', 'Umiejętności i narzędzia', 'Języki', 'Wykształcenie', 'Uprawnienia', 'Cechy osobiste'];
@@ -306,6 +308,31 @@ export function podsumujKandydata(r) {
   const st = (...s) => r.linia.filter(o => s.includes(o.status)), mile = r.linia.filter(o => o.w.rodzaj !== 'musi');
   return { zdanie: [r.musi ? `Spełnia ${r.musiOk} z ${r.musi} wymagań koniecznych` : '', mile.length ? `${r.musi ? '' : 'Spełnia '}${mile.filter(o => o.status === 'tak').length} z ${mile.length} mile widzianych` : ''].filter(Boolean).join(' i ') + '.',
     ma: uniq(st('tak').flatMap(nazwy)), brak: uniq(st('nie').flatMap(nazwy)), dopytaj: uniq(st('czesc', 'sprawdz').map(o => o.brakuje?.length && o.status === 'czesc' ? o.brakuje.join(', ') : o.w.tekst)), rozmowa: uniq(r.oceny.filter(o => o.status === 'rozmowa').map(o => o.w.tekst)) };
+}
+
+const zdanie = t => t[0].toUpperCase() + t.slice(1);
+/** Dlaczego wymaganie nie jest w pełni spełnione, zwykłym zdaniem. */
+function powod(o) {
+  const z = o.albo && o.skladowe.filter(x => x.typ === 'slownik').some(x => x.v === 1) ? o.skladowe.filter(x => x.typ !== 'slownik') : o.skladowe;
+  return z.filter(x => x.v < 1).map(x => x.typ === 'slownik' ? `W CV nie ma: ${x.nazwa}.${x.zamienniki.length ? ` Szukałem też: ${x.zamienniki.join(', ')}.` : ''}`
+    : x.typ === 'jezyk' ? (x.v ? (x.uwaga.startsWith('poziom') ? `${zdanie(x.pelna.split(' ')[0])} jest w CV, ale bez podanego poziomu.` : `Za niski poziom języka: ${x.uwaga}.`) : `W CV nie ma języka: ${x.pelna}.`)
+    : x.typ === 'edukacja' ? (x.v ? 'Studia są jeszcze w toku, a oferta wymaga ukończonych.' : x.pelna.endsWith("średnie") ? "W CV nie ma informacji o szkole średniej ani studiach." : "W CV nie ma ukończonych studiów ani uczelni, a oferta wymaga wykształcenia wyższego.")
+    : x.typ === 'prawko' ? (x.v ? 'Prawo jazdy jest, ale bez wymaganej kategorii.' : `W CV nie ma informacji o prawie jazdy${x.pelna.length > 11 ? ' kat.' + x.pelna.slice(11) : ''}.`)
+    : x.typ === 'lata' ? (x.uwaga.startsWith('nie') ? 'Nie da się policzyć stażu, bo w CV brakuje czytelnych dat pracy.' : `Za krótki staż: oferta wymaga ${x.pelna.replace(' doświadczenia', '')}, a ${x.uwaga.replace('łączny staż z dat:', 'z dat w CV wychodzi')}.`)
+    : `W CV ${x.v ? 'brakuje części słów' : 'nie ma słów'} z oferty: ${x.pelna}.`).join(' ');
+}
+/** Pełne uzasadnienie. Punkty strat i wynik zawsze sumują się do 100. */
+export function uzasadnij(r) {
+  const suma = r.linia.reduce((a, o) => a + waga(o), 0), cel = 100 - r.wynik;
+  const straty = r.linia.filter(o => o.v < 1).map(o => { const d = 100 * waga(o) * (1 - o.v) / suma; return { o, pkt: Math.floor(d), reszta: d % 1, dlaczego: powod(o) }; });
+  let brak = cel - straty.reduce((a, x) => a + x.pkt, 0);
+  for (const x of [...straty].sort((a, b) => b.reszta - a.reszta)) if (brak-- > 0) x.pkt++;
+  straty.sort((a, b) => b.pkt - a.pkt || (a.o.w.rodzaj === 'mile') - (b.o.w.rodzaj === 'mile'));
+  for (const x of straty) x.nazwa = x.o.brakuje.length && (!x.o.albo || !x.o.skladowe.some(k => k.v)) ? x.o.skladowe.filter(k => !k.v).map(k => k.typ === 'slowa' ? x.o.w.tekst : k.typ === 'lata' ? 'staż' : k.pelna).join(x.o.albo ? ' lub ' : ', ') : x.o.w.tekst;
+  const kr = t => t.length > 48 ? t.slice(0, 46).replace(/\s\S*$/, '') + '…' : t, p = podsumujKandydata(r);
+  const wstep = !straty.length ? 'W CV jest wszystko, czego wymaga oferta i co da się sprawdzić z tekstu.'
+    : `${p.zdanie} Najwięcej punktów traci za: ${straty.slice(0, 3).map(x => `${kr(x.nazwa)} (−${x.pkt})`).join(', ')}.${r.werdykt.typ === 'nie' ? ' To za mało, żeby polecić tę osobę na podstawie samego CV.' : r.werdykt.typ === 'czesc' ? ' Reszta pasuje, więc warto o te rzeczy dopytać.' : ''}`;
+  return { wstep, straty, plusy: r.linia.filter(o => o.v >= 1), rozmowa: r.oceny.filter(o => o.status === 'rozmowa').map(o => o.w.tekst) };
 }
 
 export function ranking(wym, kandydaci) {

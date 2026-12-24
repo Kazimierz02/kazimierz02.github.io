@@ -7,151 +7,133 @@
      Ogłoszenia z linku pobiera osobna, odizolowana ramka (pobierz.html), która nie widzi CV. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <title>Filtr CV</title>
-<meta name="theme-color" content="#1b1e28">
-<meta name="description" content="Porównuje CV z wymaganiami ogłoszenia i zamazuje dane kandydatów. Działa w przeglądarce, bez wysyłania plików.">
+<meta name="theme-color" content="#12322c">
+<meta name="description" content="Wrzuć CV i ofertę. Strona zamaże dane i pokaże, gdzie kandydat się nie sprawdza i dlaczego.">
 <meta name="apple-mobile-web-app-title" content="Filtr CV">
 <link rel="apple-touch-icon" href="ikona.png"><link rel="icon" href="ikona.png">
 <style>
-:root{color-scheme:dark;--tlo:#1b1e28;--karta:#262a37;--tekst:#eef0f6;--cichy:#aab0c2;--linia:#3c4254;--akcent:#f4c95d;--na:#231c07;--blad:#ff9b8f;--dobrze:#7fd6a4;--uwaga:#f4c95d}
+@font-face{font-family:Nagl;src:url(fonty/nagl-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Nagl;src:url(fonty/nagl.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:Tekst;src:url(fonty/tekst-ext.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Tekst;src:url(fonty/tekst.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root{--mata:#12322c;--mata2:#1c443c;--kreska:#2a5a50;--jasny:#eaf3ef;--przyg:#a9c6bd;--papier:#fcfdfc;--atrament:#15211e;--szary:#566762;--linia:#d3dcd8;--krata:#dbe7e2;--dlugopis:#1c4fc4;--czerwony:#c22a17;--zielony:#0a7044}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--tlo);color:var(--tekst);font:17px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
-h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
-h1{font-size:32px;line-height:1.15;letter-spacing:-.02em}h2{font-size:21px;line-height:1.25}h3{font-size:16px;margin:22px 0 8px}
-.cichy{color:var(--cichy);font-size:15px}.blad{color:var(--blad);font-weight:600}
-header,main,footer,.kroki{max-width:760px;margin:auto;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
-header{padding-top:max(22px,env(safe-area-inset-top));padding-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-main{padding-top:22px;padding-bottom:44px;min-height:62vh}.krok,section,details{display:grid;gap:14px;align-content:start}.krok{gap:20px}.krok>*,section>*{min-width:0}
-.kroki{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);background:var(--tlo);box-shadow:inset 0 -1px var(--linia)}
-.kroki button{background:none;border:0;border-radius:0;color:var(--cichy);padding:0 4px;min-height:52px;font-size:16px;box-shadow:inset 0 -1px var(--linia)}.kroki [aria-current]{color:var(--tekst);box-shadow:inset 0 -3px var(--akcent)}
-details:not([open]){gap:0}summary{cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:600;list-style:none;border-top:1px solid var(--linia)}summary::-webkit-details-marker{display:none}
-.krok summary::after,.wiecej::after{content:"";width:8px;height:8px;border:solid var(--cichy);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px 8px;flex:none;display:inline-block}[open]>summary::after,[open]>summary .wiecej::after{transform:rotate(225deg);margin-bottom:-4px}
-summary:focus-visible{outline:3px solid var(--akcent);outline-offset:2px}
-button,.btn,select,textarea,input[type=url]{font:inherit;color:var(--tekst);background:var(--karta);border:1px solid var(--linia);border-radius:12px}
-button,.btn{font-weight:600;min-height:46px;padding:0 14px;cursor:pointer;touch-action:manipulation}
-.btn{display:flex;align-items:center;justify-content:center;position:relative;text-align:center}
+html{color-scheme:dark}body{margin:0;color:var(--jasny);font:17px/1.5 Tekst,system-ui,sans-serif;-webkit-text-size-adjust:100%;background:var(--mata) linear-gradient(var(--mata2) 1px,transparent 1px) 0 0/100% 32px;background-image:linear-gradient(var(--mata2) 1px,transparent 1px),linear-gradient(90deg,var(--mata2) 1px,transparent 1px);background-size:32px 32px}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}h1,h2,h3,.wynik{font-family:Nagl,system-ui,sans-serif;text-wrap:balance}
+h1{font-size:clamp(38px,10.5vw,68px);line-height:.98;font-weight:700;letter-spacing:-.035em;max-width:11ch}
+.strona{max-width:1000px;margin:auto;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:30px}.strona>*{min-width:0}
+header{display:grid;gap:14px;justify-items:start;padding-top:14px}
+.papier{color-scheme:light;background:var(--papier);color:var(--atrament);border-radius:3px;box-shadow:0 1px 0 #fff inset,0 10px 26px rgba(3,18,14,.42)}
+.arkusze{display:grid;gap:18px}@media(min-width:760px){.arkusze{grid-template-columns:1fr 1fr;align-items:start;gap:26px}}
+.arkusz{padding:20px 18px 22px;display:grid;gap:14px;align-content:start}.arkusz>*{min-width:0}
+h2{font-size:25px;line-height:1.12;letter-spacing:-.02em;font-weight:700}h3{font-size:19px;line-height:1.25;font-weight:650;letter-spacing:-.01em}
+button,.btn,input,textarea,select{font:inherit;color:inherit}
+button,.btn{min-height:48px;padding:0 18px;border-radius:3px;border:1.5px solid currentColor;background:none;font-weight:650;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;position:relative;text-align:center}
+.glowny{background:var(--atrament);color:#fff;border-color:var(--atrament)}.duzy{min-height:96px;font-size:21px;font-family:Nagl,system-ui,sans-serif;width:100%}
 .btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-.glowny{background:var(--akcent);border-color:var(--akcent);color:var(--na)}
-.link{background:none;border:0;color:var(--akcent);padding:0;justify-self:start;text-decoration:underline;text-underline-offset:3px}
-button:focus-visible,select:focus-visible,input[type=url]:focus-visible,textarea:focus-visible,.btn:focus-within{outline:3px solid var(--akcent);outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}[aria-pressed=true]{background:var(--akcent);color:var(--na);border-color:var(--akcent)}
-textarea{width:100%;padding:12px;resize:vertical;display:block}#ogloszenie{min-height:190px}
-.dwa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#wymagania{display:grid;gap:14px}#wymagania li{display:grid;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--linia)}
-#wymagania textarea{resize:none;overflow:hidden;padding:9px 11px;border-radius:9px}
-select{min-height:44px;padding:0 10px;border-radius:9px;justify-self:start;max-width:100%}
-.praca::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.5em;border:2px solid var(--linia);border-top-color:var(--akcent);border-radius:50%;vertical-align:-.08em;animation:o .8s linear infinite}@keyframes o{to{transform:rotate(1turn)}}
-#ranking h3:first-child{margin-top:0}#ranking ol,#ranking ul{display:grid;gap:8px}
-.krok>.glowny,.krok>button{min-height:52px}.kand{--spod:var(--karta);width:100%;display:grid;gap:8px;text-align:left;padding:14px 16px;font-weight:400;overflow-wrap:anywhere}.kand .cichy{line-height:1.4}
-.gora{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px}.proc{font-weight:700;font-variant-numeric:tabular-nums}
-.zly{display:grid;padding:12px 14px;border:1px dashed var(--linia);border-radius:12px;overflow-wrap:anywhere}
-#pusto{padding:28px 0;color:var(--cichy)}
-footer{border-top:1px solid var(--linia);padding-top:18px;padding-bottom:max(28px,env(safe-area-inset-bottom));display:grid;gap:8px}footer a{color:inherit}
-dialog{border:0;padding:0;background:var(--tlo);color:var(--tekst);width:min(880px,100vw);max-width:none;height:100dvh;max-height:none;margin:0 0 0 auto;overscroll-behavior:contain}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-.pasek{position:sticky;top:0;z-index:1;background:var(--tlo);border-bottom:1px solid var(--linia);padding:max(12px,env(safe-area-inset-top)) 18px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.tresc{padding:18px 18px max(28px,env(safe-area-inset-bottom));display:grid;gap:16px}.tresc>*{min-width:0}
-.link-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}input[type=url]{width:100%;min-height:46px;padding:0 12px}
-#pod-stan{font-size:24px;text-wrap:balance}
-dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:16px}dt{color:var(--cichy)}dd{margin:0;overflow-wrap:anywhere}
-#pod-listy{display:grid;gap:14px;font-size:16px}#pod-listy h3{margin:0 0 4px}#pod-listy ul{list-style:disc;padding-left:20px;display:grid;gap:3px}
-::placeholder{color:var(--cichy);opacity:1}
-.stopka{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.stopka .link{color:inherit;font-weight:400}
-/* wykres liniowy */
-.lin{display:block;max-width:100%;height:auto;overflow:visible}.lin text{fill:var(--cichy);font-size:13px}.lin .wart{fill:var(--tekst);font-weight:600;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--spod);stroke-width:4px;stroke-linejoin:round}
-.siatka{stroke:var(--linia)}.linia{fill:none;stroke:var(--akcent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.pkt{fill:var(--akcent);stroke:var(--spod);stroke-width:2}.pusty{fill:var(--spod);stroke:var(--akcent)}.pole{fill:transparent;cursor:pointer}
-#analiza{--spod:var(--tlo)}.kropka{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--akcent);margin-right:3px}.pusta{background:none;border:2px solid var(--akcent);margin-left:10px}
-.kat{scroll-margin-top:84px}.kat summary{display:grid;gap:10px;padding:16px 0 12px;justify-content:stretch;grid-template-columns:minmax(0,1fr)}.wiecej{color:var(--cichy);font-size:15px;font-weight:400}
-#werdykt{display:flex;gap:12px;align-items:baseline;font-size:29px;line-height:1.15;font-weight:700;letter-spacing:-.02em}#werdykt .proc{margin-left:auto}
-.w-tak,.s-tak .znak{color:var(--dobrze)}.w-czesc,.s-czesc .znak,.s-sprawdz .znak{color:var(--uwaga)}.w-nie,.s-nie .znak{color:var(--blad)}
-#oceny{display:grid}#oceny ul{display:grid}#oceny li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px;padding:14px 0;border-top:1px solid var(--linia)}#oceny li>div{display:grid;gap:4px;overflow-wrap:anywhere}
-.nr{color:var(--cichy);font-variant-numeric:tabular-nums}.stan{color:var(--cichy);font-size:15px}.znak{font-weight:700;margin-right:7px}
-.dowod{font-size:15px;line-height:1.65}mark{background:rgba(244,201,93,.24);color:var(--tekst);padding:2px 5px;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.akcje{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-#strony{display:grid;gap:12px}#strony canvas{width:100%;height:auto;display:block;border:1px solid var(--linia);border-radius:4px;background:#fff}.edycja canvas{touch-action:none;cursor:crosshair}
-@media(prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
+.link{border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.btn:focus-within,a:focus-visible{outline:3px solid #f0a92e;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}[aria-pressed=true]{background:var(--atrament);color:#fff}
+input[type=url],textarea,select{width:100%;background:#fff;border:1.5px solid #94a5a0;border-radius:3px;min-height:48px;padding:10px 12px}::placeholder{color:var(--szary);opacity:1}
+textarea{resize:vertical;display:block}#ogloszenie{min-height:150px}select{width:auto;padding:6px 10px}
+.szary{color:var(--szary);font-size:16px}.blad{color:var(--czerwony);font-weight:650}
+details{display:grid;gap:12px}details:not([open]){gap:0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;list-style:none}summary::-webkit-details-marker{display:none}details>div{display:grid;gap:12px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:16px}dt{color:var(--szary)}dd{overflow-wrap:anywhere}
+#wymagania{display:grid;gap:14px}#wymagania li{display:grid;gap:6px;justify-items:start;padding-bottom:14px;border-bottom:1px solid var(--linia)}#wymagania textarea{resize:none;overflow:hidden}
+.praca::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.5em;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;vertical-align:-.08em;animation:o .8s linear infinite}@keyframes o{to{transform:rotate(1turn)}}
+/* podgląd zamazywania */
+#scena{display:grid;gap:14px;justify-items:center;scroll-margin-top:14px}#scena h2{justify-self:start}
+.klisza{position:relative;overflow:hidden;line-height:0}.klisza canvas{max-width:100%;max-height:58vh;width:auto;height:auto;display:block}
+.klisza.czyta::after{content:"";position:absolute;inset:0 0 auto;height:22%;background:linear-gradient(transparent,rgba(28,79,196,.26));border-bottom:2px solid var(--dlugopis);animation:skan 1.7s ease-in-out infinite alternate}@keyframes skan{from{transform:translateY(-90%)}to{transform:translateY(360%)}}
+#scena-stan{font-weight:600;text-align:center;min-height:1.5em}
+/* raport */
+#kandydaci{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:0 -2px;scrollbar-width:thin}#kandydaci button{flex:none;gap:10px;color:var(--jasny);border-color:var(--kreska);background:var(--mata)}#kandydaci [aria-pressed=true]{background:var(--papier);color:var(--atrament);border-color:var(--papier)}
+.szczelina{height:14px;border-radius:8px;background:#071a16;box-shadow:inset 0 3px 5px rgba(0,0,0,.6),0 1px 0 var(--kreska)}
+#druk{padding:0 10px;margin-top:-37px;scroll-margin-top:20px}#raport{padding:30px 18px 34px;display:grid;gap:36px;border-radius:0 0 3px 3px}
+@media(min-width:760px){#raport{padding:44px 48px 52px}#druk{padding:0 22px}.strona{gap:38px}}
+.drukuj #raport{animation:druk 1.25s steps(16) both}@keyframes druk{from{clip-path:inset(0 0 100% 0);transform:translateY(-26px)}to{clip-path:inset(0 0 0 0);transform:none}}
+.drukuj .linia{stroke-dasharray:1;animation:rysuj 1.1s .8s ease-out both}@keyframes rysuj{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#raport section,#raport header{display:grid;gap:14px;padding:0;justify-items:stretch}#raport section>*,#raport header>*{min-width:0}
+#raport section>h2{border-top:3px solid var(--atrament);padding-top:12px}
+.werdykt{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}.werdykt h2{font-size:clamp(31px,8.6vw,52px);line-height:1;letter-spacing:-.035em}
+.wynik{font-size:clamp(46px,14vw,84px);line-height:.82;font-weight:750;letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}.wynik small{font-size:.3em;letter-spacing:0;font-weight:600;color:var(--szary)}
+.t-nie{color:var(--czerwony)}.t-tak{color:var(--zielony)}.wstep{font-size:19px;line-height:1.5;max-width:62ch}
+.lin{display:block;max-width:100%;height:auto;overflow:visible}.lin text{fill:var(--szary);font-size:13px;font-family:Tekst,system-ui,sans-serif}.lin .wart{fill:var(--atrament);font-weight:700;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--papier);stroke-width:4px;stroke-linejoin:round}
+.krata{fill:none;stroke:var(--krata);stroke-width:1}.os{stroke:#9fb3ac}.linia{fill:none;stroke:var(--dlugopis);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.pkt{fill:var(--dlugopis);stroke:var(--papier);stroke-width:2}.zly{fill:var(--czerwony)}
+.rachunek{display:grid}.rachunek li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:9px 0;border-bottom:1px solid var(--linia)}.rachunek b,.rachunek span:last-child{font-variant-numeric:tabular-nums}.rachunek li:last-child{border-bottom:0;border-top:2px solid var(--atrament);font-weight:750;font-size:19px}
+.poz{display:grid;gap:26px}.poz>li{display:grid;gap:9px;padding-bottom:24px;border-bottom:1px solid var(--linia)}.poz>li:last-child{border:0;padding-bottom:0}.poz>li>*{min-width:0}
+@media(min-width:760px){.poz>li{grid-template-columns:minmax(0,1fr) 320px;column-gap:34px;align-items:start}.poz>li>.lin{grid-column:2;grid-row:1/span 6}.poz>li>:not(.lin){grid-column:1}}
+.tyt{display:flex;gap:10px;justify-content:space-between;align-items:baseline}.tyt b{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:19px}.dlaczego{font-size:18px}
+mark{background:#ffe68a;color:inherit;padding:2px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.dowod{font-size:16px;line-height:1.7}
+.akcje{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.akcje button{padding:0 10px}
+#strony{display:grid;gap:14px}#strony canvas{width:100%;height:auto;display:block;border:1px solid var(--linia);background:#fff}.edycja canvas{touch-action:none;cursor:crosshair}
+.zle{display:grid;gap:8px}.zle li{padding:12px 14px;border:1.5px dashed var(--kreska);overflow-wrap:anywhere}
+footer{color:var(--przyg);font-size:16px;display:grid;gap:6px;max-width:64ch}footer a,footer button{color:var(--jasny);margin-right:20px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.drukuj #raport,.drukuj .linia,.klisza.czyta::after{animation:none}.klisza.czyta::after{display:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Filtr CV</h1>
-  <button id="przyklad" class="link" type="button">Zobacz przykład</button>
-</header>
-<nav class="kroki" aria-label="Kroki">
-  <button id="z1" type="button" aria-current="step">1. Ogłoszenie</button>
-  <button id="z2" type="button">2. CV <span id="ile-cv"></span></button>
-  <button id="z3" type="button">3. Wyniki</button>
-</nav>
-<main>
-  <div id="k1" class="krok">
-    <p class="cichy">Podaj ogłoszenie, dodaj CV i zobacz, kto pasuje.</p>
-    <form id="link-form" class="link-form">
-      <input id="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="Wklej link do ogłoszenia" aria-label="Link do ogłoszenia">
-      <button class="glowny" type="submit">Wczytaj</button>
-    </form>
-    <p id="ogl-stan" class="cichy" role="status"></p>
-    <details id="tresc-ogl">
-      <summary>Bez linku: wklej treść lub plik</summary>
-      <textarea id="ogloszenie" aria-label="Treść ogłoszenia" placeholder="Wklej treść ogłoszenia"></textarea>
-      <label class="btn">Wczytaj z pliku lub zdjęcia<input id="ogl-plik" type="file" accept="image/*,.pdf,.docx,.txt"></label>
-    </details>
-    <section id="podsumowanie" hidden>
-      <h2 id="pod-stan"></h2>
-      <dl id="pod-pola"></dl>
-      <div id="pod-listy"></div>
+<div class="strona">
+  <header>
+    <h1>Gdzie to CV nie pasuje?</h1>
+    <p>Wrzuć ofertę i CV. Dane zamażą się na Twoich oczach, a potem wyjdzie raport z pełnym uzasadnieniem.</p>
+    <button id="przyklad" class="link" type="button">Zobacz na przykładzie</button>
+  </header>
+  <div class="arkusze">
+    <section class="papier arkusz" aria-labelledby="t-oferta">
+      <h2 id="t-oferta">Oferta</h2>
+      <form id="link-form" class="arkusz" style="padding:0">
+        <input id="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="Wklej link do oferty" aria-label="Link do oferty">
+        <button class="glowny" type="submit">Wczytaj ofertę</button>
+      </form>
+      <p id="ogl-stan" class="szary" role="status" hidden></p>
+      <dl id="pod-pola" hidden></dl>
+      <details id="tresc-ogl"><summary>Nie masz linku? Wklej treść</summary><div>
+        <textarea id="ogloszenie" aria-label="Treść oferty" placeholder="Wklej treść oferty"></textarea>
+        <label class="btn">Wczytaj z pliku lub zdjęcia<input id="ogl-plik" type="file" accept="image/*,.pdf,.docx,.txt"></label>
+      </div></details>
+      <details id="wymagania-sekcja" hidden><summary><span>Popraw wymagania (<span id="ile-wym">0</span>)</span></summary><div>
+        <ul id="wymagania"></ul>
+        <button id="dodaj" type="button">Dodaj wymaganie</button>
+      </div></details>
     </section>
-    <details id="wymagania-sekcja" hidden>
-      <summary><span>Popraw wymagania (<span id="ile-wym">0</span>)</span></summary>
-      <p id="wymagania-brak" class="cichy">Nie znalazłem wymagań w tym tekście. Dodaj je ręcznie.</p>
-      <ul id="wymagania"></ul>
-      <button id="dodaj" type="button">Dodaj wymaganie</button>
-    </details>
-    <button id="dalej1" class="glowny" type="button" hidden>Dalej: dodaj CV</button>
-  </div>
-  <div id="k2" class="krok" hidden>
-    <label class="btn glowny">Dodaj CV z plików<input id="cv" type="file" multiple accept="image/*,.pdf,.docx,.txt"></label>
-    <label class="btn">Zrób zdjęcie CV<input id="zdjecie" type="file" accept="image/*" capture="environment"></label>
-    <p id="cv-stan" class="cichy" role="status"></p>
-    <button id="dalej2" class="glowny" type="button" hidden>Zobacz wyniki</button>
-    <p class="cichy">PDF, Word, zdjęcie lub skan. Możesz dodać kilka naraz. CV nie opuszczają tego urządzenia.</p>
-  </div>
-  <div id="k3" class="krok" hidden>
-    <p id="pusto"></p>
-    <div id="ranking"></div>
-    <button id="kopiuj" type="button" hidden>Kopiuj zestawienie</button>
-  </div>
-</main>
-<footer class="cichy">
-  <p>Ocena powstaje z samego tekstu CV, decyzję podejmuje człowiek. Link do ogłoszenia otwiera usługa Jina Reader.</p>
-  <p class="stopka"><button id="wyczysc" class="link" type="button">Wyczyść wszystko</button><a href="../zamazywarka/">Zamazywarka zdjęć</a></p>
-</footer>
-<dialog id="okno" aria-labelledby="ok-nazwa">
-  <div class="pasek"><div><h2 id="ok-nazwa"></h2></div><button id="zamknij" type="button">Zamknij</button></div>
-  <div class="tresc">
-    <section id="ocena" aria-label="Ogólna ocena">
-      <p id="werdykt"></p>
-      <p id="zdanie"></p>
-      <dl id="skrot"></dl>
-      <p class="cichy">Ocena powstała z samego CV. Decyzja należy do Ciebie.</p>
+    <section class="papier arkusz" aria-labelledby="t-cv">
+      <h2 id="t-cv">CV</h2>
+      <label class="btn glowny duzy">Wrzuć CV<input id="cv" type="file" multiple accept="image/*,.pdf,.docx,.txt"></label>
+      <label class="btn">Zrób zdjęcie CV<input id="zdjecie" type="file" accept="image/*" capture="environment"></label>
+      <p class="szary">PDF, Word, zdjęcie lub skan. Plik zostaje na tym urządzeniu.</p>
     </section>
-    <section id="analiza">
-      <h2>Kategorie</h2>
-      <div id="wykres"></div>
-      <p id="legenda" class="cichy"><span class="kropka"></span> konieczne <span class="kropka pusta"></span> mile widziane. Stuknij kategorię, aby zobaczyć wymagania.</p>
-      <div id="oceny"></div>
-    </section>
-    <h2>CV kandydata</h2>
-    <div class="akcje">
-      <button id="pobierz" type="button" class="glowny">Zapisz zamazane CV</button>
-      <button id="edytuj" type="button" aria-pressed="false">Popraw zamazanie</button>
-      <button id="jawne" type="button">Pokaż dane</button>
-      <button id="usun" type="button">Usuń z listy</button>
-    </div>
-    <p id="ok-plik" class="cichy" style="overflow-wrap:anywhere"></p>
-    <p id="str-stan" role="status"></p>
-    <div id="strony"></div>
   </div>
-</dialog>
-<script type="module" src="app.js?v=6"></script>
+  <section id="scena" hidden aria-label="Podgląd zamazywania">
+    <div class="papier klisza"><canvas id="klisza"></canvas></div>
+    <p id="scena-stan" role="status"></p>
+  </section>
+  <ul id="zle" class="zle" hidden></ul>
+  <nav id="kandydaci" aria-label="Kandydaci" hidden></nav>
+  <div id="druk-cale" hidden>
+    <div class="szczelina" style="margin-bottom:30px"></div>
+    <div id="druk"><article id="raport" class="papier">
+      <div id="tresc-raportu" style="display:contents"></div>
+      <section aria-labelledby="t-podglad">
+        <h2 id="t-podglad">CV z zamazanymi danymi</h2>
+        <div class="akcje">
+          <button id="pobierz" type="button" class="glowny">Zapisz zamazane CV</button>
+          <button id="edytuj" type="button" aria-pressed="false">Popraw zamazanie</button>
+          <button id="jawne" type="button">Pokaż dane</button>
+          <button id="kopiuj" type="button">Kopiuj raport</button>
+          <button id="usun" type="button">Usuń kandydata</button>
+        </div>
+        <p id="str-stan" class="szary" role="status"></p>
+        <div id="strony"></div>
+      </section>
+    </article></div>
+  </div>
+  <footer>
+    <p>Raport powstaje z samego tekstu CV: strona szuka słów z oferty i ich zamienników. Decyzję podejmuje człowiek.</p>
+    <p>Link do oferty otwiera usługa Jina Reader. CV nie są nigdzie wysyłane i znikają po zamknięciu karty.</p>
+    <p><button id="wyczysc" class="link" type="button">Zacznij od nowa</button><a href="../zamazywarka/">Zamazywarka zdjęć</a></p>
+  </footer>
+</div>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

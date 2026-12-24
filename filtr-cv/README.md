@@ -2,10 +2,10 @@
 
 Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dopasowania i zamazuje dane kandydatów. Działa w całości w przeglądarce, bez serwera i bez wysyłania plików.
 
-1. Wklej link do ogłoszenia albo jego treść. Strona pokaże najważniejsze informacje, wypisze wymagania i podzieli je na konieczne i mile widziane. Możesz je poprawić.
-2. Dodaj CV: PDF, DOCX, TXT, zdjęcie lub skan.
-3. Porównaj kandydatów: każdy ma ogólną ocenę i wykres liniowy kategorii. Po otwarciu kandydata każda kategoria ma własny wykres liniowy, na którym jeden punkt to jedno wymaganie.
-4. Otwórz kandydata, żeby zobaczyć, na podstawie którego zdania z CV uznano wymaganie za spełnione.
+1. Wczytaj ofertę: link, treść, plik albo zdjęcie. Strona wypisze wymagania i podzieli je na konieczne i mile widziane.
+2. Wrzuć CV: PDF, DOCX, TXT, zdjęcie lub skan. Na podglądzie widać, jak dane zamazują się po kolei.
+3. Przeczytaj raport: ocena, skąd się wzięła (od 100 punktów w dół, straty zawsze sumują się do wyniku), gdzie kandydat się nie sprawdza i dlaczego, gdzie się sprawdza. Każde wymaganie ma wykres liniowy.
+4. Przy kilku CV wybierz kandydata na pasku nad raportem.
 
 **Jak liczy:** szuka słów i ich synonimów (`dopasuj.js`), poziomu języka, wykształcenia, prawa jazdy i lat pracy z dat. Konieczne wymaganie waży 3, mile widziane 1. Cechy miękkie nie wpływają na wynik. Wymagania dotyczące wieku, płci itp. są pomijane.
 
@@ -15,6 +15,6 @@ Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dop
 
 Zamazywanie pochodzi z [Zamazywarki](../zamazywarka/). Testy: `node test/dopasuj.test.mjs`. Uruchom lokalnie z głównego folderu repo: `python3 -m http.server`.
 
-Biblioteki: [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [fflate](https://github.com/101arrowz/fflate) (MIT). Licencje w `vendor/`.
+Biblioteki: [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [fflate](https://github.com/101arrowz/fflate) (MIT). Kroje: Bricolage Grotesque i Figtree (OFL), w `fonty/`. Licencje w `vendor/` i `fonty/`.
 
 Po zmianie plików `.js` podbij numer `?v=` w importach i w `index.html`, żeby przeglądarki nie mieszały wersji.

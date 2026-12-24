@@ -39,4 +39,10 @@ assert.deepEqual(wymagania(md.tekst).map(x => x.tekst), ['min. rok doświadczeni
 const ps = podsumuj(md); assert.equal(ps.stanowisko, 'Tester'); assert.deepEqual(ps.zadania, ['testy aplikacji']); assert.equal(Object.fromEntries(ps.pola).Stawka, '5 000 - 6 000 zł brutto');
 assert.equal(adresZ('http://localhost/x'), null);
 const rk = ranking(w, [{ nr: 2, cv: a }])[0]; assert.equal(rk.kategorie.find(c => c.nazwa === 'Języki').wynik, 100); assert.equal(rk.werdykt.typ, 'tak');
+const { uzasadnij } = await import('../dopasuj.js');
+const slaby = ranking(w, [{ nr: 1, cv: cv('Doświadczenie', '2023 – 2023 Kelner', 'Angielski: podstawowy', 'Znam Office 365') }])[0], uz = uzasadnij(slaby);
+assert.equal(uz.straty.reduce((a, x) => a + x.pkt, 0) + slaby.wynik, 100);
+assert.ok(uz.straty.every(x => x.dlaczego.length > 10 && !/undefined/.test(x.dlaczego)));
+assert.equal(uz.straty.length + uz.plusy.length, slaby.linia.length);
+console.log(uz.wstep); uz.straty.forEach(x => console.log(-x.pkt, x.nazwa, '|', x.dlaczego));
 console.log('OK');

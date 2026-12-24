@@ -5,19 +5,19 @@ const plotno = (w, h) => { const c = document.createElement('canvas'); c.width =
 export class Blad extends Error {}
 
 /** -> { strony: [{ linie, w, h }], rysuj(nr) -> canvas, uwaga } */
-export async function otworz(plik) {
+export async function otworz(plik, naObraz) {
   if (plik.size > MAX_MB * 1048576) throw new Blad(`Plik jest większy niż ${MAX_MB} MB.`);
   const bajty = new Uint8Array(await plik.slice(0, 8).arrayBuffer()), nazwa = plik.name.toLowerCase();
-  if (bajty[0] === 0x25 && bajty[1] === 0x50) return pdf(plik);
+  if (bajty[0] === 0x25 && bajty[1] === 0x50) return pdf(plik, naObraz);
   if (bajty[0] === 0x50 && bajty[1] === 0x4b) return docx(plik);
   if (/\.(?:txt|md)$/.test(nazwa) || plik.type === 'text/plain') return zTekstu((await plik.text()).split(/\r?\n/));
   if (/\.(?:doc|rtf|odt|pages)$/.test(nazwa)) throw new Blad('Ten format nie jest obsługiwany. Zapisz CV jako PDF.');
-  return obraz(plik);
+  return obraz(plik, naObraz);
 }
 
 // ---------- PDF ----------
 let pdfjs;
-async function pdf(plik) {
+async function pdf(plik, naObraz) {
   if (!pdfjs) { pdfjs = await import('./vendor/pdf/pdf.min.js'); pdfjs.GlobalWorkerOptions.workerSrc = V + 'pdf/pdf.worker.min.js'; }
   const otw = async () => {
     try { return await pdfjs.getDocument({ data: await plik.arrayBuffer(), standardFontDataUrl: V + 'pdf/fonty/', wasmUrl: V + 'pdf/wasm/', isEvalSupported: false, enableXfa: false }).promise; }
@@ -33,7 +33,7 @@ async function pdf(plik) {
       const s = await dok.getPage(i + 1), v0 = s.getViewport({ scale: 1 }), v = s.getViewport({ scale: SZER / v0.width });
       let linie = zPdf((await s.getTextContent()).items, v);
       if (linie.reduce((a, l) => a + l.words.length, 0) < 15) {          // skan bez warstwy tekstowej
-        const c = await rysujZ(dok, i), o = await czytajTekst(c); if (o.length > linie.length) linie = o; c.width = 0;
+        const c = await rysujZ(dok, i); if (!i) naObraz?.(c); const o = await czytajTekst(c); if (o.length > linie.length) linie = o; c.width = 0;
       }
       strony.push({ linie, w: Math.round(v.width), h: Math.round(v.height) });
     }
@@ -102,14 +102,14 @@ function zTekstu(wiersze) {
 }
 
 // ---------- zdjęcie ----------
-async function obraz(plik) {
+async function obraz(plik, naObraz) {
   const rysuj = async () => {
     const url = URL.createObjectURL(plik), img = new Image(); img.src = url;
     try { await img.decode(); } catch { throw new Blad('Nie udało się otworzyć pliku. Użyj PDF, DOCX, JPG lub PNG.'); } finally { URL.revokeObjectURL(url); }
     const s = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = plotno(img.naturalWidth * s, img.naturalHeight * s);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
   };
-  const c = await rysuj(), linie = await czytajTekst(c), s = { linie, w: c.width, h: c.height }; c.width = 0;
+  const c = await rysuj(); naObraz?.(c); const linie = await czytajTekst(c), s = { linie, w: c.width, h: c.height }; c.width = 0;
   return { strony: [s], uwaga: '', rysuj };
 }
 
