@@ -15,6 +15,8 @@ Pomocnik dla HR: porównuje CV z wymaganiami ogłoszenia, układa je według dop
 
 7. Raport końcowy (`zestawienie.js`, `raport.js`, `raport-pdf.js`): rekomendacja, lista telefonów, macierz wymagań i umiejętności, wykresy, różnice między miejscami, karta każdej osoby i pytania na call. PDF powstaje w przeglądarce. Imiona i telefony (`kontakt.js`) można wyłączyć jednym polem.
 
+Drugie wejście: `../biuro/#Natalia`. To osobna strona z oficjalnym odtwarzaczem YouTube na dużym ekranie, światła idą za czasem piosenki. Łączy się z YouTube, dlatego nie ma na niej CV, a do porównywarki prowadzi zwykły link (`?z=biuro` pomija powitanie). Nagrań chronionych prawem autorskim nie dodawaj do repo.
+
 **Bezpieczeństwo:** CV nie opuszczają przeglądarki, a CSP w `index.html` blokuje połączenia z innymi serwerami. Do Jina Reader idzie tylko adres oferty, z odizolowanej ramki `pobierz.html`. Nigdy nie dodawaj do repo prawdziwych CV ani raportów: jest publiczne, a historia zostaje.
 
 **Jak liczy:** szuka słów i ich synonimów (`dopasuj.js`), poziomu języka, wykształcenia, prawa jazdy i lat pracy z dat. Konieczne wymaganie waży 3, mile widziane 1. Cechy miękkie nie wpływają na wynik. Wymagania dotyczące wieku, płci itp. są pomijane.

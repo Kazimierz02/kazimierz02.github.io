@@ -1,5 +1,6 @@
 // Animacja wejścia: drzwi biura, lampy zapalane rząd po rzędzie, ekrany startujące w rytm muzyki.
-// Czysta funkcja czasu: rysujWejscie(ctx, W, H, t, imie). t w sekundach, to samo t co w pliku dzwiek/wejscie.mp3.
+// Czysta funkcja czasu: rysuj(ctx, W, H, t, imie). t w sekundach, to samo t co w pliku dzwiek/wejscie.mp3.
+// Tryb film (strona ../biuro/): na dużym ekranie stoi odtwarzacz YouTube, a światła idą za czasem piosenki (film.s) i jej pulsem.
 (() => {
   const TAKT = 60 / 110 * 4, RIFF = 2, FINAL = RIFF + 3 * TAKT, LAMPY = [.85, 1.15, 1.45, 1.75], ZOOM = 10.2, KONIEC = 11.2;
   const PW = 2.2, WYS = 3.2, GL = 10;                       // pół szerokości, wysokość i głębokość pokoju w metrach
@@ -8,16 +9,17 @@
   const MIETA = [226, 240, 234], NIEB = '#1c4fc4', MARKER = '#ffe68a', CIEMNY = '#12322c', NAGL = 'Nagl,system-ui,sans-serif', TEKST = 'Tekst,system-ui,sans-serif';
   const los = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
-  function rysuj(c, W, H, t, imie = '') {
+  function rysuj(c, W, H, t, imie = '', film = null) {
+    const s0 = film ? film.s : t, lampy = film?.lampy || LAMPY, takt0 = film?.wejscie ?? RIFF;
     const f0 = Math.min(1.27 * W, 1.22 * H), start = f0 * 1.5 / (H * .57 - Math.min(132, H * .2));  // próg drzwi tuż nad przyciskiem
-    const idz = plyn((t - .45) / 7.7), zz = plyn((t - ZOOM) / .95) ** 1.15, cz = mix(mix(-start, 4.75, idz) + .22 * plyn((t - 7.8) / 2.4), GL - .75, zz), krok = Math.sin(Math.PI * ogr((t - .45) / 7.7)) * (1 - zz);
-    const cy = 1.5 + Math.sin(t * 9) * .012 * krok + zz * .72, cx = Math.sin(t * 4.5) * .01 * krok, hy = mix(H * .43, H * .5, zz), P = (X, Y, Z) => { const d = Math.max(.04, Z - cz); return [W / 2 + f0 * (X - cx) / d, hy - f0 * (Y - cy) / d]; };
+    const droga = film ? 4.4 : 7.7, idz = plyn((t - .45) / droga), zz = film ? 0 : plyn((t - ZOOM) / .95) ** 1.15, cz = film ? mix(-start, 5.9, idz) : mix(mix(-start, 4.75, idz) + .22 * plyn((t - 7.8) / 2.4), GL - .75, zz), krok = Math.sin(Math.PI * ogr((t - .45) / droga)) * (1 - zz);
+    const cy = 1.5 + Math.sin(t * 9) * .012 * krok + zz * .72, cx = Math.sin(t * 4.5) * .01 * krok, hy = film ? mix(H * .43, Math.max(H * .43, f0 * 1.66 / (GL - 5.9) + (H < 480 ? 22 : 14)), idz) : mix(H * .43, H * .5, zz), P = (X, Y, Z) => { const d = Math.max(.04, Z - cz); return [W / 2 + f0 * (X - cx) / d, hy - f0 * (Y - cy) / d]; };
     const pole = (kolor, ...p) => { c.fillStyle = kolor; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); };
     const kreska = (a, b, kolor, g = 1) => { c.strokeStyle = kolor; c.lineWidth = g; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); };
     // na riff światło przygasa i zostają ekrany z listwami; każde uderzenie w takt lekko rozjaśnia pokój
-    const wTakcie = t > RIFF && t < FINAL ? 1 - ((t - RIFF) / (TAKT / 4)) % 1 : 0, scena = 1 - .7 * plyn((t - RIFF + .1) / .45) + .13 * wTakcie ** 3 + .16 * plyn((t - FINAL) / .3) * (1 + .8 * (1 - ogr((t - FINAL) / .9)));
+    const wTakcie = film ? film.puls : t > RIFF && t < FINAL ? 1 - ((t - RIFF) / (TAKT / 4)) % 1 : 0, scena = film ? 1 - .72 * plyn((s0 - takt0) / .3) + .24 * wTakcie ** 2 : 1 - .7 * plyn((t - RIFF + .1) / .45) + .13 * wTakcie ** 3 + .16 * plyn((t - FINAL) / .3) * (1 + .8 * (1 - ogr((t - FINAL) / .9)));
     // lampa mruga dwa razy i zostaje zapalona
-    const lampa = i => { const q = t - LAMPY[i]; return q < 0 ? 0 : q < .05 ? 1 : q < .1 ? .25 : q < .15 ? .9 : q < .19 ? .5 : 1; };
+    const lampa = i => { const q = s0 - lampy[i]; return q < 0 ? 0 : q < .05 ? 1 : q < .1 ? .25 : q < .15 ? .9 : q < .19 ? .5 : 1; };
     const jasno = z => { let s = 0; for (let i = 0; i < 4; i++) s += lampa(i) * Math.exp(-(((z - 1.3 - i * 2.45) / 2.1) ** 2)); return ogr(s, 0, 1) * scena; };
     c.clearRect(0, 0, W, H); c.fillStyle = '#06110e'; c.fillRect(0, 0, W, H);
 
@@ -46,23 +48,25 @@
     }
     for (const s of [-1, 1]) for (let k = 0; k < 5; k++) for (let z = Math.max(przy, .9); z < 8.1; z += 1.8) { const y = .41 + k * .56, X = s * (PW - .02), k2 = Math.min(8.1, z + 1.8); pole(kol([5, 14, 12], [120, 152, 141], jasno((z + k2) / 2)), P(X, y, z), P(X, y + .04, z), P(X, y + .04, k2), P(X, y, k2)); }
     // listwy świetlne przy podłodze i suficie: co uderzenie zapala się kolejny odcinek w głąb
-    for (let i = 0; i < 10; i++) { const o = ogr((t - RIFF - i * TAKT / 8) / .12); if (!o || i + 1 < przy) continue; const a = Math.max(i, przy), b = i + 1, moc = o * (.62 + .38 * wTakcie); for (const s of [-1, 1]) for (const [y, gr] of [[.03, .05], [WYS - .09, .05]]) { const X = s * (PW - .015); pole(`rgba(96,150,255,${(.2 * moc).toFixed(3)})`, P(X, y - .07, a), P(X, y + gr + .09, a), P(X, y + gr + .09, b), P(X, y - .07, b)); pole(`rgba(196,219,255,${moc.toFixed(3)})`, P(X, y, a), P(X, y + gr, a), P(X, y + gr, b), P(X, y, b)); } }
+    for (let i = 0; i < 10; i++) { const o = ogr((s0 - takt0 - i * .27) / .12); if (!o || i + 1 < przy) continue; const a = Math.max(i, przy), b = i + 1, moc = o * (.62 + .38 * wTakcie); for (const s of [-1, 1]) for (const [y, gr] of [[.03, .05], [WYS - .09, .05]]) { const X = s * (PW - .015); pole(`rgba(96,150,255,${(.2 * moc).toFixed(3)})`, P(X, y - .07, a), P(X, y + gr + .09, a), P(X, y + gr + .09, b), P(X, y - .07, b)); pole(`rgba(196,219,255,${moc.toFixed(3)})`, P(X, y, a), P(X, y + gr, a), P(X, y + gr, b), P(X, y, b)); } }
     // lampy sufitowe
     for (let i = 3; i >= 0; i--) { const z = 1.3 + i * 2.45, l = lampa(i); if (z - .45 < przy) continue; const q = [P(-1, WYS - .02, z - .4), P(1, WYS - .02, z - .4), P(1, WYS - .02, z + .4), P(-1, WYS - .02, z + .4)]; if (l) { c.save(); c.shadowColor = 'rgba(240,255,248,.9)'; c.shadowBlur = 34 * l * scena; } pole(kol([20, 42, 37], [255, 255, 252], l * (.25 + .75 * scena)), ...q); if (l) c.restore(); }
 
     // ---------- ściana z ekranami ----------
     const js = jasno(GL - .3), [lx, ly] = P(-PW, WYS, GL), [px, py] = P(PW, 0, GL); c.fillStyle = kol([10, 27, 23], [203, 223, 215], js); c.fillRect(lx, ly, px - lx, py - ly);
-    const ekran = (X, Y, w, h, z, wl, tresc) => {             // prostokąt w metrach, treść w jednostkach 1/100 m
-      const [x1, y1] = P(X - w / 2, Y + h / 2, z), s = f0 / Math.max(.04, z - cz) / 100; c.save(); c.translate(x1, y1); c.scale(s, s);
-      const Q = w * 100, R = h * 100; c.fillStyle = '#0b1d19'; c.fillRect(-3, -3, Q + 6, R + 6);
+    const ekran = (X, Y, w, h, z, wl, tresc, log = w * 100) => {             // prostokąt w metrach, treść w jednostkach 1/100 m
+      const [x1, y1] = P(X - w / 2, Y + h / 2, z), s = f0 / Math.max(.04, z - cz) * w / log; c.save(); c.translate(x1, y1); c.scale(s, s);
+      const Q = log, R = h * log / w; c.fillStyle = '#0b1d19'; c.fillRect(-3, -3, Q + 6, R + 6);
       if (wl > 0) { const o = plyn(wl / .16); if (js) { c.shadowColor = `rgba(170,205,255,${.55 * o})`; c.shadowBlur = 26; } c.fillStyle = '#e2f0ea'; const h2 = R * mix(.02, 1, o); c.fillRect(0, (R - h2) / 2, Q, h2); c.shadowBlur = 0; c.shadowColor = 'transparent'; if (o >= 1) { c.beginPath(); c.rect(0, 0, Q, R); c.clip(); tresc(Q, R); } }
       c.restore();
     };
     const kratka = (Q, R, d = 10) => { c.strokeStyle = '#cde2d9'; c.lineWidth = .5; c.beginPath(); for (let x = d; x < Q; x += d) { c.moveTo(x, 0); c.lineTo(x, R); } for (let y = d; y < R; y += d) { c.moveTo(0, y); c.lineTo(Q, y); } c.stroke(); };
     const napis = (s, x, y, r, k = CIEMNY, w = 700, ga = 'center', fnt = NAGL) => { c.font = `${w} ${r}px ${fnt}`; c.fillStyle = k; c.textAlign = ga; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); };
-    const poz = i => t - (RIFF + i * TAKT / 2), gotowe = (Q, R, a, n) => { const ok = a > .75; c.fillStyle = ok ? MARKER : '#fff'; c.fillRect(0, R - 17, Q, 17); napis(ok ? n + ': OK' : n, Q / 2, R - 5, 10.5, CIEMNY, 650, 'center', TEKST); };
+    const poz = i => film ? s0 - film.ekrany[i - 1] : t - (RIFF + i * TAKT / 2), gotowe = (Q, R, a, n) => { const ok = a > .75; c.fillStyle = ok ? MARKER : '#fff'; c.fillRect(0, R - 17, Q, 17); napis(ok ? n + ': OK' : n, Q / 2, R - 5, 10.5, CIEMNY, 650, 'center', TEKST); };
     // duży ekran: linia rośnie przez cały riff, na finałowym akordzie wchodzi powitanie
-    ekran(0, 2.22, 3.3, 1.42, GL - .02, poz(0), (Q, R) => {
+    if (film) {
+      const [x1, y1] = P(-1.5, 2.32 + .84, GL - .02), [x2, y2] = P(1.5, 2.32 - .84, GL - .02), rm = f0 * .035 / (GL - cz); c.save(); c.shadowColor = `rgba(170,205,255,${(.45 + .4 * film.puls).toFixed(3)})`; c.shadowBlur = 30; c.fillStyle = '#050d0b'; c.fillRect(x1 - rm, y1 - rm, x2 - x1 + 2 * rm, y2 - y1 + 2 * rm); c.restore(); film.ekran = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+    } else ekran(0, 2.22, 3.3, 1.42, GL - .02, poz(0), (Q, R) => {
       kratka(Q, R); const g = t - FINAL, w = [[0, .8], [.13, .68], [.24, .74], [.38, .47], [.5, .55], [.66, .26], [.8, .33], [1, .1]], f = ogr((t - RIFF - .1) / (FINAL - RIFF - .35)), blad = g > 0 ? .16 + .84 * (1 - ogr(g / .25)) : 1;
       c.globalAlpha = blad; c.strokeStyle = NIEB; c.lineWidth = 3.4; c.lineJoin = c.lineCap = 'round'; c.beginPath(); let kon = [0, .8]; w.forEach(([x, y], i) => { if (!i) return c.moveTo(x * Q, y * R); const [x0, y0] = w[i - 1]; if (x0 >= f) return; const q = ogr((f - x0) / (x - x0)); kon = [mix(x0, x, q), mix(y0, y, q)]; c.lineTo(kon[0] * Q, kon[1] * R); }); c.stroke();
       c.fillStyle = NIEB; c.beginPath(); c.arc(kon[0] * Q, kon[1] * R, 5, 0, 7); c.fill(); c.globalAlpha = 1;
@@ -72,15 +76,15 @@
       if (g > .5) { c.globalAlpha = ogr((g - .5) / .3); napis('Wszystko gotowe do pracy', Q / 2, R - 11, 10.5, '#3d5a52', 600, 'center', TEKST); c.globalAlpha = 1; }
     });
     // odbicie dużego ekranu na podłodze
-    if (t > RIFF) { const o = plyn((t - RIFF) / .5) * (1 - zz), [ax, ay] = P(-1.5, 0, GL), [bx] = P(1.5, 0, GL), dol = P(0, 0, Math.max(przy + 1.2, cz + 1.6))[1], gr = c.createLinearGradient(0, ay, 0, dol); gr.addColorStop(0, `rgba(205,232,255,${.2 * o})`); gr.addColorStop(1, 'rgba(205,232,255,0)'); const r = (bx - ax) * .35; pole(gr, [ax, ay], [bx, ay], [bx + r, dol], [ax - r, dol]); }
+    if (film || t > RIFF) { const o = (film ? .55 + .45 * film.puls : plyn((t - RIFF) / .5)) * (1 - zz), [ax, ay] = P(-1.5, 0, GL), [bx] = P(1.5, 0, GL), dol = P(0, 0, Math.max(przy + 1.2, cz + 1.6))[1], gr = c.createLinearGradient(0, ay, 0, dol); gr.addColorStop(0, `rgba(205,232,255,${.2 * o})`); gr.addColorStop(1, 'rgba(205,232,255,0)'); const r = (bx - ax) * .35; pole(gr, [ax, ay], [bx, ay], [bx + r, dol], [ax - r, dol]); }
     // biurko i trzy monitory
     const bl = kol([12, 30, 26], [250, 252, 251], js), bc = kol([7, 19, 16], [196, 214, 207], js); pole(bl, P(-1.75, .78, 8.55), P(1.75, .78, 8.55), P(1.75, .78, 9.5), P(-1.75, .78, 9.5)); pole(bc, P(-1.75, .78, 8.55), P(1.75, .78, 8.55), P(1.75, .72, 8.55), P(-1.75, .72, 8.55));
     for (const s of [-1.65, 1.6]) pole(bc, P(s, .72, 8.6), P(s + .05, .72, 8.6), P(s + .05, 0, 8.6), P(s, 0, 8.6));
-    for (const x of [-1.1, 0, 1.1]) pole('#0b1d19', P(x - .04, .9, 9.1), P(x + .04, .9, 9.1), P(x + .04, .78, 9.1), P(x - .04, .78, 9.1));
-    const a1 = poz(1), a2 = poz(2), a3 = poz(3);
-    ekran(-1.1, 1.17, .92, .62, 9.08, a1, (Q, R) => { c.fillStyle = '#fff'; c.fillRect(0, 0, Q, R); for (let i = 0; i < 5; i++) { const q = ogr((a1 - .15 - i * .1) / .2); c.fillStyle = i ? '#94a5a0' : CIEMNY; c.fillRect(8, 8 + i * 7.4, (Q - 16) * [.6, .95, .8, .9, .5][i] * q, i ? 2.6 : 4); } gotowe(Q, R, a1, 'Oferta'); });
-    ekran(0, 1.17, .92, .62, 9.08, a2, (Q, R) => { c.fillStyle = '#fff'; c.fillRect(0, 0, Q, R); for (let i = 0; i < 3; i++) { const q = wyj((a2 - .12 - i * .14) / .25), x = 9 + i * 26; c.save(); c.globalAlpha = q; c.translate(0, (1 - q) * 12); c.fillStyle = '#e2f0ea'; c.fillRect(x, 6, 21, 34); c.fillStyle = '#b9cbc4'; c.fillRect(x + 3, 10, 12, 4); c.fillStyle = '#94a5a0'; for (let k = 0; k < 4; k++) c.fillRect(x + 3, 18 + k * 5, 15 - k * 2, 2); c.restore(); } gotowe(Q, R, a2, 'CV'); });
-    ekran(1.1, 1.17, .92, .62, 9.08, a3, (Q, R) => { c.fillStyle = '#fff'; c.fillRect(0, 0, Q, R); const q = wyj((a3 - .1) / .9), x = Q / 2, y = 38; c.lineWidth = 6; c.lineCap = 'butt'; c.strokeStyle = '#e3ebe8'; c.beginPath(); c.arc(x, y, 27, Math.PI, 0); c.stroke(); c.strokeStyle = NIEB; c.beginPath(); c.arc(x, y, 27, Math.PI, Math.PI * (1 + q)); c.stroke(); napis(Math.round(q * 100), x, y, 17, CIEMNY, 750); gotowe(Q, R, a3, 'Scoring'); });
+    for (const x of film ? [-.82, 0, .82] : [-1.1, 0, 1.1]) pole('#0b1d19', P(x - .04, .9, 9.1), P(x + .04, .9, 9.1), P(x + .04, .78, 9.1), P(x - .04, .78, 9.1));
+    const mx = film ? .82 : 1.1, mw = film ? .74 : .92, my = film ? 1.13 : 1.17, a1 = poz(1), a2 = poz(2), a3 = poz(3);
+    ekran(-mx, my, mw, mw * .674, 9.08, a1, (Q, R) => { c.fillStyle = '#fff'; c.fillRect(0, 0, Q, R); for (let i = 0; i < 5; i++) { const q = ogr((a1 - .15 - i * .1) / .2); c.fillStyle = i ? '#94a5a0' : CIEMNY; c.fillRect(8, 8 + i * 7.4, (Q - 16) * [.6, .95, .8, .9, .5][i] * q, i ? 2.6 : 4); } gotowe(Q, R, a1, 'Oferta'); }, 92);
+    ekran(0, my, mw, mw * .674, 9.08, a2, (Q, R) => { c.fillStyle = '#fff'; c.fillRect(0, 0, Q, R); for (let i = 0; i < 3; i++) { const q = wyj((a2 - .12 - i * .14) / .25), x = 9 + i * 26; c.save(); c.globalAlpha = q; c.translate(0, (1 - q) * 12); c.fillStyle = '#e2f0ea'; c.fillRect(x, 6, 21, 34); c.fillStyle = '#b9cbc4'; c.fillRect(x + 3, 10, 12, 4); c.fillStyle = '#94a5a0'; for (let k = 0; k < 4; k++) c.fillRect(x + 3, 18 + k * 5, 15 - k * 2, 2); c.restore(); } gotowe(Q, R, a2, 'CV'); }, 92);
+    ekran(mx, my, mw, mw * .674, 9.08, a3, (Q, R) => { c.fillStyle = '#fff'; c.fillRect(0, 0, Q, R); const q = wyj((a3 - .1) / .9), x = Q / 2, y = 38; c.lineWidth = 6; c.lineCap = 'butt'; c.strokeStyle = '#e3ebe8'; c.beginPath(); c.arc(x, y, 27, Math.PI, 0); c.stroke(); c.strokeStyle = NIEB; c.beginPath(); c.arc(x, y, 27, Math.PI, Math.PI * (1 + q)); c.stroke(); napis(Math.round(q * 100), x, y, 17, CIEMNY, 750); gotowe(Q, R, a3, 'Scoring'); }, 92);
 
     // ---------- ściana z drzwiami (przed wejściem) ----------
     if (cz < -.08) {

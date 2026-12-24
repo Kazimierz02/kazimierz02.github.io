@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Osobna strona wejściowa z oficjalnym odtwarzaczem YouTube. Nie ma tu żadnych CV:
+     porównywarka stoi pod ../mlodszy-specjalista-hr/ i dalej nie łączy się z obcymi serwerami. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-src https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex,nofollow">
+<title>Biuro HR</title>
+<meta name="theme-color" content="#e2f0ea">
+<link rel="apple-touch-icon" href="../mlodszy-specjalista-hr/ikona.png"><link rel="icon" href="../mlodszy-specjalista-hr/ikona.png">
+<style>
+@font-face{font-family:Nagl;src:url(../mlodszy-specjalista-hr/fonty/nagl-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Nagl;src:url(../mlodszy-specjalista-hr/fonty/nagl.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:Tekst;src:url(../mlodszy-specjalista-hr/fonty/tekst-ext.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Tekst;src:url(../mlodszy-specjalista-hr/fonty/tekst.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:#e2f0ea;color:#12322c;font:17px/1.5 Tekst,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.ukryty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#plotno{position:fixed;inset:0;width:100%;height:100%;display:block}
+#film{position:fixed;background:#050d0b;opacity:0;pointer-events:none;transition:opacity .35s}#film.widac{opacity:1;pointer-events:auto}#film iframe{width:100%;height:100%;border:0;display:block}
+.dol{position:fixed;left:0;right:0;bottom:0;display:grid;justify-items:center;text-align:center;gap:6px;padding:0 20px max(14px,env(safe-area-inset-bottom))}
+button,a.glowny{font:700 21px Nagl,system-ui,sans-serif;min-height:60px;width:min(100%,420px);display:grid;place-items:center;border:0;border-radius:3px;background:#1c4fc4;color:#fff;cursor:pointer;text-decoration:none;touch-action:manipulation}#start{background:#15211e}
+.link{color:inherit;font-weight:650;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px;text-decoration-thickness:1px}button:focus-visible,a:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+#srodek{color:#fff;gap:12px}#wskazowka{margin:0;font-size:19px;font-weight:600;text-wrap:balance}
+#czesc{margin:0;font:700 clamp(38px,11.4vw,64px)/1.05 Nagl,system-ui,sans-serif;letter-spacing:-.035em}#czesc span{display:inline-block;color:#12322c;padding:0 .14em .04em;background:linear-gradient(#ffe68a,#ffe68a) no-repeat 0 0/100% 100%}
+#gotowe{margin:0 0 4px;font-size:18px}
+@media(prefers-reduced-motion:no-preference){#czesc{animation:skok .34s cubic-bezier(.2,.9,.3,1) both}#czesc span{animation:marker .45s .12s both}@keyframes skok{from{transform:scale(1.35);opacity:0}}@keyframes marker{from{background-size:0 100%;color:#fff}}}
+@media(max-height:480px){.dol{gap:2px}#gotowe{display:none}#czesc{font-size:26px;background:#0b1d19;padding-left:10px}#wskazowka{font-size:16px}#srodek{gap:6px}button,a.glowny{min-height:48px}}
+</style>
+</head>
+<body>
+<h1 id="tytul" class="ukryty">Biuro HR</h1>
+<canvas id="plotno" aria-hidden="true"></canvas>
+<div id="film"></div>
+<div class="dol" id="drzwi">
+  <button id="start" type="button">Wejdź do biura</button>
+  <a class="link do-hr" href="../mlodszy-specjalista-hr/?z=biuro">Od razu do porównywarki</a>
+</div>
+<div class="dol" id="srodek" hidden>
+  <p id="wskazowka" role="status">Włącz muzykę na dużym ekranie</p>
+  <p id="czesc" hidden></p>
+  <p id="gotowe" hidden>Wszystko gotowe do pracy</p>
+  <a class="glowny do-hr" href="../mlodszy-specjalista-hr/?z=biuro">Do porównywarki</a>
+</div>
+<script src="../mlodszy-specjalista-hr/wejscie.js?v=14"></script>
+<script src="biuro.js?v=14"></script>
+<noscript><p style="position:relative;padding:20px"><a href="../mlodszy-specjalista-hr/">Przejdź do porównywarki</a></p></noscript>
+</body>
+</html>

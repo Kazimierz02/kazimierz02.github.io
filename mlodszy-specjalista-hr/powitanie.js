@@ -7,6 +7,8 @@
   // zapamiętane tylko w tej przeglądarce, żeby powitanie działało też po wejściu bez imienia w linku
   try { if (imie) localStorage.setItem(KLUCZ, imie); else imie = poprawne(localStorage.getItem(KLUCZ) || ''); } catch { /* tryb prywatny */ }
   $('pow-tyt').textContent = imie ? `Cześć, ${imie}!` : 'Cześć!';
+  // kto przyszedł ze strony wejściowej ../biuro/, ma powitanie za sobą
+  if (/[?&]z=biuro\b/.test(location.search)) { box.hidden = true; return; }
   strona.inert = true; document.documentElement.classList.add('wita');
 
   const g = plotno.getContext('2d'); let W = 0, H = 0, start = null, stan = 'drzwi', muzyka = null;
