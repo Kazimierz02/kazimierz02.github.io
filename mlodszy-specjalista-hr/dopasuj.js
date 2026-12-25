@@ -68,6 +68,9 @@ Symfonia
 Płatnik|platnik
 Księgowość|ksiegow*|accounting|rozrachunk*
 Fakturowanie|faktur*|invoic*
+Rozliczenia najemców|rozlicze* najemc*|rozlicza* najemc*|czynsz*|oplat* eksploatacyjn*|service charge*|tenant*
+Należności|naleznosc*|zadluzen*|accounts receivable|zaleglosc*
+Windykacja|windykac*|wezwan* do zaplat*|debt collection|credit control
 VAT|podatk* vat|JPK
 Kadry i płace|kadr* i plac*|kadrow*|payroll|naliczani* wynagrodzen*|plac*
 Rekrutacja|rekrut*|recruit*|talent acquisition
@@ -132,9 +135,9 @@ function wzor(t) {
 }
 const ma = (terminy, surowy, zlozony) => terminy.some(t => t.re.test(t.dokl ? surowy : zlozony));
 
-const MIEKKIE = /komunikatywn|prac\w+ w zespol|zespolow|samodzieln|zaangazowan|motywac|kreatywn|odporn|organizac\w* (?:pracy|czasu|wlasn)|skrupulatn|dokladnosc|punktualn|sumienn|rzeteln|nastawieni|kultur\w* osobist|chec\w*|gotowosc|dyspozycyj|odpowiedzialn|myslen|proaktywn|inicjatyw|team player|communication skills|zdolnosci interpersonaln|latwosc/;
-export const CHRONIONE = /\bw wieku\b|\bwiek\b|\bdo \d+ (?:lat|roku) zycia|mlod(?:a|y|ego|ej) (?:osob|kobiet|mezczyzn)|\bkobiet|\bmezczyzn|stan\w* cywiln|bezdzietn|narodowosc|wyznani|orientacj\w* seksualn|niepelnosprawn|ciaz/;
-const WYPELNIACZ = /^(?:znajom|umiejet|doswiadcz|minim|najmn|praca|pracy|oraz|bardz|dobr|mile|widzian|podstaw|stanowisk|podobn|branz|obszar|zakres|zwiazan|lat|rok|roczn|letni|wymag|posiad|biegl|wiedz|poziom|stopni|tym|jako|przy|dla|lub|albo|itp|itd|inn|np|min|co|w|z|i|na|do|o|a|od|ze|we|the|and|of|in|with|or|experience|knowledge|year|years|strong|good|ability|skills|atut|dodatkow|plus|swobod|praktycz|obslug|kandydat|osob|zawodow|jest|bedzie|sie|jezyk|innych|srodowisk|narzedz|program|system|rozumien|zasad|problem|typow|uzytkownik|podstawow|proces|management|swoj|wlasn|firmow|rozwiazyw|przygotow|codzien|aktual|wazn|uprawnien)/;
+const MIEKKIE = /komunikatywn|prac\w+ w zespol|zespolow|samodzieln|zaangazowan|motywac|kreatywn|odporn|organizac\w* (?:pracy|czasu|wlasn)|skrupulatn|dokladnosc|punktualn|sumienn|rzeteln|nastawieni|kultur\w* osobist|chec\w*|gotowosc|dyspozycyj|odpowiedzialn|myslen|proaktywn|inicjatyw|team player|communication skills|zdolnosci interpersonaln|umiejetnosci komunikacyjn|umiejetnosc\w* (?:\w+ )?wspolprac|latwosc/;
+export const CHRONIONE = /\bw wieku\b|\bwiek\b|\bdo \d+ (?:lat|roku) zycia|mlod(?:a|y|ego|ej) (?:osob|kobiet|mezczyzn)|\bkobiet|\bmezczyzn|stan\w* cywiln|bezdzietn|narodowosc|wyznani|orientacj\w* seksualn|niepelnosprawn|\bciaz(?:a|y|e)\b/;
+const WYPELNIACZ = /^(?:znajom|umiejet|doswiadcz|minim|najmn|praca|pracy|oraz|bardz|dobr|mile|widzian|podstaw|stanowisk|podobn|branz|obszar|zakres|zwiazan|lat|rok|roczn|letni|wymag|posiad|biegl|wiedz|poziom|stopni|tym|jako|przy|dla|lub|albo|itp|itd|inn|np|min|co|w|z|i|na|do|o|a|od|ze|we|the|and|of|in|with|or|experience|knowledge|year|years|strong|good|ability|skills|atut|dodatkow|plus|swobod|praktycz|obslug|kandydat|osob|zawodow|jest|bedzie|sie|jezyk|innych|srodowisk|narzedz|program|system|rozumien|zasad|problem|typow|uzytkownik|podstawow|proces|management|swoj|wlasn|firmow|rozwiazyw|przygotow|codzien|aktual|wazn|uprawnien|preferowan|kierunk|kierunek|pokrewn)/;
 const rdzen = s => s.length > 7 ? s.slice(0, -3) : s.length > 5 ? s.slice(0, -2) : s.length > 3 ? s.slice(0, -1) : s;
 
 // ---------- wymagania z ogłoszenia ----------
@@ -153,6 +156,8 @@ function naglowek(l) {
   const jest = md || (krotka && !/\d/.test(f) && (/[:?]$/.test(t) || (reszta0.length <= 8 && !SLOWNIK.some(s => ma(s.terminy, t, f))))) || (t.includes(':') && glowa.split(' ').length <= 6);
   const typ = !jest ? null : N_MILE.test(glowa) ? 'mile' : N_ZADANIA.test(glowa) ? 'zadania' : N_MUSI.test(glowa) ? 'musi' : N_OFERTA.test(glowa) ? 'oferta' : N_INNE.test(glowa) || md ? 'inne' : null;
   const reszta = t.includes(':') ? t.slice(t.indexOf(':') + 1).trim() : '';
+  // "Wykształcenie wyższe, preferowane kierunki: finanse" to wymaganie z dopiskiem, nie nagłówek
+  if (typ === 'mile' && !md && reszta && /[,(]\s*(?:mile widzian|preferowan)/.test(glowa)) return null;
   // "Mile widziane prawo jazdy" to wymaganie, nie nagłówek
   if (typ === 'mile' && !md && !reszta && !/:$/.test(t) && f.replace(N_MILE, '').replace(/[^a-z]/g, '').length > 4) return { zdanie: true };
   return typ && { typ, reszta };
@@ -169,6 +174,9 @@ export function wymagania(tekst) {
   if (linie.length < 4) linie = linie.flatMap(l => l.split(/(?<=[\p{L}\d]{3}[.!])(?<!(?:^|[^\p{L}])(?:kat|min|max|ang|woj|tel|mgr|inż|wyk)\.)\s+(?=\p{Lu})/u));
   const out = [], luzem = []; let tryb = null, byl = false;
   const dodaj = (l, rodzaj, cel) => {
+    // "2 lata doświadczenia (mile widziane nieruchomości)": pierwsza część zostaje konieczna, dopisek jest mile widziany
+    const z = fold(l), i = rodzaj === 'musi' && z.length === l.length ? z.search(/[,(;]\s*(?:mile widzian|preferowan)/) : -1;
+    if (i > 3) { const a = l.slice(0, i).trim(), b = l.slice(i + 1).replace(/\)\s*[.,;]?\s*$/, '').trim().replace(/^mile widzian\p{L}*\s+/iu, ''), ra = rozloz(a); if ((ra.el.length || ra.miekkie) && fold(b).replace(N_MILE, '').replace(/[^a-z]/g, '').length > 5) { dodaj(a, 'musi', cel); dodaj(b, 'mile', cel); return; } }
     l = l.replace(/[.,;]+$/, '').trim(); if (l.length < 3 || cel.some(w => w.tekst === l)) return;
     const f = fold(l), ch = CHRONIONE.test(f);
     // krótki tag ("Active Directory"), który już wynika z wcześniejszego wymagania, pomijamy
@@ -200,11 +208,14 @@ export function rozloz(tekst) {
   const um = SLOWNIK.filter(s => ma(s.terminy, tekst, f)), nazwy = new Set();
   // gdy jedno hasło zawiera drugie, zostawiamy to, którego nazwa stoi wprost w ogłoszeniu
   const wprost = um.filter(s => s.terminy[0].re.test(s.terminy[0].dokl ? tekst : f));
-  for (const s of wprost.length ? wprost : um.slice(0, 1)) if (!nazwy.has(s.nazwa)) { nazwy.add(s.nazwa); el.push({ typ: 'slownik', nazwa: s.nazwa, terminy: s.terminy, zamienniki: s.zamienniki }); }
+  // pozostałe hasła dodajemy, gdy opisują inny fragment zdania, np. "fakturowaniem, należnościami i windykacją"
+  const gdzie = s => { for (const t of s.terminy) { const m = t.re.exec(t.dokl ? tekst : f); if (m) return [m.index, m.index + m[0].length]; } return [0, 0]; }, zajete = [];
+  const rozne = [...wprost, ...um.filter(s => !wprost.includes(s))].filter(s => { const [a, b] = gdzie(s); if (zajete.some(([x, y]) => a < y && b > x)) return wprost.includes(s); zajete.push([a, b]); return true; });
+  for (const s of rozne) if (!nazwy.has(s.nazwa)) { nazwy.add(s.nazwa); el.push({ typ: 'slownik', nazwa: s.nazwa, terminy: s.terminy, zamienniki: s.zamienniki }); }
   if (!nazwy.size && !el.some(e => e.typ !== 'lata' && e.typ !== 'branza')) {
     if (MIEKKIE.test(f) || jez.length) return { el: el.length ? el : [], miekkie: !el.length };
-    const slowa = [...new Set((f.match(/[a-z][a-z0-9+#.\-]*[a-z0-9+#]/g) || []).filter(s => s.length > 2 && !WYPELNIACZ.test(s)))].slice(0, 6);
-    if (slowa.length) el.push({ typ: 'slowa', nazwa: slowa.map(x => f.length === tekst.length ? tekst.substr(f.indexOf(x), x.length).toLowerCase() : x).join(', '), slowa: slowa.map(s => new RegExp(`(?<![\\p{L}\\d])${rdzen(s).replace(/[.+?^${}()|[\]\\]/g, '\\$&')}`, 'u')) });
+    const slowa = [...new Set((f.match(/[a-z][a-z0-9+#.\-]*[a-z0-9+#]/g) || []).filter(s => s.length > 2 && !WYPELNIACZ.test(s) && s !== br?.[1]))].slice(0, 6);
+    if (slowa.length) el.push({ typ: 'slowa', dowolne: /,.*\b(?:lub|albo|or)\b/.test(f), nazwa: slowa.map(x => f.length === tekst.length ? tekst.substr(f.indexOf(x), x.length).toLowerCase() : x).join(', '), slowa: slowa.map(s => new RegExp(`(?<![\\p{L}\\d])${rdzen(s).replace(/[.+?^${}()|[\]\\]/g, '\\$&')}`, 'u')) });
   }
   return { el, albo: /(?<!\p{L})(?:lub|albo|np|or|ewentualnie)(?!\p{L})|\//u.test(f.replace('tcp/ip', '')), miekkie: !el.length };
 }
@@ -221,7 +232,7 @@ const D = '(?:(\\d{1,2})\\s?[./]\\s?|(sty|lut|mar|kwi|maj|cze|lip|sie|wrz|paz|li
 const TERAZ = 'obecnie|nadal|teraz|dzis|do dzis|present|now|current|aktualnie';
 const ZAKRES = new RegExp(`${D}\\s*(?:[-–—]|do|to)+\\s*(?:${D}|(${TERAZ}))|(?:\\bod|since)\\s+${D}`, 'g');
 const S_PRACA = /doswiadczeni|zatrudnieni|przebieg\w* (?:kariery|pracy)|experience|employment|work history|praktyki|staze/;
-const S_INNE = /^(?:wyksztalceni|edukacj|education|kurs|szkoleni|certyf|courses|certif|umiejetnosc|skills|jezyki|languages|zainteresowan|hobby|projekt|profil|o mnie)/;
+const S_INNE = /^(?:wyksztalceni|edukacj|education|kurs|szkoleni|certyf|courses|certif|umiejetnosc|skills|jezyki|languages|zainteresowan|hobby|projekt|profil|o mnie|osiagniec|achievements)/;
 const NAUKA = /uniwersytet|politechnik|akademi|\bszkol|uczelni|liceum|technikum|studia|university|college|kierunek|licencjat|magister|matur|kurs\b/;
 export const staz = (linie, teraz = new Date()) => okresy(linie, teraz).mies.size / 12;
 /** Prace z datami: { mies: Set miesięcy, prace: [{ opis, n }] } */
@@ -261,7 +272,7 @@ function element(e, cv) {
   if (e.typ === 'slownik') { const l = szukaj(l => ma(e.terminy, l.t, l.z)); return l ? jest(l) : brak; }
   if (e.typ === 'branza') { const l = szukaj(l => e.re.test(l.z)); return l ? jest(l) : brak; }
   if (e.typ === 'slowa') {
-    const tr = e.slowa.map(r => szukaj(l => r.test(l.z))).filter(Boolean), v = tr.length / e.slowa.length;
+    const tr = e.slowa.map(r => szukaj(l => r.test(l.z))).filter(Boolean), v = e.dowolne && tr.length ? 1 : tr.length / e.slowa.length;  // "finanse, ekonomia lub rachunkowość": wystarczy jedno
     return tr.length ? { v: v >= .75 ? 1 : v, dowod: tr[0].t } : brak;
   }
   if (e.typ === 'jezyk') {

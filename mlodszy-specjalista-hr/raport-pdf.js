@@ -1,6 +1,6 @@
 // Raport końcowy jako PDF z prawdziwym tekstem i klikalnymi telefonami. Powstaje w przeglądarce, nic nie jest wysyłane.
-import { SCENARIUSZ, NIE_PYTAJ } from './zestawienie.js?v=17';
-const TU = new URL('./', import.meta.url).href, V = '?v=17';
+import { SCENARIUSZ, NIE_PYTAJ } from './zestawienie.js?v=18';
+const TU = new URL('./', import.meta.url).href, V = '?v=18';
 const K = { tekst: '#15211e', szary: '#566762', linia: '#d3dcd8', krata: '#e4ece9', nieb: '#1c4fc4', czer: '#c22a17', ziel: '#0a7044', marker: '#ffe68a' };
 let biblio;
 const wczytaj = () => biblio ??= (async () => {

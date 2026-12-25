@@ -1,5 +1,5 @@
 // Rozmowy z kandydatami: status, ocena, notatka i termin do kalendarza.
-import { el } from './dom.js?v=17';
+import { el } from './dom.js?v=18';
 export const STATUSY = [['', 'Bez statusu'], ['dzwonic', 'Do telefonu'], ['cisza', 'Brak odpowiedzi'], ['umowiona', 'Rozmowa umówiona'], ['po', 'Po rozmowie'], ['odpada', 'Odpada'], ['wybrana', 'Wybrana osoba']];
 export const statusTekst = s => s ? STATUSY.find(([k]) => k === s)?.[1] || '' : '';
 export const pustaRozmowa = () => ({ status: '', ocena: 0, notatka: '', termin: '', min: 20 });

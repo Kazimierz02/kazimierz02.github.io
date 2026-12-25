@@ -1,22 +1,22 @@
-import { otworz, odtworz, zapiszPdf, Blad } from './czytaj.js?v=17';
-import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj, waga, wagaDomyslna } from './dopasuj.js?v=17';
-import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=17';
-import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=17';
-import { odpowiedz } from './czat.js?v=17';
-import { rysujOferte } from './podglad.js?v=17';
-import { RODZAJE, domyslna, wiadomosc } from './wiadomosci.js?v=17';
-import { znajdzKontakt } from './kontakt.js?v=17';
-import { zestaw, pytania } from './zestawienie.js?v=17';
-import { pokazZestawienie } from './raport.js?v=17';
-import { rysujRozmowy, ics, statusTekst, terminTekst, pustaRozmowa } from './rozmowy.js?v=17';
-import { zaszyfruj, odszyfruj, czyZapis, BladZapisu, MIN_HASLO, KONCOWKA } from './zapis.js?v=17';
-import { sprawdzOferte } from './kontrola.js?v=17';
-import { excel } from './excel.js?v=17';
-import { pokazMenedzerowi } from './menedzer.js?v=17';
-import { final } from './final.js?v=17';
-import { kr } from './dom.js?v=17';
-import { znajdzDane } from '../zamazywarka/dane.js?v=17';
-import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=17';
+import { otworz, odtworz, zapiszPdf, Blad } from './czytaj.js?v=18';
+import { wymagania, rozloz, przygotuj, ranking, uzasadnij, porownaj, waga, wagaDomyslna } from './dopasuj.js?v=18';
+import { pobierz, podsumuj, opisZeStruktury, adresZ, BladLinku } from './ogloszenie.js?v=18';
+import { wykres, wykresDwoch, licznik, rozkrec } from './wykres.js?v=18';
+import { odpowiedz } from './czat.js?v=18';
+import { rysujOferte } from './podglad.js?v=18';
+import { RODZAJE, domyslna, wiadomosc } from './wiadomosci.js?v=18';
+import { znajdzKontakt } from './kontakt.js?v=18';
+import { zestaw, pytania } from './zestawienie.js?v=18';
+import { pokazZestawienie } from './raport.js?v=18';
+import { rysujRozmowy, ics, statusTekst, terminTekst, pustaRozmowa } from './rozmowy.js?v=18';
+import { zaszyfruj, odszyfruj, czyZapis, BladZapisu, MIN_HASLO, KONCOWKA } from './zapis.js?v=18';
+import { sprawdzOferte } from './kontrola.js?v=18';
+import { excel } from './excel.js?v=18';
+import { pokazMenedzerowi } from './menedzer.js?v=18';
+import { final } from './final.js?v=18';
+import { kr } from './dom.js?v=18';
+import { znajdzDane } from '../zamazywarka/dane.js?v=18';
+import { szukajTwarzy, zamaz, przytnij } from '../zamazywarka/silnik.js?v=18';
 const $ = id => document.getElementById(id);
 const el = (tag, wl = {}, ...dz) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(wl)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...dz.filter(d => d != null)); return e; };
 const spokojnie = () => matchMedia('(prefers-reduced-motion: reduce)').matches, czekaj = ms => new Promise(r => setTimeout(r, ms));
@@ -335,7 +335,7 @@ async function zlozRaport() {
   $('rk-tresc').replaceChildren(...pokazZestawienie(d, W)); const karty = [...$('rk-tresc').querySelectorAll('details')]; if (otwarte.length === karty.length) karty.forEach((x, i) => { x.open = otwarte[i]; });
   // PDF powstaje od razu, żeby przycisk zapisu działał bez czekania (iPhone wymaga reakcji zaraz po stuknięciu)
   stanRaportu('Składam PDF…', 'szary praca');
-  try { const { raportPdf } = await import('./raport-pdf.js?v=17'), f = await raportPdf(d); if (nr !== nrRaportu) return; plikRaportu = f; $('rk-zapisz').disabled = false; stanRaportu(d.kontakty ? 'Raport gotowy. Są w nim imiona i telefony, więc uważaj, komu go wysyłasz.' : 'Raport gotowy, bez imion i telefonów.'); }
+  try { const { raportPdf } = await import('./raport-pdf.js?v=18'), f = await raportPdf(d); if (nr !== nrRaportu) return; plikRaportu = f; $('rk-zapisz').disabled = false; stanRaportu(d.kontakty ? 'Raport gotowy. Są w nim imiona i telefony, więc uważaj, komu go wysyłasz.' : 'Raport gotowy, bez imion i telefonów.'); }
   catch (e) { if (nr !== nrRaportu) return; console.error(e); stanRaportu('Raport jest na ekranie, ale nie udało się zrobić PDF. Odśwież stronę i spróbuj ponownie.', 'blad'); }
 }
 $('rk-generuj').addEventListener('click', () => { zlozRaport(); doWidoku($('raport-koncowy')); });
@@ -448,7 +448,7 @@ function odNowa() { $('rk-kontakty').checked = true; sesja++; proba++; czeka = p
 $('wyczysc').addEventListener('click', () => { if (brudne && !confirm('Usunąć tę rekrutację? Niezapisane statusy i notatki znikną.')) return; odNowa(); scrollTo(0, 0); });
 $('przyklad').addEventListener('click', async () => {
   if (brudne && !confirm('Zastąpić tę rekrutację przykładem? Niezapisane statusy i notatki znikną.')) return;
-  odNowa(); const p = await import('./przyklad.js?v=17'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
+  odNowa(); const p = await import('./przyklad.js?v=18'); $('ogloszenie').value = p.OGLOSZENIE; analizuj();
   wczytajPliki(p.CV.map((t, i) => new File([t], `przyklad-${i + 1}.txt`, { type: 'text/plain' })));
 });
 infoCv(); pokazKroki();

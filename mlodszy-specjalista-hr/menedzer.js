@@ -1,7 +1,7 @@
 // Ekran dla hiring managera: trzy najlepsze osoby bez imion, telefonów i cytatów z CV.
-import { el, kr } from './dom.js?v=17';
-import { wykres, licznik, rozkrec } from './wykres.js?v=17';
-import { uzasadnij, fakty } from './dopasuj.js?v=17';
+import { el, kr } from './dom.js?v=18';
+import { wykres, licznik, rozkrec } from './wykres.js?v=18';
+import { uzasadnij, fakty } from './dopasuj.js?v=18';
 export function najlepsi(wyn) { return wyn.filter(r => r.k.rozmowa?.status !== 'odpada').slice(0, 3); }
 export function pokazMenedzerowi(okno, wyn, { oferta, spokojnie }) {
   const l = najlepsi(wyn), pole = Object.fromEntries(oferta?.pola || []), tresc = okno.querySelector('.men-tresc');

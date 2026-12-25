@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { zaszyfruj, odszyfruj, czyZapis, BladZapisu } from '../zapis.js';
 import { ics, propozycja } from '../rozmowy.js';
 import { sprawdzOferte } from '../kontrola.js';
-import { wymagania, ranking, przygotuj, uzasadnij } from '../dopasuj.js?v=17';
+import { wymagania, ranking, przygotuj, uzasadnij } from '../dopasuj.js?v=18';
 import { podsumuj } from '../ogloszenie.js';
 import { zestaw } from '../zestawienie.js';
 import { excel } from '../excel.js';
@@ -22,6 +22,7 @@ const kon = t => sprawdzOferte({ tekst: t, oferta: podsumuj({ tekst: t }), wym: 
 const zla = kon('Specjalista ds. sprzedaży\nNasze wymagania:\n- osoba w wieku do 30 lat\n- doświadczenie w sprzedaży\n- język angielski\nOferujemy:\n- pracę w młodym, dynamicznym zespole'); for (const t of ['Brak stawki', 'Nazwa stanowiska w jednej formie', 'Może brzmieć dyskryminująco', 'Młody zespół', 'Język bez poziomu', 'Doświadczenie bez liczby lat', 'Brakuje podstawowych informacji']) assert.ok(zla.includes(t), t + ' ' + zla);
 const dobra = 'Specjalista/Specjalistka ds. sprzedaży\nMiejsce pracy: Warszawa\nPraca hybrydowa, umowa o pracę, 7000 - 9000 zł brutto\nZadania:\n- obsługa klientów\nWymagania:\n- min. 2 lata doświadczenia w sprzedaży\n- język angielski min. B2\nMile widziane:\n- Excel\nOferujemy:\n- prywatną opiekę\nZatrudniamy bez względu na wiek, płeć i niepełnosprawność'; assert.deepEqual(kon(dobra), []);
 assert.ok(!kon('Senior Accountant (m/k/d)\n' + dobra.split('\n').slice(1).join('\n')).includes('Nazwa stanowiska w jednej formie'));
+assert.ok(!kon(dobra + '\n- faktury i inne obciążenia, obsługa obciążeń').includes('Może brzmieć dyskryminująco')); assert.ok(kon(dobra + '\n- osoba nie może być w ciąży').includes('Może brzmieć dyskryminująco'));
 // wagi: suma strat dalej zgadza się z wynikiem, a waga zmienia kolejność
 const w = wymagania('Wymagania:\n- Excel\n- język angielski B2'), os = [{ nr: 1, nazwa: 'Kandydat 1', cv: przygotuj(['Excel']) }, { nr: 2, nazwa: 'Kandydat 2', cv: przygotuj(['Angielski C1']) }]; assert.deepEqual(ranking(w, os).map(r => r.wynik), [50, 50]);
 w[1].waga = 5; const r = ranking(w, os); assert.equal(r[0].k.nr, 2); assert.equal(r[0].wynik, 63); for (const x of r) assert.equal(100 - uzasadnij(x).straty.reduce((a, s) => a + s.pkt, 0), x.wynik);

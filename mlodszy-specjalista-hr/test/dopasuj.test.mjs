@@ -55,4 +55,8 @@ assert.equal(slad('Kalkulacja odsetek oraz różnic kursowych', cv('Różnice ku
 assert.deepEqual(kursy(cv('Kursy', 'Kurs Excela, 2024', 'Różnice kursowe')), ['Kurs Excela, 2024']);
 assert.deepEqual(okresy(cv('Doświadczenie', '01.2020 – 12.2021: Księgowa').linie, t).prace, [{ okres: '01.2020 – 12.2021', opis: 'Księgowa', n: 24 }]);
 console.log(uz.wstep); uz.straty.forEach(x => console.log(-x.pkt, x.nazwa, '|', x.dlaczego));
+// dopisek "mile widziane" albo "preferowane" w środku wymagania nie zmienia reszty oferty w nice to have
+const wm = wymagania('Nasze wymagania\n- Wykształcenie wyższe, preferowane kierunki: finanse, ekonomia lub rachunkowość.\n- Minimum 2 lata doświadczenia (mile widziane doświadczenie w branży nieruchomości)\n- fakturowanie, monitorowanie należności i podstawy windykacji\n- znajomość Enovy, Yardi będzie dodatkowym atutem\n- Excel');
+assert.deepEqual(wm.map(x => x.rodzaj), ['musi', 'mile', 'musi', 'mile', 'musi', 'mile', 'musi']); assert.equal(wm[3].tekst, 'doświadczenie w branży nieruchomości');
+assert.deepEqual(n(wm[4].tekst).sort(), ['Fakturowanie', 'Należności', 'Windykacja']); assert.equal(o(wm[1].tekst, cv('Ekonomia, magister')).status, 'tak');
 console.log('OK');

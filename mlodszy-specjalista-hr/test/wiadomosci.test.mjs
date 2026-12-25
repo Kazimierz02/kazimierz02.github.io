@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { przygotuj, wymagania, ranking, uzasadnij } from '../dopasuj.js?v=17';
+import { przygotuj, wymagania, ranking, uzasadnij } from '../dopasuj.js?v=18';
 import { wiadomosc, domyslna, RODZAJE } from '../wiadomosci.js';
 import { OGLOSZENIE, CV } from '../przyklad.js';
 const wyn = ranking(wymagania(OGLOSZENIE), CV.map((t, i) => ({ nr: i + 1, cv: przygotuj(t.split('\n')) }))), oferta = { stanowisko: 'Tester (k/m)', pola: [['Firma', 'Firma Zmyślona']] };
